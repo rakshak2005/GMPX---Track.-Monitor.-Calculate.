@@ -1,213 +1,165 @@
-import { ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { SectionHeading } from '../components/SectionHeading';
-import { Reveal } from '../components/Reveal';
+import { Chip } from '../components/Brand';
 import { Button } from '../components/Button';
+import { MiniChart } from '../components/MiniChart';
+import { Reveal, SplitWords } from '../components/Reveal';
+import { marketRows, tickerItems } from '../data/market';
 
-interface IpoPreviewRow {
-  name: string;
-  category: 'Mainboard' | 'SME';
-  price: string;
-  lot: string;
-  gmp: string;
-  gmpPct: string;
-  listing: string;
-  subscription: string;
-  dates: string;
-  status: 'Open' | 'Upcoming' | 'Closed';
+const price = (value: number) =>
+  value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const change = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
+const pct = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
+
+function Ticker() {
+  const items = [...tickerItems, ...tickerItems];
+  return (
+    <div className="ticker-strip" aria-hidden="true">
+      <div className="ticker-track">
+        {items.map((item, index) => (
+          <span key={`${item.id}-${index}`} className={`ticker-item ${item.up ? 'up' : 'down'}`}>
+            {item.id}
+            <b>{item.value}</b>
+            {item.pct}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
-const ROWS: IpoPreviewRow[] = [
-  {
-    name: 'Nova Retail Ltd.',
-    category: 'Mainboard',
-    price: '₹412 – ₹435',
-    lot: '34 shares',
-    gmp: '+₹96',
-    gmpPct: '+22.1%',
-    listing: '₹531',
-    subscription: '4.8x',
-    dates: '12 – 16 Dec',
-    status: 'Open',
-  },
-  {
-    name: 'Meridian Cables Ltd.',
-    category: 'SME',
-    price: '₹88 – ₹92',
-    lot: '1,600 shares',
-    gmp: '+₹18',
-    gmpPct: '+19.6%',
-    listing: '₹110',
-    subscription: '11.2x',
-    dates: '12 – 16 Dec',
-    status: 'Open',
-  },
-  {
-    name: 'Aster Foods Ltd.',
-    category: 'Mainboard',
-    price: '₹260 – ₹274',
-    lot: '54 shares',
-    gmp: '+₹31',
-    gmpPct: '+11.3%',
-    listing: '₹305',
-    subscription: '2.1x',
-    dates: '18 – 22 Dec',
-    status: 'Upcoming',
-  },
-  {
-    name: 'Harbor Logistics Ltd.',
-    category: 'Mainboard',
-    price: '₹280 – ₹295',
-    lot: '50 shares',
-    gmp: '+₹42',
-    gmpPct: '+14.2%',
-    listing: '₹337',
-    subscription: '18.6x',
-    dates: 'Closed 09 Dec',
-    status: 'Closed',
-  },
-  {
-    name: 'Orchid Health Ltd.',
-    category: 'SME',
-    price: '₹120 – ₹126',
-    lot: '1,000 shares',
-    gmp: '+₹9',
-    gmpPct: '+7.1%',
-    listing: '₹135',
-    subscription: '1.6x',
-    dates: '19 – 23 Dec',
-    status: 'Upcoming',
-  },
-];
+export function LiveMarketPreview() {
+  const rows = marketRows.slice(0, 6);
 
-const statusStyle = (status: IpoPreviewRow['status']) => {
-  if (status === 'Open') return { background: 'rgba(76,122,30,.1)', color: '#3F6A18' };
-  if (status === 'Closed') return { background: 'rgba(222,76,82,.1)', color: '#B93C43' };
-  return { background: 'rgba(47,111,235,.1)', color: '#2F6FEB' };
-};
-
-export function LiveIpoPreview() {
   return (
-    <section id="live-ipos" className="page-section page-section-alt scroll-mt-24" aria-label="Live IPO market preview">
-      <div className="gmp-container">
-        <SectionHeading
-          kicker="Live IPO market · sample data"
-          title="The IPO feed, at a glance."
-          sub="Price band, lot size, GMP, estimated listing and subscription in one row. The dashboard shows the live feed and your own applications."
-          actions={
-            <Button to="/dashboard" variant="lime" arrow>
-              Explore All IPOs
-            </Button>
-          }
-        />
+    <section className="live-band" id="live-markets" aria-label="Live market overview preview">
+      <div className="live-grid-bg fin-grid-dark" aria-hidden="true" />
 
-        <Reveal delay={0.06} className="light-card mt-8 hidden overflow-x-auto md:block gmp-scrollbar">
-          <table className="data-table" style={{ minWidth: 900 }}>
-            <caption className="sr-only">Illustrative IPO market preview</caption>
-            <thead>
-              <tr>
-                <th scope="col">IPO</th>
-                <th scope="col">Status</th>
-                <th scope="col">Price band</th>
-                <th scope="col">Lot size</th>
-                <th scope="col">GMP</th>
-                <th scope="col">Est. listing</th>
-                <th scope="col">Subscription</th>
-                <th scope="col">Dates</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map((row) => (
-                <tr key={row.name}>
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium" style={{ color: '#0B1512' }}>
-                        {row.name}
-                      </span>
-                      <span
-                        className="rounded px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[.08em]"
-                        style={{ background: 'rgba(11,21,18,.06)', color: '#6E7A73' }}
-                      >
-                        {row.category}
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <span
-                      className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[9.5px] font-semibold"
-                      style={statusStyle(row.status)}
-                    >
-                      {row.status}
-                    </span>
-                  </td>
-                  <td className="num-mono">{row.price}</td>
-                  <td className="num-mono">{row.lot}</td>
-                  <td>
-                    <span className="num-mono font-semibold" style={{ color: '#3F6A18' }}>
-                      {row.gmp}
-                    </span>{' '}
-                    <span className="num-mono text-[9px]" style={{ color: '#82909D' }}>
-                      ({row.gmpPct})
-                    </span>
-                  </td>
-                  <td className="num-mono">{row.listing}</td>
-                  <td className="num-mono">{row.subscription}</td>
-                  <td className="num-mono" style={{ color: '#6E7A73' }}>
-                    {row.dates}
-                  </td>
+      <Ticker />
+
+      <div className="gmp-container">
+        <div className="live-head">
+          <div>
+            <Reveal>
+              <Chip dark>Market overview · demo data</Chip>
+            </Reveal>
+            <h2 className="live-title">
+              <SplitWords text="The Markets Never Sleep." />
+            </h2>
+            <p className="live-sub">Stay ahead with a real-time view of global market movements.</p>
+          </div>
+          <Reveal delay={0.1}>
+            <span className="demo-badge">
+              <span className="chip-dot" aria-hidden="true" />
+              Illustrative data · not live
+            </span>
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.05}>
+          <div className="mkt-table-wrap">
+            <table className="mkt-table">
+              <caption className="sr-only">Illustrative global market overview</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Asset</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Change</th>
+                  <th scope="col">Change %</th>
+                  <th scope="col">Market status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.asset}>
+                    <td>
+                      <div className="mkt-asset">
+                        <span className="mkt-asset-mark" aria-hidden="true">
+                          {row.code.slice(0, 3)}
+                        </span>
+                        <div>
+                          <div className="mkt-asset-name">{row.asset}</div>
+                          <div className="mkt-asset-sub">
+                            {row.code} · {row.region.toUpperCase()}
+                          </div>
+                        </div>
+                        <MiniChart
+                          points={row.points}
+                          width={64}
+                          height={18}
+                          color={row.pct >= 0 ? '#B4EA45' : '#FF7A80'}
+                          strokeWidth={1.2}
+                          className="ml-3 opacity-80"
+                        />
+                      </div>
+                    </td>
+                    <td className="mkt-price">{price(row.price)}</td>
+                    <td className={row.change >= 0 ? 'mkt-up num-mono' : 'mkt-down num-mono'}>
+                      {change(row.change)}
+                    </td>
+                    <td className={row.pct >= 0 ? 'mkt-up num-mono' : 'mkt-down num-mono'}>
+                      {pct(row.pct)}
+                    </td>
+                    <td>
+                      <span className={`status-pill ${row.status === 'BEARISH' ? 'bear' : ''}`}>
+                        <i aria-hidden="true" />
+                        {row.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Reveal>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 md:hidden">
-          {ROWS.map((row) => (
-            <Reveal key={row.name} className="light-card p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-[13px] font-medium">{row.name}</div>
-                  <div className="font-mono text-[8px] uppercase tracking-[.1em]" style={{ color: '#82909D' }}>
-                    {row.category} · {row.dates}
+        <div className="mkt-cards">
+          {rows.map((row) => (
+            <div key={row.asset} className="mkt-card">
+              <div className="mkt-card-top">
+                <div className="mkt-asset">
+                  <span className="mkt-asset-mark" aria-hidden="true">
+                    {row.code.slice(0, 3)}
+                  </span>
+                  <div>
+                    <div className="mkt-asset-name">{row.asset}</div>
+                    <div className="mkt-asset-sub">
+                      {row.code} · {row.region.toUpperCase()}
+                    </div>
                   </div>
                 </div>
-                <span
-                  className="rounded-md px-2 py-0.5 text-[9px] font-semibold"
-                  style={statusStyle(row.status)}
-                >
+                <span className={`status-pill ${row.status === 'BEARISH' ? 'bear' : ''}`}>
+                  <i aria-hidden="true" />
                   {row.status}
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
-                <span style={{ color: '#6E7A73' }}>Price band</span>
-                <span className="num-mono text-right">{row.price}</span>
-                <span style={{ color: '#6E7A73' }}>Lot size</span>
-                <span className="num-mono text-right">{row.lot}</span>
-                <span style={{ color: '#6E7A73' }}>GMP</span>
-                <span className="num-mono text-right" style={{ color: '#3F6A18' }}>
-                  {row.gmp} ({row.gmpPct})
-                </span>
-                <span style={{ color: '#6E7A73' }}>Est. listing</span>
-                <span className="num-mono text-right">{row.listing}</span>
-                <span style={{ color: '#6E7A73' }}>Subscription</span>
-                <span className="num-mono text-right">{row.subscription}</span>
+              <div className="mkt-card-row">
+                <div className="mkt-card-price">{price(row.price)}</div>
+                <div className={`mkt-card-change ${row.pct >= 0 ? 'mkt-up' : 'mkt-down'}`}>
+                  {change(row.change)} · {pct(row.pct)}
+                </div>
               </div>
-            </Reveal>
+              <div style={{ marginTop: 8 }}>
+                <MiniChart
+                  points={row.points}
+                  width={300}
+                  height={26}
+                  color={row.pct >= 0 ? '#B4EA45' : '#FF7A80'}
+                  fill
+                  strokeWidth={1.3}
+                />
+              </div>
+            </div>
           ))}
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="stats-note" style={{ marginTop: 0 }}>
-            Sample data for illustration. GMP is unofficial and estimated listing prices are not guaranteed.
+        <div className="live-foot">
+          <p className="live-note">
+            Sample data for demonstration only. GMPX has no live market-data provider configured in this environment.
+            Prices, changes and statuses are illustrative and must not be used for trading or investment decisions.
           </p>
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-1 text-[11px] font-medium"
-            style={{ color: '#4C7A1E' }}
-          >
-            Open the live dashboard
-            <ArrowUpRight size={12} aria-hidden="true" />
-          </Link>
+          <Button to="/markets" variant="lime" arrow>
+            Explore All Markets
+          </Button>
         </div>
       </div>
     </section>

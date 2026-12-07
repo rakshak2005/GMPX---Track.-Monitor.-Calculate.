@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { Logo } from './Brand';
@@ -7,9 +7,10 @@ import { Button } from './Button';
 import { usePrefersReducedMotion } from '../hooks/useEnvironment';
 
 const NAV_ITEMS = [
-  { label: 'IPO Guide', to: '/#ipo-guide' },
-  { label: 'AI Features', to: '/#ai-features' },
-  { label: 'Platform', to: '/#platform' },
+  { label: 'Markets', to: '/markets' },
+  { label: 'Products', to: '/products' },
+  { label: 'Intelligence', to: '/intelligence' },
+  { label: 'Pricing', to: '/pricing' },
   { label: 'About', to: '/about' },
 ];
 
@@ -55,9 +56,13 @@ export function Navbar() {
 
           <nav className="gmp-nav-links" aria-label="Primary">
             {NAV_ITEMS.map((item) => (
-              <Link key={item.to} to={item.to} className="gmp-nav-link">
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => `gmp-nav-link ${isActive ? 'is-active' : ''}`}
+              >
                 {item.label}
-              </Link>
+              </NavLink>
             ))}
           </nav>
 
@@ -65,7 +70,7 @@ export function Navbar() {
             <Link to="/dashboard" className="gmp-nav-signin">
               Sign In
             </Link>
-            <Button to="/dashboard" variant="lime" size="sm" arrow className="gmp-nav-cta">
+            <Button to="/pricing" variant="lime" size="sm" arrow className="gmp-nav-cta">
               Get Started
             </Button>
             <button
@@ -109,7 +114,7 @@ export function Navbar() {
 
             <nav className="mobile-menu-links" aria-label="Mobile primary">
               {NAV_ITEMS.map((item, index) => (
-                <Link
+                <NavLink
                   key={item.to}
                   to={item.to}
                   className="mobile-menu-link"
@@ -117,7 +122,7 @@ export function Navbar() {
                 >
                   {item.label}
                   <span>0{index + 1}</span>
-                </Link>
+                </NavLink>
               ))}
             </nav>
 
@@ -125,7 +130,7 @@ export function Navbar() {
               <Button to="/dashboard" variant="ink" onClick={() => setOpen(false)} arrow>
                 Open Terminal
               </Button>
-              <Button to="/dashboard" variant="lime" onClick={() => setOpen(false)} arrow>
+              <Button to="/pricing" variant="lime" onClick={() => setOpen(false)} arrow>
                 Get Started
               </Button>
               <p className="eyebrow" style={{ marginTop: 8 }}>
