@@ -48,5 +48,5 @@ test('welcome email contains onboarding details', () => {
   assert.match(mail.subject, /Welcome to GMPX, Raksh/);
   assert.match(mail.text, /PAN/);
   assert.match(mail.text, /allotment/i);
-  assert.match(mail.html, /Welcome, Raksh/);
+  assert.match(mail.html, /Hi Raksh/);
 });

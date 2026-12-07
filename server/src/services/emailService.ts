@@ -520,44 +520,40 @@ export function formatEmailGmpAlert(info: GmpAlertInfo): { subject: string; text
  */
 export function formatEmailWelcome(name?: string): { subject: string; text: string; html: string } {
   const displayName = String(name ?? '').trim() || 'Investor';
-  const subject = `👋 Welcome to GMPX, ${displayName} — Your IPO Command Center Is Ready`;
+  // Keep the welcome transactional and plain. Marketing-style HTML and emoji
+  // subjects from a new sender are frequently filtered into Promotions/Spam,
+  // while a simple text email reaches the inbox reliably.
+  const subject = `Welcome to GMPX, ${displayName}`;
 
-  const text = `Welcome to GMPX, ${displayName}!
+  const text = `Hi ${displayName},
 
-Your account is active. GMPX tracks grey market premium, subscription demand, allotment status and listing gains in one place.
+Your GMPX account is now active.
 
-What you get:
-- Live GMP tracking with history and trends
-- Automated allotment checks from KFintech, Link Intime and Bigshare
-- Email alerts for ALLOTTED / NOT ALLOTTED results and allotment releases
-- Email alerts whenever a GMP crosses ₹${env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN')} per share
-- Portfolio profit, listing gain and subscription analytics
+You will receive email updates for:
+- Your IPO allotment results (allotted / not allotted)
+- Allotment release announcements
+- Any IPO whose grey market premium crosses Rs.${env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN')} per share
 
-Next step: open Settings and save your 10-character PAN so GMPX can verify your allotment automatically.
+Next step: sign in and save your 10-character PAN in Settings so GMPX can check your allotment status automatically.
 
-Open GMPX: ${APP_URL}/dashboard`;
+Sign in: ${APP_URL}/dashboard
 
-  const html = renderEmailShell({
-    subject,
-    badge: '👋 WELCOME ABOARD',
-    badgeColor: 'green',
-    title: `Welcome, ${displayName}`,
-    subtitle: 'Your GMPX IPO command center is ready. Here is what you can do next.',
-    rows: [
-      { label: 'Account Status', value: 'Active', color: '#34d399' },
-      { label: 'Live GMP', value: 'Track premium, history & trends', color: '#38bdf8' },
-      { label: 'Allotment Alerts', value: 'KFintech • Link Intime • Bigshare', color: '#38bdf8' },
-      {
-        label: 'GMP Alerts',
-        value: `Email when GMP crosses ₹${env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN')}`,
-        color: '#fbbf24',
-      },
-      { label: 'Next Step', value: 'Save your PAN in Settings', color: '#34d399' },
-    ],
-    ctaLabel: 'Open GMPX Dashboard',
-    ctaPath: '/dashboard',
-    footer: 'You are receiving this email because you registered an account on GMPX.',
-  });
+If you did not create this account, you can ignore this email.
+
+- GMPX`;
+
+  const html = `<p>Hi ${esc(displayName)},</p>
+<p>Your GMPX account is now active.</p>
+<p>You will receive email updates for:</p>
+<ul>
+  <li>Your IPO allotment results (allotted / not allotted)</li>
+  <li>Allotment release announcements</li>
+  <li>Any IPO whose grey market premium crosses Rs.${esc(env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN'))} per share</li>
+</ul>
+<p>Next step: sign in and save your 10-character PAN in Settings so GMPX can check your allotment status automatically.</p>
+<p>Sign in: <a href="${esc(APP_URL)}/dashboard">${esc(APP_URL)}/dashboard</a></p>
+<p>If you did not create this account, you can ignore this email.</p>
+<p>- GMPX</p>`;
 
   return { subject, text, html };
 }
