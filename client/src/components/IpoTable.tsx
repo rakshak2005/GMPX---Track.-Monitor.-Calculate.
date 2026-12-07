@@ -258,8 +258,8 @@ export function MobileAvailableIpoCard({
         </span>
       </div>
 
-      {/* Key Metrics 3-Col Grid */}
-      <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#090D17] border border-white/[0.06] p-2.5 text-xs">
+      {/* Key Metrics Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 rounded-lg bg-[#090D17] border border-white/[0.06] p-2.5 text-xs">
         <div className="min-w-0">
           <div className="card-label">GMP</div>
           <div className="flex items-center gap-1 mt-1">
@@ -281,7 +281,7 @@ export function MobileAvailableIpoCard({
           <div className="text-[10px] text-slate-500 mt-0.5">Est. Price</div>
         </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0 col-span-2 sm:col-span-1">
           <div className="card-label">GAIN / LOT</div>
           <div
             className={`num font-extrabold text-xs sm:text-sm mt-1 ${
@@ -311,7 +311,7 @@ export function MobileAvailableIpoCard({
               </span>
               <button
                 onClick={(e) => onUnapply(ipo, e)}
-                className="text-xs text-slate-400 hover:text-red-400 active:scale-95 transition px-1 py-0.5"
+                className="text-xs text-slate-400 hover:text-red-400 active:scale-95 transition px-2 py-1.5"
               >
                 Remove
               </button>

@@ -268,8 +268,8 @@ export function ProfitTracker() {
             </div>
           </div>
 
-          {/* IPO Breakdown Table */}
-          <div className="terminal-panel overflow-x-auto">
+          {/* IPO Breakdown */}
+          <div className="terminal-panel">
             <div className="p-3.5 border-b border-white/[0.06] font-extrabold text-xs text-white uppercase tracking-wider">
               PORTFOLIO ISSUE BREAKDOWN
             </div>
@@ -278,39 +278,79 @@ export function ProfitTracker() {
                 No applied IPOs in portfolio yet. Mark an IPO as applied to calculate listing profit.
               </div>
             ) : (
-              <table className="w-full min-w-[500px] text-left text-xs">
-                <thead>
-                  <tr className="card-label border-b border-white/[0.06] bg-white/[0.015]">
-                    <th className="px-4 py-2.5">IPO ISSUE</th>
-                    <th className="px-3 py-2.5">CAPITAL BLOCKED</th>
-                    <th className="px-3 py-2.5">EST. VALUE</th>
-                    <th className="px-4 py-2.5 text-right">POTENTIAL GAIN</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <>
+                {/* Desktop table */}
+                <div className="overflow-x-auto hidden md:block">
+                  <table className="w-full min-w-[500px] text-left text-xs">
+                    <thead>
+                      <tr className="card-label border-b border-white/[0.06] bg-white/[0.015]">
+                        <th className="px-4 py-2.5">IPO ISSUE</th>
+                        <th className="px-3 py-2.5">CAPITAL BLOCKED</th>
+                        <th className="px-3 py-2.5">EST. VALUE</th>
+                        <th className="px-4 py-2.5 text-right">POTENTIAL GAIN</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {s.perIpo.map((p) => {
+                        const estValue = p.invested + (p.estProfit ?? 0);
+                        return (
+                          <tr key={p.id} className="border-t border-white/[0.06] hover:bg-white/[0.02] transition">
+                            <td className="px-4 py-3">
+                              <Link to={`/ipo/${p.id}`} className="font-semibold text-white hover:text-blue-400 transition">
+                                {p.name}
+                              </Link>
+                            </td>
+                            <td className="num px-3 py-3 text-slate-300 font-medium">{inr(p.invested)}</td>
+                            <td className="num px-3 py-3 text-slate-200 font-semibold">{inr(estValue)}</td>
+                            <td
+                              className={`num px-4 py-3 text-right font-bold ${
+                                (p.estProfit ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'
+                              }`}
+                            >
+                              {p.estProfit != null ? `${p.estProfit >= 0 ? '+' : ''}${money(p.estProfit)}` : '—'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {/* Mobile cards */}
+                <div className="md:hidden divide-y divide-white/[0.06]">
                   {s.perIpo.map((p) => {
                     const estValue = p.invested + (p.estProfit ?? 0);
                     return (
-                      <tr key={p.id} className="border-t border-white/[0.06] hover:bg-white/[0.02] transition">
-                        <td className="px-4 py-3">
-                          <Link to={`/ipo/${p.id}`} className="font-semibold text-white hover:text-blue-400 transition">
-                            {p.name}
-                          </Link>
-                        </td>
-                        <td className="num px-3 py-3 text-slate-300 font-medium">{inr(p.invested)}</td>
-                        <td className="num px-3 py-3 text-slate-200 font-semibold">{inr(estValue)}</td>
-                        <td
-                          className={`num px-4 py-3 text-right font-bold ${
-                            (p.estProfit ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'
-                          }`}
-                        >
-                          {p.estProfit != null ? `${p.estProfit >= 0 ? '+' : ''}${money(p.estProfit)}` : '—'}
-                        </td>
-                      </tr>
+                      <Link
+                        key={p.id}
+                        to={`/ipo/${p.id}`}
+                        className="block p-3.5 hover:bg-white/[0.02] active:bg-white/[0.04] transition"
+                      >
+                        <div className="font-semibold text-white text-sm mb-2">{p.name}</div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <div className="card-label">CAPITAL</div>
+                            <div className="num text-slate-300 font-medium mt-0.5">{inr(p.invested)}</div>
+                          </div>
+                          <div>
+                            <div className="card-label">EST. VALUE</div>
+                            <div className="num text-slate-200 font-semibold mt-0.5">{inr(estValue)}</div>
+                          </div>
+                        </div>
+                        <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between">
+                          <span className="card-label">POTENTIAL GAIN</span>
+                          <span
+                            className={`num font-bold ${
+                              (p.estProfit ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'
+                            }`}
+                          >
+                            {p.estProfit != null ? `${p.estProfit >= 0 ? '+' : ''}${money(p.estProfit)}` : '—'}
+                          </span>
+                        </div>
+                      </Link>
                     );
                   })}
-                </tbody>
-              </table>
+                </div>
+              </>
             )}
           </div>
 
