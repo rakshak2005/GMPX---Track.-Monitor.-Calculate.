@@ -2668,19 +2668,19 @@
     display: none;
   }
   .pin-nasdaq {
-    left: 3%;
+    left: 12%;
     top: 33%;
   }
   .pin-sp {
-    right: 3%;
+    right: 12%;
     top: 36%;
   }
   .pin-dow {
-    left: 4%;
+    left: 12%;
     top: 56%;
   }
   .pin-nifty {
-    right: 4%;
+    right: 12%;
     top: 58%;
   }
   .hero-foot {
