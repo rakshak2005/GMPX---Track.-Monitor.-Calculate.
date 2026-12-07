@@ -57,16 +57,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, pass: string) => {
     const res = await api.login({ email, password: pass });
+    if (!res?.token || !res?.user) {
+      throw new Error('Unexpected response from the server. Please try again.');
+    }
     setAuthToken(res.token);
     setUser(res.user);
-    await refreshAllQueries();
+    // Refresh data in the background so the auth modal closes immediately.
+    void refreshAllQueries();
   };
 
   const register = async (email: string, pass: string, name?: string) => {
     const res = await api.register({ email, password: pass, name });
+    if (!res?.token || !res?.user) {
+      throw new Error('Unexpected response from the server. Please try again.');
+    }
     setAuthToken(res.token);
     setUser(res.user);
-    await refreshAllQueries();
+    // Refresh data in the background so the auth modal closes immediately.
+    void refreshAllQueries();
   };
 
   const logout = () => {

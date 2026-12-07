@@ -9,6 +9,8 @@ export function setAuthToken(token: string | null): void {
   else localStorage.removeItem('gmpulse_token');
 }
 
+const REQUEST_TIMEOUT_MS = 60_000;
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getAuthToken();
   const headers: Record<string, string> = {
@@ -19,11 +21,39 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers,
-  });
-  const body = await res.json().catch(() => ({}));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      headers,
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if ((error as Error)?.name === 'AbortError') {
+      throw new Error('The server took too long to respond. Please try again.');
+    }
+    throw new Error('Cannot reach the server. Check your connection and try again.');
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const text = await res.text();
+  let body: any = {};
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      throw new Error(
+        res.ok
+          ? 'The server returned an unexpected response. Please try again.'
+          : `Request failed (${res.status})`,
+      );
+    }
+  }
+
   if (!res.ok) throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
   return (body as { data?: T }).data ?? (body as T);
 }

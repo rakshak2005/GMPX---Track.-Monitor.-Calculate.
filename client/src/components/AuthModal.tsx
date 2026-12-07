@@ -15,22 +15,39 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
-      pushToast('Error', 'Please enter both email and password.');
+    const cleanEmail = email.trim();
+    const cleanName = name.trim();
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      pushToast('Error', 'Please enter a valid email address.');
       return;
     }
+    if (!password) {
+      pushToast('Error', 'Please enter your password.');
+      return;
+    }
+    if (isRegister && password.length < 4) {
+      pushToast('Error', 'Password must be at least 4 characters.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       if (isRegister) {
-        await register(email, password, name);
+        await register(cleanEmail, password, cleanName);
         pushToast('Welcome!', 'Your account is ready. AI features are unlocked.');
       } else {
-        await login(email, password);
+        await login(cleanEmail, password);
         pushToast('Welcome Back', 'Signed in successfully.');
       }
       onClose();
     } catch (err: any) {
-      pushToast('Authentication failed', err.message || 'Error occurred');
+      const msg = err?.message || 'Something went wrong. Please try again.';
+      pushToast('Authentication failed', msg);
+      // A previous attempt may have created the account even if the UI failed.
+      if (isRegister && /already exists/i.test(msg)) {
+        setIsRegister(false);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -70,6 +87,8 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
                   placeholder="e.g. John Doe"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  maxLength={80}
                   className="w-full pl-9"
                 />
               </div>
@@ -86,6 +105,9 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
                 className="w-full pl-9"
               />
             </div>
@@ -101,9 +123,14 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                minLength={isRegister ? 4 : undefined}
                 className="w-full pl-9"
               />
             </div>
+            {isRegister && (
+              <p className="mt-1 text-[10px] text-slate-500">Use at least 4 characters.</p>
+            )}
           </div>
 
           <button
@@ -111,7 +138,13 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
             disabled={submitting}
             className="mt-2 w-full rounded-xl bg-blue-500 py-2.5 text-xs font-semibold text-white hover:bg-blue-600 transition disabled:opacity-50"
           >
-            {submitting ? 'Please wait…' : isRegister ? 'Register & Save' : 'Sign In'}
+            {submitting
+              ? isRegister
+                ? 'Creating account…'
+                : 'Signing in…'
+              : isRegister
+                ? 'Register & Save'
+                : 'Sign In'}
           </button>
         </form>
 
