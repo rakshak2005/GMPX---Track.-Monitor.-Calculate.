@@ -23,7 +23,7 @@ export function IpoHero() {
       actions={
         <>
           <Button to="/dashboard" variant="ink" arrow>
-            Get Started
+            Explore IPO Market
           </Button>
           <Button to="/#ipo-guide" variant="ghost">
             What is an IPO?
