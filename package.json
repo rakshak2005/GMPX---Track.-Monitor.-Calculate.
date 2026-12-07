@@ -9,6 +9,8 @@
     "dev": "npx concurrently -k -n server,client \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
+    "welcome:all": "npm --prefix server run welcome:all",
+    "welcome:all:force": "npm --prefix server run welcome:all:force",
     "build": "npm --prefix server run build && npm --prefix client run build",
     "start": "npm --prefix server run start",
     "test": "npm --prefix server run test"

@@ -1,9 +1,31 @@
+import path from 'node:path';
 import dotenv from 'dotenv';
-dotenv.config();
+
+// Load .env from the current working directory first, then from the server
+// package directory. This keeps email credentials working whether the server
+// is started from the repo root (`node server/dist/server.js`) or from
+// `server/` (`npm run dev`).
+const envCandidates = [
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(process.cwd(), 'server', '.env'),
+  path.resolve(__dirname, '..', '..', '.env'),
+  path.resolve(__dirname, '..', '.env'),
+];
+for (const envPath of envCandidates) {
+  // dotenv never overrides values that are already set, so loading every
+  // candidate lets a root .env and server/.env complement each other.
+  dotenv.config({ path: envPath });
+}
 
 function num(name: string, fallback: number): number {
   const v = Number(process.env[name]);
   return Number.isFinite(v) && v > 0 ? v : fallback;
+}
+
+function bool(name: string, fallback: boolean): boolean {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  return !['false', '0', 'no', 'off'].includes(raw.trim().toLowerCase());
 }
 
 export const env = {
@@ -21,9 +43,15 @@ export const env = {
   SEED_DEMO: (process.env.SEED_DEMO ?? 'false').toLowerCase() === 'true',
   isMock: ((process.env.GMP_PROVIDER ?? 'live').toLowerCase() === 'mock'),
   // Gmail SMTP Notifications (100% Free via App Password)
-  GMAIL_USER: process.env.GMAIL_USER ?? '',
-  GMAIL_APP_PASSWORD: process.env.GMAIL_APP_PASSWORD ?? '',
-  GMAIL_NOTIFY_TO: process.env.GMAIL_NOTIFY_TO ?? '',
+  GMAIL_USER: (process.env.GMAIL_USER ?? '').trim(),
+  GMAIL_APP_PASSWORD: (process.env.GMAIL_APP_PASSWORD ?? '').replace(/\s+/g, ''),
+  GMAIL_NOTIFY_TO: (process.env.GMAIL_NOTIFY_TO ?? '').trim(),
+  GMAIL_FROM: (process.env.GMAIL_FROM ?? '').trim(),
+  // Automated notification switches
+  ALLOTMENT_NOTIFICATIONS: bool('ALLOTMENT_NOTIFICATIONS', true),
+  GMP_ALERT_NOTIFICATIONS: bool('GMP_ALERT_NOTIFICATIONS', true),
+  // Email when GMP (grey market premium per share) crosses this value
+  GMP_ALERT_THRESHOLD: num('GMP_ALERT_THRESHOLD', 2500),
 };
 
 

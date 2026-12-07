@@ -3,6 +3,7 @@
 import { env } from '../config/env.js';
 import { getProviderChain } from './gmpProviders.js';
 import { appendGmpHistory, getIpo, listIpos, updateIpo } from './ipoStore.js';
+import { didGmpCrossThreshold, notifyGmpThreshold } from './notificationService.js';
 import { validateGmpValue } from '../utils/calculations.js';
 
 const TERMINAL = new Set(['Sold']);
@@ -32,8 +33,14 @@ export async function refreshGmpForIpo(id: string, force = false): Promise<{ upd
       const data = await provider.getGmp({ id: ipo.id, name: ipo.name, symbol: ipo.symbol, issuePrice: ipo.issuePrice });
       if (!saneAgainstIssue(data.gmp, ipo.issuePrice)) throw new Error('Provider GMP failed sanity check.');
       const now = new Date();
+      const previousGmp = ipo.currentGmp ?? null;
+      const trend: 'up' | 'down' | 'neutral' =
+        previousGmp === null ? 'neutral' : data.gmp > previousGmp ? 'up' : data.gmp < previousGmp ? 'down' : 'neutral';
+
       await updateIpo(id, {
         currentGmp: data.gmp,
+        prevGmp: previousGmp ?? undefined,
+        gmpTrend: trend,
         lastGmpAt: now.toISOString(),
         lastGmpFetchAt: now.toISOString(),
         gmpSource: data.source,
@@ -41,6 +48,21 @@ export async function refreshGmpForIpo(id: string, force = false): Promise<{ upd
         ...(data.subscription ? { subscription: { ...(ipo.subscription ?? {}), ...data.subscription } } : {}),
       });
       await appendGmpHistory(id, data.gmp, data.source, now);
+
+      // Alert all registered users when this IPO's GMP crosses the threshold.
+      if (didGmpCrossThreshold(previousGmp, data.gmp)) {
+        try {
+          await notifyGmpThreshold({
+            ipo: { id, name: ipo.name, issuePrice: ipo.issuePrice, lotSize: ipo.lotSize },
+            gmp: data.gmp,
+            previousGmp,
+            source: data.source,
+          });
+        } catch (mailErr) {
+          console.error('[gmp] Threshold alert dispatch failed:', mailErr);
+        }
+      }
+
       return { updated: true, reason: provider.name };
     } catch (err) {
       lastError = err;

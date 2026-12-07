@@ -1,4 +1,5 @@
 import { listIpos, createIpo, updateIpo, findIpoByName, appendGmpHistory } from './ipoStore.js';
+import { didGmpCrossThreshold, notifyGmpThreshold } from './notificationService.js';
 import { determineMarketStatus, parseBiddingDates } from '../utils/calculations.js';
 
 export interface ScrapedIpo {
@@ -360,6 +361,21 @@ export async function syncLiveIpos(): Promise<{ totalScraped: number; created: n
           await updateIpo(existing.id, patch);
           await appendGmpHistory(existing.id, item.gmp, 'IPOGuru Live', now);
           updated++;
+
+          // GMP threshold alert (₹2,500 by default) for every registered user.
+          if (didGmpCrossThreshold(prevGmpValue, item.gmp)) {
+            notifyGmpThreshold({
+              ipo: {
+                id: existing.id,
+                name: item.name,
+                issuePrice: item.issuePrice,
+                lotSize: targetLotSize,
+              },
+              gmp: item.gmp,
+              previousGmp: prevGmpValue,
+              source: 'IPOGuru Live',
+            }).catch((e) => console.error('[scraper] GMP threshold alert failed:', (e as Error).message));
+          }
         } else {
           // Create new available Mainboard IPO
           const newIpo = await createIpo({
@@ -394,6 +410,21 @@ export async function syncLiveIpos(): Promise<{ totalScraped: number; created: n
           });
           await appendGmpHistory(newIpo.id, item.gmp, 'IPOGuru Live', now);
           created++;
+
+          // A brand-new IPO can already be above the GMP threshold.
+          if (didGmpCrossThreshold(null, item.gmp)) {
+            notifyGmpThreshold({
+              ipo: {
+                id: newIpo.id,
+                name: item.name,
+                issuePrice: item.issuePrice,
+                lotSize: targetLotSize,
+              },
+              gmp: item.gmp,
+              previousGmp: null,
+              source: 'IPOGuru Live',
+            }).catch((e) => console.error('[scraper] GMP threshold alert failed:', (e as Error).message));
+          }
         }
 
       } catch (e) {

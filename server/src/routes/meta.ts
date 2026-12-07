@@ -57,9 +57,28 @@ metaRouter.post('/notify/email-test', async (req, res) => {
   const result = await sendGmailNotification({
     to: email,
     subject: `🚀 GMPX Terminal - Gmail Allotment Alerts Active!`,
-    text: `Your email is now connected to the GMPX Automated 7:00 PM Allotment Poller Engine.\n\nYou will receive instant notifications whenever an IPO allotment result is declared.`,
+    text: `Your email is now connected to the GMPX Automated Allotment Poller Engine.\n\nYou will receive instant notifications whenever an IPO allotment result is declared, released, or when a GMP crosses ₹2,500.`,
   });
   res.json({ data: result });
+});
+
+// Diagnostics: confirms whether Gmail SMTP is configured and reachable.
+metaRouter.get('/notify/email-health', async (_req, res) => {
+  const { isEmailConfigured, verifyEmailTransport } = await import('../services/emailService.js');
+  const { getRegisteredRecipients } = await import('../services/notificationService.js');
+  const configured = isEmailConfigured();
+  const verification = configured
+    ? await verifyEmailTransport()
+    : { ok: false, message: 'GMAIL_USER / GMAIL_APP_PASSWORD are not set.' };
+  const recipients = await getRegisteredRecipients().catch(() => []);
+  res.json({
+    data: {
+      configured,
+      verified: verification.ok,
+      message: verification.message,
+      registeredRecipients: recipients.length,
+    },
+  });
 });
 
 

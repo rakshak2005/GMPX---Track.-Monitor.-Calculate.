@@ -206,11 +206,11 @@ export const checkAllotmentHandler = wrap(async (req: any, res) => {
     const allottedLots = result.status === 'ALLOTTED' ? Math.max(1, Math.floor((result.allottedShares || 0) / (ipo.lotSize || 1))) : 0;
     await updateIpoStatus(ipo.id, newStatus, req.userId, allottedLots);
 
-    // Send Real-time Gmail Alert
+    // Send Real-time Gmail Alert + broadcast release notice to all registered users
     try {
-      const { sendGmailNotification, formatEmailAllotmentAlert } = await import('../services/emailService.js');
       const { query } = await import('../config/db.js');
       const { env } = await import('../config/env.js');
+      const { notifyAllotmentResult, notifyAllotmentReleased } = await import('../services/notificationService.js');
 
       let targetEmail = env.GMAIL_NOTIFY_TO || env.GMAIL_USER;
       if (req.userId) {
@@ -223,17 +223,28 @@ export const checkAllotmentHandler = wrap(async (req: any, res) => {
         }
       }
 
+      const notifiableIpo = {
+        id: ipo.id,
+        name: ipo.name,
+        issuePrice: ipo.issuePrice,
+        lotSize: ipo.lotSize,
+        allotmentDate: ipo.allotmentDate,
+      };
+
       if (targetEmail) {
         emailRecipient = targetEmail;
-        const mailData = formatEmailAllotmentAlert(ipo.name, result.status, result.allottedShares, result.registrar);
-        const mailRes = await sendGmailNotification({
-          to: targetEmail,
-          subject: mailData.subject,
-          text: mailData.text,
-          html: mailData.html,
+        const mailRes = await notifyAllotmentResult({
+          ipo: notifiableIpo,
+          userId: req.userId || 'guest',
+          email: targetEmail,
+          status: result.status,
+          shares: result.allottedShares,
+          registrar: result.registrar,
         });
         emailSent = mailRes.success;
       }
+
+      await notifyAllotmentReleased(notifiableIpo, result.registrar);
     } catch (e) {
       console.error('[checkAllotmentHandler] Failed to dispatch email notification:', e);
     }

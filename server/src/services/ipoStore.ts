@@ -383,6 +383,10 @@ export async function updateIpo(id: string, data: Record<string, unknown>): Prom
       fields.push(`gmp_source = $${idx++}`);
       values.push(data.gmpSource);
     }
+    if (data.gmpStale !== undefined) {
+      fields.push(`gmp_stale = $${idx++}`);
+      values.push(data.gmpStale);
+    }
     if (data.issuePrice !== undefined) {
       fields.push(`issue_price = $${idx++}`);
       values.push(data.issuePrice);

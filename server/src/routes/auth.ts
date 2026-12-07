@@ -8,6 +8,15 @@ authRouter.post('/register', async (req, res, next) => {
   try {
     const { email, password, name } = req.body ?? {};
     const result = await registerUser(String(email || ''), String(password || ''), String(name || ''));
+
+    // Welcome email is best-effort and must never block account creation.
+    try {
+      const { sendWelcomeEmail } = await import('../services/notificationService.js');
+      await sendWelcomeEmail({ email: result.user.email, name: result.user.name });
+    } catch (mailErr) {
+      console.error('[auth] Welcome email failed:', mailErr);
+    }
+
     res.status(201).json({ data: result });
   } catch (err) {
     next(err);

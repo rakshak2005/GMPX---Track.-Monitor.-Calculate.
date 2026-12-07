@@ -62,6 +62,13 @@ See `.env.example`:
 | `JWT_SECRET` | `` | Reserved for future auth (optional login) |
 | `CLIENT_URL` | `http://localhost:5173` | CORS origin |
 | `SEED_DEMO` | `true` | Seed `SS Retail — Demo`, `Hero Motors — Demo` when store is empty (dev only) |
+| `GMAIL_USER` | `` | Gmail address used as the SMTP sender |
+| `GMAIL_APP_PASSWORD` | `` | Google **App Password** (not the normal login password). Spaces are stripped automatically |
+| `GMAIL_NOTIFY_TO` | `` | Operator/fallback recipient for alerts |
+| `GMAIL_FROM` | `GMAIL_USER` | Optional friendly From address |
+| `ALLOTMENT_NOTIFICATIONS` | `true` | Enable allotment result + release emails |
+| `GMP_ALERT_NOTIFICATIONS` | `true` | Enable GMP threshold emails |
+| `GMP_ALERT_THRESHOLD` | `2500` | Email every registered user when GMP per share crosses this value (₹) |
 
 ## GMP provider configuration
 
@@ -92,6 +99,33 @@ for each active IPO (status not Sold/Listed-expired unless enabled):
 ```
 
 Also refreshes on `POST /api/ipos` (initial fetch) and `POST /api/ipos/:id/gmp/refresh`.
+
+## Email notifications
+
+GMPX sends Gmail SMTP alerts to **every registered user** (their `alertEmail` preference, or account email):
+
+- **Welcome email** — sent automatically to every new registration, and to all existing users with `npm run welcome:all`.
+- **Allotment result** — personalized ALLOTTED / NOT ALLOTTED email to the applicant.
+- **Allotment released** — one IPO-level "result declared/released" email broadcast to all registered users.
+- **GMP threshold** — broadcast when an IPO's GMP per share crosses `GMP_ALERT_THRESHOLD` (default ₹2,500). The email includes issue price, estimated listing, GMP %, and potential gain per lot.
+
+Email events are recorded in the `notification_log` table so retries, server restarts, and overlapping poll cycles never send the same alert twice. Re-running `npm run welcome:all` skips users who already received the welcome email.
+
+Send the welcome email to every existing account:
+
+```bash
+npm run welcome:all          # only users who have not received it yet
+npm run welcome:all:force    # re-send to every registered account
+```
+
+Diagnostics:
+
+```bash
+GET  /api/notify/email-health   # configured / verified / registered recipient count
+POST /api/notify/email-test     # send a test email: { "email": "you@gmail.com" }
+```
+
+Set up an App Password at <https://myaccount.google.com/apppasswords> and put it in `server/.env` as `GMAIL_APP_PASSWORD`.
 
 ## API endpoints
 

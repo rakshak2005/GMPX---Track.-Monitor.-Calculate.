@@ -1,10 +1,12 @@
 import { listIpos, updateIpoStatus } from './ipoStore.js';
 import { checkIpoAllotment } from './registrarService.js';
+import { notifyAllotmentReleased, notifyAllotmentResult } from './notificationService.js';
 import { query } from '../config/db.js';
 import { env } from '../config/env.js';
 
 
 let pollerInterval: NodeJS.Timeout | null = null;
+let pollCycleRunning = false;
 
 /**
  * Check whether current Indian Standard Time (IST = UTC+5:30) is at or past 7:00 PM (19:00)
@@ -40,6 +42,10 @@ export function isTodayOrPastIst(dateStr: string | null | undefined): boolean {
  * Execute a single polling cycle across active applications
  */
 export async function runAllotmentPollCycle(): Promise<void> {
+  // Prevent overlapping cycles when registrar checks are slow.
+  if (pollCycleRunning) return;
+  pollCycleRunning = true;
+
   try {
     // Only poll from 7:00 PM IST onwards
     if (!isPast7PmIst()) {
@@ -96,25 +102,69 @@ export async function runAllotmentPollCycle(): Promise<void> {
             `[allotment-poller] Allotment status updated for ${ipo.name}: ${newStatus} (${result.allottedShares} shares, ${allottedLots} lots)`,
           );
 
-          // Send Real-time Gmail Alert
+          // Personalized result email to this applicant.
           try {
-            const { sendGmailNotification, formatEmailAllotmentAlert } = await import('./emailService.js');
-            const mailData = formatEmailAllotmentAlert(ipo.name, result.status, result.allottedShares, result.registrar);
-            await sendGmailNotification({
-              to: target.email,
-              subject: mailData.subject,
-              text: mailData.text,
-              html: mailData.html,
+            const mailRes = await notifyAllotmentResult({
+              ipo: {
+                id: ipo.id,
+                name: ipo.name,
+                issuePrice: ipo.issuePrice,
+                lotSize: ipo.lotSize,
+                allotmentDate: ipo.allotmentDate,
+              },
+              userId,
+              email: target.email,
+              status: result.status,
+              shares: result.allottedShares,
+              registrar: result.registrar,
             });
-            console.log(`[allotment-poller] Allotment notification email sent to ${target.email}`);
+            if (mailRes.success) {
+              console.log(`[allotment-poller] Allotment email sent to ${target.email}`);
+            } else {
+              console.warn(`[allotment-poller] Allotment email not sent: ${mailRes.message}`);
+            }
           } catch (mailErr) {
-            console.error('[allotment-poller] Gmail alert dispatch failed:', mailErr);
+            console.error('[allotment-poller] Allotment email dispatch failed:', mailErr);
+          }
+
+          // IPO-level release notice to every registered Gmail address (once).
+          try {
+            await notifyAllotmentReleased(
+              {
+                id: ipo.id,
+                name: ipo.name,
+                issuePrice: ipo.issuePrice,
+                lotSize: ipo.lotSize,
+                allotmentDate: ipo.allotmentDate,
+              },
+              result.registrar,
+            );
+          } catch (mailErr) {
+            console.error('[allotment-poller] Allotment release broadcast failed:', mailErr);
+          }
+        } else if (result.found && result.status === 'PENDING' && /released|declared/i.test(result.message ?? '')) {
+          // Registrar has published the issue but per-PAN result is not available yet.
+          try {
+            await notifyAllotmentReleased(
+              {
+                id: ipo.id,
+                name: ipo.name,
+                issuePrice: ipo.issuePrice,
+                lotSize: ipo.lotSize,
+                allotmentDate: ipo.allotmentDate,
+              },
+              result.registrar,
+            );
+          } catch (mailErr) {
+            console.error('[allotment-poller] Allotment release broadcast failed:', mailErr);
           }
         }
       }
     }
   } catch (err) {
     console.error('[allotment-poller] Error during poll cycle:', err instanceof Error ? err.message : err);
+  } finally {
+    pollCycleRunning = false;
   }
 }
 

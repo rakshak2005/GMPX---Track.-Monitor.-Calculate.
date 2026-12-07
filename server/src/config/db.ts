@@ -121,6 +121,12 @@ async function initSchema(): Promise<void> {
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
 
+    -- Idempotency log so the same email event is never sent twice
+    CREATE TABLE IF NOT EXISTS notification_log (
+      event_key VARCHAR(255) PRIMARY KEY,
+      sent_at TIMESTAMPTZ DEFAULT NOW()
+    );
+
     -- Performance indexes for fast filtering and joins
     CREATE INDEX IF NOT EXISTS idx_ipos_created_at ON ipos(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_ipos_close_date ON ipos(close_date);
