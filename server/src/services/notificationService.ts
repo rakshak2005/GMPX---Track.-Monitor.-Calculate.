@@ -124,7 +124,7 @@ export async function notifyAllotmentResult(input: AllotmentResultNotification):
     return { success: false, message: 'Allotment email notifications are disabled.', sentTo: [], failed: [] };
   }
   if (!isEmailConfigured()) {
-    return { success: false, message: 'Gmail credentials not configured.', sentTo: [], failed: [] };
+    return { success: false, message: 'Email is not configured.', sentTo: [], failed: [] };
   }
 
   const eventKey = `allotment-result:${input.ipo.id}:${input.userId}:${input.status}`;
@@ -160,7 +160,7 @@ export async function notifyAllotmentReleased(
     return { success: false, message: 'Allotment email notifications are disabled.', sentTo: [], failed: [] };
   }
   if (!isEmailConfigured()) {
-    return { success: false, message: 'Gmail credentials not configured.', sentTo: [], failed: [] };
+    return { success: false, message: 'Email is not configured.', sentTo: [], failed: [] };
   }
 
   const eventKey = `allotment-released:${ipo.id}`;
@@ -213,7 +213,7 @@ export async function notifyGmpThreshold(input: GmpThresholdNotification): Promi
     return { success: false, message: 'GMP alerts are disabled.', sentTo: [], failed: [] };
   }
   if (!isEmailConfigured()) {
-    return { success: false, message: 'Gmail credentials not configured.', sentTo: [], failed: [] };
+    return { success: false, message: 'Email is not configured.', sentTo: [], failed: [] };
   }
 
   const gmp = Number(input.gmp);
@@ -276,7 +276,7 @@ export async function sendWelcomeEmail(
   options: WelcomeSendOptions = {},
 ): Promise<EmailSendResult> {
   if (!isEmailConfigured()) {
-    return { success: false, message: 'Gmail credentials not configured.', sentTo: [], failed: [] };
+    return { success: false, message: 'Email is not configured.', sentTo: [], failed: [] };
   }
 
   const email = String(input.email ?? '').trim();

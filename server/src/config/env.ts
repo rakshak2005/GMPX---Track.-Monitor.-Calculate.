@@ -47,6 +47,10 @@ export const env = {
   GMAIL_APP_PASSWORD: (process.env.GMAIL_APP_PASSWORD ?? '').replace(/\s+/g, ''),
   GMAIL_NOTIFY_TO: (process.env.GMAIL_NOTIFY_TO ?? '').trim(),
   GMAIL_FROM: (process.env.GMAIL_FROM ?? '').trim(),
+  // HTTPS email API (works on hosts that block outbound SMTP, e.g. Render free)
+  BREVO_API_KEY: (process.env.BREVO_API_KEY ?? '').trim(),
+  BREVO_SENDER_EMAIL: (process.env.BREVO_SENDER_EMAIL ?? '').trim(),
+  BREVO_SENDER_NAME: (process.env.BREVO_SENDER_NAME ?? 'GMPX').trim(),
   // Automated notification switches
   ALLOTMENT_NOTIFICATIONS: bool('ALLOTMENT_NOTIFICATIONS', true),
   GMP_ALERT_NOTIFICATIONS: bool('GMP_ALERT_NOTIFICATIONS', true),

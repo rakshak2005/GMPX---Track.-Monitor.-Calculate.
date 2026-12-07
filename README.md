@@ -66,6 +66,9 @@ See `.env.example`:
 | `GMAIL_APP_PASSWORD` | `` | Google **App Password** (not the normal login password). Spaces are stripped automatically |
 | `GMAIL_NOTIFY_TO` | `` | Operator/fallback recipient for alerts |
 | `GMAIL_FROM` | `GMAIL_USER` | Optional friendly From address |
+| `BREVO_API_KEY` | `` | Brevo API key. When set, email is sent over HTTPS (works on Render free) |
+| `BREVO_SENDER_EMAIL` | `GMAIL_USER` | Verified sender email in Brevo |
+| `BREVO_SENDER_NAME` | `GMPX` | Sender display name for Brevo |
 | `ALLOTMENT_NOTIFICATIONS` | `true` | Enable allotment result + release emails |
 | `GMP_ALERT_NOTIFICATIONS` | `true` | Enable GMP threshold emails |
 | `GMP_ALERT_THRESHOLD` | `2500` | Email every registered user when GMP per share crosses this value (₹) |
@@ -102,14 +105,21 @@ Also refreshes on `POST /api/ipos` (initial fetch) and `POST /api/ipos/:id/gmp/r
 
 ## Email notifications
 
-GMPX sends Gmail SMTP alerts to **every registered user** (their `alertEmail` preference, or account email):
+GMPX sends alerts to **every registered user** (their `alertEmail` preference, or account email):
 
 - **Welcome email** — sent automatically to every new registration, and to all existing users with `npm run welcome:all`.
 - **Allotment result** — personalized ALLOTTED / NOT ALLOTTED email to the applicant.
 - **Allotment released** — one IPO-level "result declared/released" email broadcast to all registered users.
 - **GMP threshold** — broadcast when an IPO's GMP per share crosses `GMP_ALERT_THRESHOLD` (default ₹2,500). The email includes issue price, estimated listing, GMP %, and potential gain per lot.
 
+Registration responds immediately; the welcome email is sent afterwards and never blocks the UI.
+
 Email events are recorded in the `notification_log` table so retries, server restarts, and overlapping poll cycles never send the same alert twice. Re-running `npm run welcome:all` skips users who already received the welcome email.
+
+### Transport: SMTP vs HTTPS API
+
+- **Local / VPS / paid host:** Gmail SMTP works. Set `GMAIL_USER` + `GMAIL_APP_PASSWORD` (Google App Password).
+- **Render free tier / serverless:** outbound SMTP ports 25/465/587 are blocked, so Gmail SMTP cannot deliver. Set `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` instead. Brevo sends over HTTPS and is used automatically whenever `BREVO_API_KEY` is present. Verify the sender email once in the Brevo dashboard.
 
 Send the welcome email to every existing account:
 
@@ -125,7 +135,7 @@ GET  /api/notify/email-health   # configured / verified / registered recipient c
 POST /api/notify/email-test     # send a test email: { "email": "you@gmail.com" }
 ```
 
-Set up an App Password at <https://myaccount.google.com/apppasswords> and put it in `server/.env` as `GMAIL_APP_PASSWORD`.
+Set up a Gmail App Password at <https://myaccount.google.com/apppasswords>, or create a free Brevo API key at <https://app.brevo.com>.
 
 ## API endpoints
 

@@ -31,8 +31,12 @@ const SMTP_OPTIONS = {
   socketTimeout: 30_000,
 } as const;
 
+export function isBrevoConfigured(): boolean {
+  return Boolean(env.BREVO_API_KEY && (env.BREVO_SENDER_EMAIL || env.GMAIL_FROM || env.GMAIL_USER));
+}
+
 export function isEmailConfigured(): boolean {
-  return Boolean(env.GMAIL_USER && env.GMAIL_APP_PASSWORD);
+  return isBrevoConfigured() || Boolean(env.GMAIL_USER && env.GMAIL_APP_PASSWORD);
 }
 
 function buildTransporter(kind: 'primary' | 'fallback'): Transporter {
@@ -80,8 +84,27 @@ export async function verifyEmailTransport(): Promise<{ ok: boolean; message: st
   if (!isEmailConfigured()) {
     return {
       ok: false,
-      message: 'Gmail credentials not configured. Set GMAIL_USER and GMAIL_APP_PASSWORD in server/.env.',
+      message:
+        'Email is not configured. Set BREVO_API_KEY + BREVO_SENDER_EMAIL, or GMAIL_USER + GMAIL_APP_PASSWORD.',
     };
+  }
+
+  if (isBrevoConfigured()) {
+    try {
+      const res = await fetch('https://api.brevo.com/v3/account', {
+        headers: { 'api-key': env.BREVO_API_KEY, Accept: 'application/json' },
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { message?: string };
+        return {
+          ok: false,
+          message: `Brevo verification failed (${res.status}): ${body?.message || 'invalid API key'}`,
+        };
+      }
+      return { ok: true, message: 'Brevo HTTPS email API verified successfully.' };
+    } catch (error) {
+      return { ok: false, message: `Brevo verification failed: ${(error as Error).message}` };
+    }
   }
 
   try {
@@ -133,9 +156,46 @@ function fromAddress(): string {
   return `"GMPX Allotment Desk" <${from}>`;
 }
 
+/**
+ * Send over Brevo's HTTPS API. This works on hosts (like Render's free tier)
+ * that block outbound SMTP ports 25/465/587.
+ */
+async function sendViaBrevo(to: string, payload: EmailPayload): Promise<string> {
+  const senderEmail = env.BREVO_SENDER_EMAIL || env.GMAIL_FROM || env.GMAIL_USER;
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { email: senderEmail, name: env.BREVO_SENDER_NAME || 'GMPX' },
+      to: [{ email: to }],
+      replyTo: { email: env.GMAIL_FROM || env.GMAIL_USER || senderEmail },
+      subject: payload.subject,
+      htmlContent: payload.html || `<p>${payload.text.replace(/\n/g, '<br>')}</p>`,
+      textContent: payload.text,
+    }),
+  });
+
+  const body = (await res.json().catch(() => ({}))) as { messageId?: string; message?: string };
+  if (!res.ok) {
+    throw new Error(body?.message || `Brevo email API failed (${res.status})`);
+  }
+  console.log(`[email] Brevo accepted message for ${to}`);
+  return String(body.messageId ?? 'sent');
+}
+
 async function sendOne(to: string, payload: EmailPayload, allowFallback = true): Promise<string> {
+  // Prefer the HTTPS provider when configured; SMTP is often blocked in cloud
+  // hosting (Render free blocks outbound ports 25/465/587).
+  if (isBrevoConfigured()) {
+    return sendViaBrevo(to, payload);
+  }
+
   const mailer = getTransporter();
-  if (!mailer) throw new Error('Gmail credentials not configured.');
+  if (!mailer) throw new Error('Email transport not configured.');
 
   try {
     const info = await mailer.sendMail({
@@ -168,9 +228,9 @@ async function sendOne(to: string, payload: EmailPayload, allowFallback = true):
 }
 
 /**
- * Send an email notification via Gmail SMTP (100% Free with Google App Password).
- * Each recipient gets an individual message so addresses are never exposed to
- * other registered users.
+ * Send an email notification over the configured transport (Brevo HTTPS API
+ * when available, otherwise Gmail SMTP). Each recipient gets an individual
+ * message so addresses are never exposed to other registered users.
  */
 export async function sendGmailNotification(payload: EmailPayload): Promise<EmailSendResult> {
   const recipients = normalizeRecipients(payload.to);
@@ -184,12 +244,13 @@ export async function sendGmailNotification(payload: EmailPayload): Promise<Emai
     };
   }
 
-  if (!getTransporter()) {
+  if (!isEmailConfigured()) {
     return {
       success: false,
-      message: 'Gmail credentials not configured. Please set GMAIL_USER and GMAIL_APP_PASSWORD in server/.env.',
+      message:
+        'Email is not configured. Set BREVO_API_KEY + BREVO_SENDER_EMAIL, or GMAIL_USER + GMAIL_APP_PASSWORD in server/.env.',
       sentTo: [],
-      failed: recipients.map((email) => ({ email, error: 'Gmail credentials not configured.' })),
+      failed: recipients.map((email) => ({ email, error: 'Email is not configured.' })),
     };
   }
 
