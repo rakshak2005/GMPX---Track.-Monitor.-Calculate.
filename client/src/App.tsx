@@ -7,7 +7,7 @@ import { Landing } from './landing/pages/Landing';
 import { MarketsPage } from './landing/pages/MarketsPage';
 import { ProductsPage } from './landing/pages/ProductsPage';
 import { IntelligencePage } from './landing/pages/IntelligencePage';
-import { PricingPage } from './landing/pages/PricingPage';
+import { PrivacyPage } from './landing/pages/PrivacyPage';
 import { AboutPage } from './landing/pages/AboutPage';
 import { Dashboard } from './pages/Dashboard.js';
 import { MyIpos } from './pages/MyIpos.js';
@@ -43,7 +43,7 @@ function Shell() {
           <Route path="markets" element={<MarketsPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="intelligence" element={<IntelligencePage />} />
-          <Route path="pricing" element={<PricingPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
           <Route path="about" element={<AboutPage />} />
         </Route>
 

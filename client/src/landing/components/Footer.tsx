@@ -1,56 +1,37 @@
-import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check } from 'lucide-react';
 import { Logo } from './Brand';
 
 const COLUMNS = [
   {
-    title: 'Platform',
+    title: 'Product',
     links: [
-      { label: 'Markets', to: '/markets' },
-      { label: 'Analytics', to: '/intelligence' },
-      { label: 'Portfolio', to: '/products#portfolio' },
-      { label: 'Intelligence', to: '/intelligence' },
-      { label: 'Open Terminal', to: '/dashboard' },
+      { label: 'IPO Guide', to: '/#ipo-guide' },
+      { label: 'AI Features', to: '/#ai-features' },
+      { label: 'Platform Tour', to: '/#platform' },
+      { label: 'Open Dashboard', to: '/dashboard' },
     ],
   },
   {
     title: 'Company',
     links: [
       { label: 'About GMPX', to: '/about' },
-      { label: 'Our Technology', to: '/about#technology' },
-      { label: 'Careers', to: '/about#careers' },
       { label: 'Contact', to: '/about#contact' },
+      { label: 'Privacy Policy', to: '/privacy' },
+      { label: 'Terms of Service', to: '/privacy#terms' },
     ],
   },
   {
     title: 'Resources',
     links: [
-      { label: 'Market Insights', to: '/intelligence#signals' },
-      { label: 'Documentation', to: '/products#docs' },
-      { label: 'Help Center', to: '/pricing#faq' },
-      { label: 'FAQs', to: '/pricing#faq' },
+      { label: 'What is an IPO?', to: '/#ipo-guide' },
+      { label: 'What is GMP?', to: '/#ipo-guide' },
+      { label: 'Allotment Desk', to: '/#platform' },
+      { label: 'Risk Disclosure', to: '/privacy#risk' },
     ],
   },
 ];
 
 export function Footer() {
-  const [email, setEmail] = useState('');
-  const [joined, setJoined] = useState(false);
-  const [error, setError] = useState('');
-
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-    if (!valid) {
-      setError('Enter a valid email address.');
-      return;
-    }
-    setError('');
-    setJoined(true);
-    setEmail('');
-  };
-
   return (
     <footer className="gmp-footer">
       <div className="footer-top">
@@ -58,36 +39,13 @@ export function Footer() {
           <Link to="/" aria-label="GMPX home">
             <Logo />
           </Link>
-          <p className="footer-desc">Financial intelligence for a world that never stops moving.</p>
-
-          <form className="footer-brief" onSubmit={onSubmit} aria-label="Subscribe to the GMPX market brief">
-            <label htmlFor="footer-email" className="sr-only" style={{ position: 'absolute', left: -9999 }}>
-              Email address
-            </label>
-            <input
-              id="footer-email"
-              type="email"
-              className="gmp-input"
-              placeholder="The daily market brief"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setError('');
-              }}
-              aria-invalid={Boolean(error)}
-              aria-describedby="footer-brief-note"
-            />
-            <button type="submit" aria-label="Subscribe">
-              {joined ? <Check size={15} /> : <ArrowRight size={15} />}
-            </button>
-          </form>
-          <p id="footer-brief-note" className="footer-brief-note" role="status">
-            {error || (joined ? 'You are on the list. Demo signup, no email sent.' : 'Illustrative demo signup. No email sent.')}
+          <p className="footer-desc">
+            A simple IPO tracking workspace. Follow every issue from price band to allotment and listing.
           </p>
 
           <div className="footer-status" style={{ marginTop: 18 }}>
             <span className="chip-dot" aria-hidden="true" />
-            Global desk · Demo environment
+            IPO tracking · GMP · Allotment
           </div>
         </div>
 
@@ -108,18 +66,18 @@ export function Footer() {
       <div className="footer-mid">
         <div className="footer-legal">
           <span>© 2026 GMPX. All rights reserved.</span>
-          <Link to="/about#privacy">Privacy Policy</Link>
-          <Link to="/about#terms">Terms of Service</Link>
-          <Link to="/about#risk">Risk Disclosure</Link>
+          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/privacy#terms">Terms of Service</Link>
+          <Link to="/privacy#risk">Risk Disclosure</Link>
         </div>
         <span className="eyebrow" style={{ fontSize: 8 }}>
-          The Market. Without Limits.
+          Track. Monitor. Calculate.
         </span>
       </div>
 
       <p className="footer-disclaimer">
-        All market information shown in this demonstration is illustrative and does not constitute investment advice.
-        Market data, performance figures and platform metrics are sample content. Investing involves risk, including
+        GMP and estimated listing prices are unofficial indicators and are not guaranteed. Actual listing prices may
+        differ. GMPX is an information and tracking tool, not an investment adviser. Investing involves risk, including
         possible loss of principal.
       </p>
 
