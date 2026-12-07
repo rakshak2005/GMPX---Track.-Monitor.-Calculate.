@@ -26,29 +26,29 @@ import { seriesForRange } from '../data/market';
 const PILLARS = [
   {
     icon: LayoutDashboard,
-    title: 'The Terminal',
-    copy: 'A single market workspace for indices, instruments, watchlists and the context behind every move.',
+    title: 'Live IPOs',
+    copy: 'Open, upcoming and recently closed issues with price band, lot size, GMP and estimated listing price.',
     to: '/dashboard',
-    label: 'Open the terminal',
+    label: 'Open live IPOs',
   },
   {
     icon: Sparkles,
-    title: 'Intelligence',
-    copy: 'AI-assisted signal detection that explains what changed, why it matters and what to watch next.',
-    to: '/intelligence',
-    label: 'Explore intelligence',
+    title: 'Allotment Desk',
+    copy: 'AI-assisted registrar checks for your PAN, with retail allotment odds and optional alerts.',
+    to: '/allotment',
+    label: 'Check allotment',
   },
   {
     icon: PieChart,
-    title: 'Portfolio',
-    copy: 'Exposure, attribution and performance in one unified view — built around how you actually invest.',
-    to: '/products#portfolio',
-    label: 'See portfolio tools',
+    title: 'IPO Book',
+    copy: 'Every application, lots bid, blocked capital and potential gain in one simple view.',
+    to: '/ipos',
+    label: 'Open your IPO book',
   },
   {
     icon: Code2,
     title: 'Data & API',
-    copy: 'Institutional-grade market data and clean endpoints for teams building their own intelligence layer.',
+    copy: 'Clean IPO endpoints for teams building their own tracking and research layer.',
     to: '/products#docs',
     label: 'View documentation',
   },
@@ -57,66 +57,67 @@ const PILLARS = [
 const TABS = [
   {
     id: 'markets',
-    label: 'Markets',
-    kicker: '01 · Market workspace',
-    title: 'The whole board, without the noise.',
-    copy: 'A connected view of global indices, sectors and instruments. Compare, filter and move from a headline to the underlying chart in a single motion.',
-    bullets: ['Global index monitor', 'Region and sector filters', 'Context-rich instrument pages'],
+    label: 'Live IPOs',
+    kicker: '01 · Issue workspace',
+    title: 'The whole IPO board, without the noise.',
+    copy: 'A connected view of open, upcoming and closed issues. Compare price bands, GMP and subscription in a single motion.',
+    bullets: ['Live IPO monitor', 'Mainboard and SME filters', 'GMP and subscription context'],
     visual: 'markets',
   },
   {
     id: 'analytics',
-    label: 'Analytics',
-    kicker: '02 · Technical layer',
+    label: 'GMP Pulse',
+    kicker: '02 · Grey-market layer',
     title: 'Charts that reward attention.',
-    copy: 'Professional candlesticks, volume, moving averages and multi-timeframe context. Everything is designed to make the next decision clearer.',
-    bullets: ['Candlestick & volume engine', 'Technical indicators', 'Multi-timeframe comparison'],
+    copy: 'GMP movement, estimated listing price and subscription progress across timeframes. Everything is designed to make the next decision clearer.',
+    bullets: ['GMP trend chart', 'Subscription progress', 'Price band comparison'],
     visual: 'analytics',
   },
   {
     id: 'portfolio',
-    label: 'Portfolio',
-    kicker: '03 · Wealth view',
-    title: 'Your exposure, in one picture.',
-    copy: 'See allocation, performance and concentration across every account. Understand what is driving returns — and what is quietly adding risk.',
-    bullets: ['Allocation rings', 'Performance attribution', 'Concentration & risk flags'],
+    label: 'IPO Book',
+    kicker: '03 · Your applications',
+    title: 'Your bids, in one picture.',
+    copy: 'See lots applied, capital blocked, allotment status and potential gain across every issue you bid for.',
+    bullets: ['Applications and lots', 'Blocked capital', 'Estimated and realised gain'],
     visual: 'portfolio',
   },
   {
     id: 'intelligence',
-    label: 'Intelligence',
+    label: 'AI Insights',
     kicker: '04 · Signal engine',
     title: 'A narrative behind the number.',
-    copy: 'GMPX turns market movement into a readable signal: what changed, the factors behind it, and the confidence level attached to the view.',
-    bullets: ['AI-assisted signals', 'Confidence scoring', 'Risk-aware narratives'],
+    copy: 'GMPX turns IPO movement into a readable signal: what changed, the factors behind it, and the confidence level attached to the view.',
+    bullets: ['AI-assisted signals', 'Allotment odds', 'Risk-aware narratives'],
     visual: 'intelligence',
   },
 ];
 
 const CAPABILITIES = [
-  { icon: Gauge, title: 'Low-latency data layer', copy: 'A fast, normalized market feed designed for dense financial interfaces.' },
-  { icon: Layers3, title: 'Unified asset model', copy: 'Indices, equities, commodities and FX in one consistent schema.' },
-  { icon: Wifi, title: 'Always-on monitoring', copy: 'Global session coverage with clear status and stale-data handling.' },
-  { icon: LockKeyhole, title: 'Security by default', copy: 'Role-based access, audit trails and encrypted transport.' },
-  { icon: Users, title: 'Built for teams', copy: 'Shared watchlists, notes and research context across desks.' },
+  { icon: Gauge, title: 'Live IPO data layer', copy: 'A fast, normalized feed of issues, GMP and subscription designed for dense dashboards.' },
+  { icon: Layers3, title: 'Unified IPO model', copy: 'Mainboard and SME issues in one consistent schema, from price band to listing.' },
+  { icon: Wifi, title: 'Always-on monitoring', copy: 'Continuous issue tracking with clear status and stale-data handling.' },
+  { icon: LockKeyhole, title: 'Security by default', copy: 'Hashed passwords, encrypted transport and account data you can delete.' },
+  { icon: Users, title: 'Built for retail investors', copy: 'One bidder workspace with your IPO book, PAN checks and alerts.' },
   { icon: Code2, title: 'Open by design', copy: 'Clean APIs and exports that fit into your existing workflow.' },
 ];
 
-const CODE = `// Illustrative GMPX API preview
+const CODE = `// Illustrative GMPX IPO API preview
 const gmp = new GMPX({ apiKey: process.env.GMPX_KEY });
 
-const snapshot = await gmp.markets.snapshot({
-  symbols: ["NASDAQ", "NIFTY", "S&P500"],
-  range: "1D",
+const snapshot = await gmp.ipos.snapshot({
+  category: "Mainboard",
+  status: "OPEN",
 });
 
-// → normalized market objects
+// → normalized IPO objects
 {
-  symbol: "NIFTY",
-  price: 24862.40,
-  change: +2.64,
-  status: "BULLISH",
-  source: "demo"
+  symbol: "NOVA",
+  issuePrice: 435,
+  gmp: 96,
+  gmpPct: 22.1,
+  status: "OPEN",
+  source: "sample"
 }`;
 
 function PreviewVisual({ visual }: { visual: string }) {
@@ -125,14 +126,14 @@ function PreviewVisual({ visual }: { visual: string }) {
       <div className="p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div style={{ color: '#F4F8F5', fontSize: 12 }}>Global Market Performance</div>
+            <div style={{ color: '#F4F8F5', fontSize: 12 }}>IPO Market Performance</div>
             <div className="eyebrow" style={{ color: 'rgba(244,248,245,.35)', fontSize: 7, marginTop: 3 }}>
-              Market overview · demo
+              IPO overview · sample
             </div>
           </div>
           <span className="live-pill">
             <i aria-hidden="true" />
-            Demo
+            Sample
           </span>
         </div>
         <div className="mt-4 flex items-end gap-3">
@@ -158,7 +159,7 @@ function PreviewVisual({ visual }: { visual: string }) {
     <div className="p-5">
       <div className="flex items-center justify-between gap-3">
         <span className="eyebrow" style={{ color: 'rgba(244,248,245,.4)', fontSize: 7.5 }}>
-          GMPX signal · demo
+          GMPX IPO signal · sample
         </span>
         <span className="live-pill">
           <i aria-hidden="true" />
@@ -170,18 +171,18 @@ function PreviewVisual({ visual }: { visual: string }) {
           className="inline-flex items-center rounded-[3px] px-2 py-1 font-mono text-[7.5px] uppercase tracking-[.14em]"
           style={{ background: 'rgba(199,244,100,.12)', color: '#D3FA8C', border: '1px solid rgba(199,244,100,.2)' }}
         >
-          Momentum
+          GMP
         </span>
         <h3 style={{ color: '#F4F8F5', fontSize: 24, lineHeight: 1.05, letterSpacing: '-.04em', marginTop: 14, maxWidth: 340 }}>
-          Breadth is improving beneath the index.
+          GMP is holding above its weekly average.
         </h3>
         <p style={{ color: 'rgba(244,248,245,.55)', fontSize: 12, lineHeight: 1.6, marginTop: 12, maxWidth: 360 }}>
-          Advancing issues are outpacing decliners while volatility compresses. Historically, this combination has
-          preceded broader participation.
+          Grey-market premium across active issues is holding above last week’s average while subscription builds.
+          The move is broad rather than concentrated in one issue.
         </p>
       </div>
       <div className="mt-6 space-y-2">
-        {['Market breadth +18.4%', 'VIX 14.2 (-1.8)', 'Tech leadership intact'].map((factor) => (
+        {['Avg GMP +18.4%', 'Issues tracked 24', 'Retail demand strong'].map((factor) => (
           <div
             key={factor}
             className="flex items-center justify-between rounded-[4px] border px-3 py-2"
@@ -209,22 +210,22 @@ export function ProductsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Products · The GMPX Platform"
+        eyebrow="Products · The GMPX IPO Platform"
         title={
           <>
             Built for the way
             <br />
-            markets actually move.
+            IPOs actually move.
           </>
         }
-        description="A connected market workspace, an intelligence layer and a portfolio view that share one source of truth. Every product is designed to reduce the distance between data and decision."
+        description="A live IPO board, an AI allotment desk and an IPO book that share one source of truth. Every module reduces the distance between a bid and a clear decision."
         actions={
           <>
             <Button to="/dashboard" variant="ink" arrow>
-              Open Terminal
+              Open Dashboard
             </Button>
-            <Button to="/#ipo-guide" variant="ghost">
-              IPO Guide
+            <Button to="/#solutions" variant="ghost">
+              Explore Modules
             </Button>
           </>
         }
@@ -232,11 +233,11 @@ export function ProductsPage() {
           <div className="dark-card p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="eyebrow" style={{ color: 'rgba(244,248,245,.45)', fontSize: 8 }}>
-                Terminal preview
+                Dashboard preview
               </span>
               <span className="live-pill">
                 <i aria-hidden="true" />
-                Demo
+                Sample
               </span>
             </div>
             <div className="mt-4 flex items-end gap-3">
@@ -248,9 +249,9 @@ export function ProductsPage() {
             </div>
             <div className="mt-4 space-y-0">
               {[
-                ['NIFTY 50', '24,862.40', '+0.75%'],
-                ['NASDAQ', '18,245.30', '+0.69%'],
-                ['S&P 500', '5,842.47', '+0.55%'],
+                ['NOVA RETAIL', '₹531', '+22.1%'],
+                ['MERIDIAN', '₹110', '+19.6%'],
+                ['ASTER FOODS', '₹305', '+11.3%'],
               ].map(([name, value, pct]) => (
                 <div
                   key={name}
@@ -275,8 +276,8 @@ export function ProductsPage() {
         <div className="gmp-container">
           <SectionHeading
             kicker="Four connected surfaces"
-            title="One platform. No seams."
-            sub="Each product is useful on its own. Together they form a continuous loop from market observation to portfolio action."
+            title="One dashboard. No seams."
+            sub="Each module is useful on its own. Together they form a continuous loop from issue discovery to listing."
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {PILLARS.map((pillar, index) => (
@@ -318,7 +319,7 @@ export function ProductsPage() {
           <SectionHeading
             kicker="Inside the platform"
             title="Move between views without losing context."
-            sub="Switch the surface. The market state stays with you."
+            sub="Switch modules. Your IPO book stays with you."
           />
 
           <div className="mt-8 grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
@@ -373,7 +374,7 @@ export function ProductsPage() {
               >
                 <div className="absolute right-4 top-4 z-10">
                   <span className="eyebrow" style={{ color: 'rgba(244,248,245,.3)', fontSize: 7 }}>
-                    Interface preview · demo
+                    Interface preview · sample
                   </span>
                 </div>
                 <PreviewVisual visual={current.visual} />
@@ -410,11 +411,11 @@ export function ProductsPage() {
             <div>
               <SectionHeading
                 kicker="Data & API"
-                title="Your workflow. Our market layer."
-                sub="A clean, normalized market API for teams that want to build on top of GMPX. The snippet is an illustrative preview, not a live endpoint."
+                title="Your workflow. Our IPO layer."
+                sub="A clean, normalized IPO API for teams that want to build on top of GMPX. The snippet is an illustrative preview, not a live endpoint."
               />
               <div className="mt-6 flex flex-wrap gap-2">
-                {['Markets', 'Analytics', 'Portfolio', 'Webhooks'].map((tag) => (
+                {['IPOs', 'GMP', 'Allotment', 'Webhooks'].map((tag) => (
                   <span key={tag} className="chip" style={{ fontSize: 8 }}>
                     {tag}
                   </span>
@@ -445,12 +446,12 @@ export function ProductsPage() {
 
       <FinalCTA
         eyebrow="One connected platform"
-        title="See the market. Then see the decision."
-        description="Open the terminal, explore the intelligence layer, or bring your team onto the same market picture."
+        title="Track the IPO. Then see the decision."
+        description="Open the dashboard, check allotment odds, or bring every application into one IPO book."
         primaryLabel="Get Started"
         primaryTo="/dashboard"
-        secondaryLabel="Explore AI features"
-        secondaryTo="/#ai-features"
+        secondaryLabel="Explore the Modules"
+        secondaryTo="/#solutions"
       />
     </>
   );

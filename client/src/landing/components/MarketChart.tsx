@@ -207,7 +207,7 @@ export function MarketChart({
         </AreaChart>
       </ResponsiveContainer>
       <span className="sr-only">
-        {range} market performance chart. High {meta.high}, low {meta.low}, change {meta.changePct}%.
+        {range} IPO index performance chart. High {meta.high}, low {meta.low}, change {meta.changePct}%.
       </span>
     </div>
   );

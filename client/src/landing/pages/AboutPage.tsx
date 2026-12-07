@@ -1,4 +1,5 @@
 import { ArrowUpRight, Check, Globe2, Mail, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { PageHero } from '../components/PageHero';
 import { SectionHeading } from '../components/SectionHeading';
 import { Reveal } from '../components/Reveal';
@@ -25,28 +26,28 @@ const VALUES = [
   {
     n: '04',
     title: 'Access over exclusivity',
-    copy: 'Institutional-grade context should not be reserved for institutions. Better tools make better participants.',
+    copy: 'Clear IPO context should not be reserved for professionals. Better tools make better participants.',
   },
 ];
 
 const TIMELINE = [
-  { year: '2024', title: 'The question', copy: 'Why does understanding the market still require stitching together five tools and a dozen tabs?' },
-  { year: '2025', title: 'The platform', copy: 'The first GMPX market workspace connects global indices, charts and a readable market state.' },
-  { year: '2026', title: 'The intelligence layer', copy: 'Signals, portfolio context and a unified global experience — designed as one continuous surface.' },
+  { year: '2024', title: 'The question', copy: 'Why does tracking an IPO still mean five broker apps, three registrar portals and a dozen open tabs?' },
+  { year: '2025', title: 'The workspace', copy: 'The first GMPX IPO workspace connects live issues, GMP and your own applications in one place.' },
+  { year: '2026', title: 'The intelligence layer', copy: 'Allotment checks, retail odds and GMP context — designed as one continuous experience.' },
 ];
 
 const ROLES = [
-  { title: 'Market Data Engineer', meta: 'Remote · Full-time' },
-  { title: 'Product Designer', meta: 'London / Remote · Full-time' },
+  { title: 'IPO Data Engineer', meta: 'Remote · Full-time' },
+  { title: 'Product Designer', meta: 'Mumbai / Remote · Full-time' },
   { title: 'Quantitative Researcher', meta: 'Mumbai · Full-time' },
-  { title: 'Platform Engineer', meta: 'New York / Remote · Full-time' },
+  { title: 'Platform Engineer', meta: 'Remote · Full-time' },
 ];
 
 const OFFICES = [
-  { city: 'New York', line: 'Global market desk' },
-  { city: 'London', line: 'Product & research' },
-  { city: 'Mumbai', line: 'Data & engineering' },
-  { city: 'Singapore', line: 'Asia coverage' },
+  { city: 'Mumbai', line: 'IPO data & engineering' },
+  { city: 'Bengaluru', line: 'Product & research' },
+  { city: 'Ahmedabad', line: 'GMP desk' },
+  { city: 'Pune', line: 'Support' },
 ];
 
 export function AboutPage() {
@@ -58,10 +59,10 @@ export function AboutPage() {
           <>
             We build for the space
             <br />
-            between data and decision.
+            between a bid and a decision.
           </>
         }
-        description="GMPX is a market intelligence company for people who take the market seriously. We believe the advantage is not more information — it is a clearer way to understand it."
+        description="GMPX is an IPO tracking platform for retail investors. We believe the advantage is not more information — it is a clearer way to follow every bid."
         actions={
           <>
             <Button href="#contact" variant="ink" arrow>
@@ -76,7 +77,7 @@ export function AboutPage() {
           <div className="dark-card overflow-hidden" style={{ height: 360 }}>
             <div className="absolute left-4 top-4 z-10">
               <span className="eyebrow" style={{ color: 'rgba(244,248,245,.45)', fontSize: 7.5 }}>
-                Global coverage · demo map
+                IPO coverage · sample map
               </span>
             </div>
             <WorldMap />
@@ -90,24 +91,24 @@ export function AboutPage() {
             <div>
               <div className="section-kicker">Our mission</div>
               <h2 className="mt-5 max-w-[760px] text-[clamp(30px,4.2vw,56px)] font-medium leading-[1.02] tracking-[-.05em]">
-                Markets are complex.
+                IPOs are complex.
                 <br />
-                Understanding them shouldn't be.
+                Following them shouldn't be.
               </h2>
             </div>
             <div className="space-y-4 text-[13px] leading-[1.75]" style={{ color: '#4A5750' }}>
               <p>
-                GMPX was built from a simple frustration: the modern investor has access to more market information than
-                ever, yet the experience of understanding it is still fragmented, noisy and often designed for
-                transactions rather than thought.
+                GMPX was built from a simple frustration: tracking an IPO means juggling broker apps, registrar portals,
+                GMP chats and a spreadsheet. The information exists, but the experience is fragmented and noisy.
               </p>
               <p>
-                We are building a different kind of financial platform — one that treats clarity as a product feature.
-                A place where a global index, a portfolio and an AI-assisted signal share the same language and the
-                same source of truth.
+                We are building a different kind of IPO platform — one that treats clarity as a product feature. A place
+                where an issue, its GMP, subscription, allotment odds and your own application share the same language
+                and the same source of truth.
               </p>
               <p className="stats-note" style={{ marginTop: 10 }}>
-                GMPX is presented here as a product demonstration. Company details, roles and metrics are illustrative.
+                GMPX is an information and tracking tool. It does not provide investment advice. Company details and
+                roles shown here are illustrative.
               </p>
             </div>
           </div>
@@ -168,8 +169,8 @@ export function AboutPage() {
         <div className="gmp-container">
           <SectionHeading
             kicker="Technology"
-            title="A market layer built to be trusted."
-            sub="Normalized data, transparent signals and a delivery layer designed for dense financial interfaces."
+            title="An IPO layer built to be trusted."
+            sub="Normalized IPO data, transparent indicators and a delivery layer designed for dense financial interfaces."
           />
           <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
             <Reveal className="light-card p-5">
@@ -194,10 +195,10 @@ export function AboutPage() {
                   </linearGradient>
                 </defs>
                 {[
-                  { x: 16, label: 'INGEST', sub: 'markets · feeds' },
+                  { x: 16, label: 'INGEST', sub: 'IPO · registrar feeds' },
                   { x: 208, label: 'NORMALIZE', sub: 'one schema' },
-                  { x: 400, label: 'INTERPRET', sub: 'signal engine' },
-                  { x: 592, label: 'ILLUMINATE', sub: 'interface' },
+                  { x: 400, label: 'INTERPRET', sub: 'GMP · odds engine' },
+                  { x: 592, label: 'ILLUMINATE', sub: 'dashboard' },
                 ].map((node, index) => (
                   <g key={node.label}>
                     <rect x={node.x} y="70" width="152" height="86" rx="5" fill="rgba(11,21,18,.025)" stroke="rgba(11,21,18,.12)" />
@@ -261,8 +262,8 @@ export function AboutPage() {
             <div>
               <SectionHeading
                 kicker="Careers"
-                title="Build the market layer with us."
-                sub="We are a small team of designers, engineers and market obsessives. These roles are illustrative examples of the kinds of people we hire."
+                title="Build the IPO layer with us."
+                sub="We are a small team of designers, engineers and IPO obsessives. These roles are illustrative examples of the kinds of people we hire."
               />
               <Button href="mailto:careers@gmpx.example?subject=GMPX%20careers" variant="ink" className="mt-6" arrow>
                 Introduce yourself
@@ -297,14 +298,14 @@ export function AboutPage() {
           <SectionHeading
             kicker="Contact"
             title="A real conversation, not a funnel."
-            sub="For product questions, institutional coverage or press, reach the team directly."
+            sub="For product questions, feedback or press, reach the team directly."
           />
           <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
             <Reveal className="light-card p-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
                   { label: 'General', email: 'hello@gmpx.example' },
-                  { label: 'Institutional', email: 'institutional@gmpx.example' },
+                  { label: 'Allotment Desk', email: 'allotment@gmpx.example' },
                   { label: 'Press', email: 'press@gmpx.example' },
                   { label: 'Careers', email: 'careers@gmpx.example' },
                 ].map((item) => (
@@ -369,17 +370,17 @@ export function AboutPage() {
               {
                 id: 'privacy',
                 title: 'Privacy Policy',
-                copy: 'This demonstration stores no personal data beyond local browser state. A production privacy policy would describe data collection, retention and user rights.',
+                copy: 'What we store, why we store it, and how you can update or delete your account data. Your password is hashed and your data is never sold.',
               },
               {
                 id: 'terms',
                 title: 'Terms of Service',
-                copy: 'This site is a product demonstration. Content is provided for information only and may change without notice. No service-level agreement applies to this demo.',
+                copy: 'GMPX is an information and tracking tool, not an investment adviser. You are responsible for the accuracy of the details you enter.',
               },
               {
                 id: 'risk',
                 title: 'Risk Disclosure',
-                copy: 'Investing involves risk, including loss of principal. Market data shown is illustrative, may be delayed or inaccurate, and is not investment advice.',
+                copy: 'IPO investing involves risk, including loss of principal. GMP and estimated listing prices are unofficial indicators, not guarantees.',
               },
             ].map((item) => (
               <Reveal key={item.id} className="light-card p-5" delay={0.04}>
@@ -388,6 +389,14 @@ export function AboutPage() {
                   <p className="mt-3 text-[11.5px] leading-relaxed" style={{ color: '#6E7A73' }}>
                     {item.copy}
                   </p>
+                  <Link
+                    to={`/privacy#${item.id}`}
+                    className="mt-4 inline-flex items-center gap-1 text-[11px] font-medium"
+                    style={{ color: '#4C7A1E' }}
+                  >
+                    Read full details
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                  </Link>
                 </div>
               </Reveal>
             ))}
@@ -396,13 +405,13 @@ export function AboutPage() {
       </section>
 
       <FinalCTA
-        eyebrow="The market, without limits"
-        title="A clearer way to meet the market."
-        description="GMPX is built for investors who want to understand more, not just trade faster. Explore the platform and see the difference context makes."
+        eyebrow="Track. Monitor. Calculate."
+        title="A clearer way to follow every IPO."
+        description="Open the dashboard to see live issues, GMP movement, allotment updates and your own applications."
         primaryLabel="Get Started"
-        primaryTo="/pricing"
-        secondaryLabel="Explore Markets"
-        secondaryTo="/markets"
+        primaryTo="/dashboard"
+        secondaryLabel="Explore the Platform"
+        secondaryTo="/#solutions"
       />
     </>
   );

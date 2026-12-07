@@ -10,29 +10,29 @@ import { PortfolioVisual } from '../components/PortfolioVisual';
 
 const CARDS = [
   {
-    label: '[ Global Market Access ]',
-    title: 'Every Market. One View.',
+    label: '[ Live IPO Tracking ]',
+    title: 'Every IPO. One View.',
     description:
-      'Track global indices, discover market movements, and stay connected to financial markets worldwide.',
-    to: '/markets',
+      'Follow open, upcoming and recently closed issues with price band, lot size, GMP and estimated listing price.',
+    to: '/dashboard',
     visual: <WorldMap />,
     accent: '#C7F464',
   },
   {
-    label: '[ Advanced Analytics ]',
+    label: '[ GMP Intelligence ]',
     title: 'Data Into Decisions.',
     description:
-      'Explore market trends, analyze price movements, and uncover insights through powerful financial analytics.',
-    to: '/intelligence',
+      'Track grey-market premium, subscription progress and estimated gains across every issue in one place.',
+    to: '/gmp',
     visual: <CandleChart />,
     accent: '#72B9FF',
   },
   {
-    label: '[ Portfolio Management ]',
-    title: 'Your Wealth. In Focus.',
+    label: '[ Allotment & Profit ]',
+    title: 'Your Bid. In Focus.',
     description:
-      'Monitor your portfolio, understand performance, and track your investments through one unified experience.',
-    to: '/products#portfolio',
+      'Check registrar allotment status, estimate retail odds and see potential profit on every application.',
+    to: '/retail-allotment',
     visual: <PortfolioVisual />,
     accent: '#B4EA45',
   },
@@ -45,16 +45,16 @@ export function Solutions() {
         <div className="solutions-head">
           <div>
             <Reveal>
-              <Chip>The GMPX Ecosystem</Chip>
+              <Chip>The GMPX IPO Workspace</Chip>
             </Reveal>
             <h2 className="solutions-title">
-              <SplitWords text="One Platform. Every Market Opportunity." />
+              <SplitWords text="One Platform. Every IPO Opportunity." />
             </h2>
           </div>
           <Reveal delay={0.1}>
             <p className="solutions-sub">
-              From tracking global markets to understanding individual stocks, GMPX gives you the intelligence to
-              navigate financial markets with confidence.
+              From the first bid to the listing day, GMPX brings IPO issues, GMP, subscription and allotment into one
+              clear view.
             </p>
           </Reveal>
         </div>

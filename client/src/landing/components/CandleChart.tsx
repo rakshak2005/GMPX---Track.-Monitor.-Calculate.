@@ -47,7 +47,7 @@ export function CandleChart() {
 
       {/* header */}
       <text x={LEFT} y="22" fill="rgba(244,248,245,.78)" fontFamily="JetBrains Mono, monospace" fontSize="9" letterSpacing="1.4">
-        NASDAQ · IXIC · 5M
+        NOVA RETAIL · GMP TREND · 5M
       </text>
       <text x={RIGHT} y="22" textAnchor="end" fill="rgba(199,244,100,.75)" fontFamily="JetBrains Mono, monospace" fontSize="8" letterSpacing="1.1">
         DEMO CHART

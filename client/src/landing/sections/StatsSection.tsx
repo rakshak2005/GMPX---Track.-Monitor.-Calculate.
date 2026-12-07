@@ -2,10 +2,10 @@ import { CountUp } from '../components/CountUp';
 import { Reveal } from '../components/Reveal';
 
 const STATS = [
-  { value: 24, suffix: '/7', label: 'Global market monitoring' },
-  { value: 50, suffix: '+', label: 'Markets covered' },
-  { value: 100, suffix: 'K+', label: 'Financial instruments tracked' },
-  { value: 99.9, suffix: '%', decimals: 1, label: 'Platform availability' },
+  { value: 2, suffix: '', label: 'IPO categories — Mainboard and SME' },
+  { value: 8, suffix: '', label: 'IPO modules in one workspace' },
+  { value: 5, suffix: '', label: 'AI-assisted IPO checks' },
+  { value: 0, suffix: '', label: 'Payment required to use GMPX' },
 ];
 
 export function StatsSection() {
@@ -16,14 +16,14 @@ export function StatsSection() {
           {STATS.map((stat, index) => (
             <Reveal key={stat.label} delay={index * 0.06} className="stat-cell">
               <div className="stat-value">
-                <CountUp value={stat.value} suffix={stat.suffix} decimals={stat.decimals ?? 0} />
+                <CountUp value={stat.value} suffix={stat.suffix} />
               </div>
               <div className="stat-label">{stat.label}</div>
             </Reveal>
           ))}
         </div>
         <p className="stats-note">
-          Illustrative brand metrics. Sample marketing content — not verified operational claims.
+          Product facts, not performance claims. GMP and estimated listing prices are unofficial indicators.
         </p>
       </div>
     </section>

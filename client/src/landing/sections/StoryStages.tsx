@@ -10,7 +10,7 @@ import { platformFeatures, rangeMeta, seriesForRange, type Range } from '../data
 import { useMediaQuery } from '../hooks/useEnvironment';
 
 /* ------------------------------------------------------------------ */
-/* Stage 1 — The Global Market                                         */
+/* Stage 1 — The IPO Market                                            */
 /* ------------------------------------------------------------------ */
 
 export function HeroStage() {
@@ -25,7 +25,7 @@ export function HeroStage() {
         };
 
   return (
-    <section className="stage stage-hero grain" aria-label="GMPX — See beyond the market">
+    <section className="stage stage-hero grain" aria-label="GMPX — See beyond the IPO">
       <div className="stage-bg" aria-hidden="true" />
       <div className="hero-grid fin-grid" aria-hidden="true" />
       <div className="hero-floor" aria-hidden="true" />
@@ -38,31 +38,31 @@ export function HeroStage() {
       <div className="hero-copy">
         <motion.div className="hero-status" {...enter(0.02)}>
           <span className="hero-status-dot" aria-hidden="true" />
-          Global desk active
+          IPO desk active
           <i aria-hidden="true" />
-          6 exchanges monitored
+          Mainboard + SME
           <i aria-hidden="true" />
-          Demo environment
+          Sample data
         </motion.div>
 
         <motion.div {...enter(0.05)}>
-          <Chip>Global Market Intelligence</Chip>
+          <Chip>IPO Market Intelligence</Chip>
         </motion.div>
 
         <motion.h1 className="hero-title" {...enter(0.14)}>
           <span className="line">See Beyond</span>
           <span className="line">
-            <span className="hero-highlight">the Market.</span>
+            <span className="hero-highlight">the Bid.</span>
           </span>
         </motion.h1>
 
         <motion.p className="hero-sub" {...enter(0.26)}>
-          Everything happening in the markets. One intelligent platform to understand what matters.
+          Every open IPO, GMP move and allotment date. One platform to understand what matters.
         </motion.p>
 
         <motion.div className="hero-ctas" {...enter(0.34)}>
-          <Button to="/markets" variant="lime" arrow>
-            Explore Markets
+          <Button to="/dashboard" variant="lime" arrow>
+            Explore IPO Market
           </Button>
           <Button to="/products" variant="ghost">
             Discover GMPX
@@ -72,9 +72,9 @@ export function HeroStage() {
 
       <div className="hero-foot">
         <div className="hero-caption">
-          <strong>Real-time market intelligence.</strong>
+          <strong>Real-time IPO tracking.</strong>
           <br />
-          Built for the next generation of investors.
+          Built for retail investors who bid, wait and list.
         </div>
         <button
           type="button"
@@ -88,7 +88,7 @@ export function HeroStage() {
       </div>
 
       <div className="hero-coords" aria-hidden="true">
-        40.7128° N · 74.0060° W · GLOBAL MARKET LAYER 01
+        40.7128° N · 74.0060° W · MAINBOARD · SME · GMP · ALLOTMENT
       </div>
     </section>
   );
@@ -100,25 +100,25 @@ export function HeroStage() {
 
 const VISION_PANELS = [
   {
-    id: 'NASDAQ',
-    value: '+2.48%',
-    change: '+124.80',
+    id: 'NOVA RETAIL',
+    value: '+22.1%',
+    change: '+₹96',
     points: [30, 34, 31, 38, 36, 44, 42, 49, 55, 52, 61],
     className: 'p1',
     up: true,
   },
   {
-    id: 'NIFTY 50',
-    value: '+1.26%',
-    change: '+186.20',
+    id: 'MERIDIAN CABLES',
+    value: '+19.6%',
+    change: '+₹18',
     points: [28, 30, 27, 33, 36, 34, 40, 43, 41, 47, 52],
     className: 'p2',
     up: true,
   },
   {
-    id: 'S&P 500',
-    value: '+0.84%',
-    change: '+32.15',
+    id: 'ASTER FOODS',
+    value: '+11.3%',
+    change: '+₹31',
     points: [34, 32, 36, 35, 38, 42, 40, 45, 44, 48, 51],
     className: 'p3',
     up: true,
@@ -127,11 +127,11 @@ const VISION_PANELS = [
 
 const VISION_WORDS: { text: string; muted?: boolean; break?: boolean }[] = [
   { text: 'From', muted: true },
-  { text: 'Market', muted: true },
+  { text: 'IPO', muted: true },
   { text: 'Noise', muted: true },
   { text: 'to', muted: true, break: true },
   { text: 'Clear' },
-  { text: 'Intelligence.' },
+  { text: 'Decisions.' },
 ];
 
 export function VisionStage() {
@@ -176,8 +176,8 @@ export function VisionStage() {
             ))}
           </h2>
           <p className="vision-sub">
-            Understand market movements, identify opportunities, and make informed decisions with powerful financial
-            intelligence.
+            Track price bands, subscription and allotment without stitching together broker apps, registrar portals
+            and news.
           </p>
         </div>
       </div>
@@ -186,17 +186,17 @@ export function VisionStage() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Stage 3 — Market Intelligence                                       */
+/* Stage 3 — IPO Intelligence                                          */
 /* ------------------------------------------------------------------ */
 
 const INTEL_PARAGRAPH =
-  'Markets move every second. GMPX brings together global financial data, advanced analytics, and intelligent insights to help you understand the forces shaping every investment decision.';
+  'IPOs move fast. GMPX brings live issues, grey-market premium, subscription numbers and allotment updates together so you can understand every bid in one place.';
 
 const HOTSPOTS = [
-  { id: 'momentum', label: 'Market momentum', value: '+3.82%', position: 'pos-momentum', negative: false },
-  { id: 'volume', label: 'Trading volume', value: '24.8M', position: 'pos-volume', negative: false },
-  { id: 'sentiment', label: 'Market sentiment', value: 'BULLISH', position: 'pos-sentiment', negative: false },
-  { id: 'volatility', label: 'Volatility index', value: '14.2', position: 'pos-volatility', negative: true },
+  { id: 'momentum', label: 'GMP momentum', value: '+18.4%', position: 'pos-momentum', negative: false },
+  { id: 'volume', label: 'Retail subscription', value: '4.8x', position: 'pos-volume', negative: false },
+  { id: 'sentiment', label: 'Retail demand', value: 'HIGH', position: 'pos-sentiment', negative: false },
+  { id: 'volatility', label: 'Allotment odds', value: '11.1%', position: 'pos-volatility', negative: false },
 ];
 
 function buildIntelPath() {
@@ -222,14 +222,14 @@ export function IntelStage() {
   const [active, setActive] = useState<string | null>('momentum');
 
   return (
-    <section className="stage stage-intel grain" aria-label="Market intelligence">
+    <section className="stage stage-intel grain" aria-label="IPO intelligence">
       <div className="stage-bg" aria-hidden="true" />
 
       <div className="intel-wrap">
         <div className="intel-head">
           <div>
-            <Chip>Every Move Matters</Chip>
-            <h2 className="intel-title">The market is a system. Read it clearly.</h2>
+            <Chip>Every Bid Matters</Chip>
+            <h2 className="intel-title">The IPO market moves fast. Follow it clearly.</h2>
           </div>
           <div>
             <p className="intel-para">
@@ -241,9 +241,9 @@ export function IntelStage() {
             </p>
             <div className="intel-meta">
               <span className="live-dot" aria-hidden="true" />
-              <span>Signal engine · demo data</span>
+              <span>IPO signal engine · sample data</span>
               <span style={{ opacity: 0.5 }}>·</span>
-              <span>Global composite</span>
+              <span>Mainboard + SME</span>
             </div>
           </div>
         </div>
@@ -252,12 +252,12 @@ export function IntelStage() {
           <div className="intel-card">
             <div className="intel-card-head">
               <div>
-                <div className="intel-card-title">Global Market Pulse</div>
-                <div className="intel-card-sub">Composite index · 1M</div>
+                <div className="intel-card-title">IPO Market Pulse</div>
+                <div className="intel-card-sub">GMP + subscription · 1M</div>
               </div>
               <div className="intel-card-val">
-                24,862.40
-                <span>+2.64%</span>
+                18.4%
+                <span>+4.2 pts</span>
               </div>
             </div>
 
@@ -339,18 +339,18 @@ export function IntelStage() {
 
             <div className="intel-card-foot">
               <span>
-                Open <strong>24,196.40</strong>
+                Open <strong>12.1%</strong>
               </span>
               <span>
-                High <strong>24,918.20</strong>
+                High <strong>21.8%</strong>
               </span>
               <span>
-                Low <strong>24,182.60</strong>
+                Low <strong>9.4%</strong>
               </span>
               <span>
-                Vol <strong>2.41B</strong>
+                Issues <strong>24</strong>
               </span>
-              <span style={{ marginLeft: 'auto', color: '#4C7A1E' }}>● Drawing live view</span>
+              <span style={{ marginLeft: 'auto', color: '#4C7A1E' }}>● Sample IPO pulse</span>
             </div>
           </div>
 
@@ -401,7 +401,7 @@ export function DashboardStage({ standalone = false }: { standalone?: boolean })
   return (
     <section
       className={standalone ? 'dash-mobile-section grain' : 'stage stage-dashboard grain'}
-      aria-label="GMPX intelligence dashboard"
+      aria-label="GMPX IPO dashboard"
     >
       <div className="stage-bg" aria-hidden="true" />
       <div className="dash-grid-bg fin-grid-dark" aria-hidden="true" />
@@ -409,29 +409,29 @@ export function DashboardStage({ standalone = false }: { standalone?: boolean })
       <div className="dash-wrap">
         <div className="dash-head">
           <div>
-            <Chip dark>✕ GMPX Intelligence</Chip>
-            <h2 className="dash-title">Everything You Need to Understand the Markets.</h2>
+            <Chip dark>✕ GMPX IPO Intelligence</Chip>
+            <h2 className="dash-title">Everything You Need to Follow an IPO.</h2>
           </div>
-          <p className="dash-sub">Powerful financial intelligence, simplified into one connected experience.</p>
+          <p className="dash-sub">Price band, GMP, subscription and allotment — simplified into one connected experience.</p>
         </div>
 
         <div className="dash-grid">
           <div className="dash-card">
             <div className="dash-card-top">
               <div>
-                <div className="dash-card-title">Global Market Performance</div>
-                <div className="dash-card-sub">Market overview · Today</div>
+                <div className="dash-card-title">IPO Market Performance</div>
+                <div className="dash-card-sub">IPO overview · Today</div>
               </div>
               <span className="live-pill">
                 <i aria-hidden="true" />
-                Demo data
+                Sample data
               </span>
             </div>
 
             <div className="dash-value-row">
               <div className="dash-value">24,862.40</div>
               <span className="dash-change">▲ +{meta.changePct.toFixed(2)}%</span>
-              <span className="dash-status">Market moving up</span>
+              <span className="dash-status">IPO index trending up</span>
             </div>
 
             <div className="dash-chart">
@@ -457,7 +457,7 @@ export function DashboardStage({ standalone = false }: { standalone?: boolean })
           <div className="feature-panel">
             <div className="feature-head">
               <span>The platform</span>
-              <span>05 capabilities</span>
+              <span>08 modules</span>
             </div>
             {platformFeatures.map((feature, index) => (
               <button

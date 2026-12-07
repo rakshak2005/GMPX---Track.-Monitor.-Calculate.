@@ -12,12 +12,12 @@ const FEATURES = [
   {
     icon: Waypoints,
     title: 'Signal detection',
-    copy: 'GMPX monitors breadth, flows, volatility and relative strength to surface changes that deserve attention.',
+    copy: 'GMPX monitors GMP, subscription, retail demand and allotment odds to surface changes that deserve attention.',
   },
   {
     icon: Layers3,
     title: 'Narrative context',
-    copy: 'A number without context is noise. Every signal is framed against the market regime it belongs to.',
+    copy: 'A GMP number without context is noise. Every signal is framed against the issue and its subscription stage.',
   },
   {
     icon: ShieldCheck,
@@ -27,8 +27,8 @@ const FEATURES = [
 ];
 
 const STEPS = [
-  { n: '01', title: 'Ingest', copy: 'Global prices, breadth, volatility and sector data are normalized into one coherent market state.' },
-  { n: '02', title: 'Interpret', copy: 'The signal engine compares the current state with historical regimes and identifies meaningful deviations.' },
+  { n: '01', title: 'Ingest', copy: 'Live issue, GMP, subscription and allotment data are normalized into one coherent IPO state.' },
+  { n: '02', title: 'Interpret', copy: 'The signal engine compares the current state with recent issues and identifies meaningful deviations.' },
   { n: '03', title: 'Illuminate', copy: 'The result is a readable signal: a thesis, the supporting factors, and a confidence level.' },
 ];
 
@@ -41,7 +41,7 @@ export function IntelligencePage() {
   return (
     <>
       <PageHero
-        eyebrow="Intelligence · AI-assisted context"
+        eyebrow="Intelligence · AI-assisted IPO context"
         title={
           <>
             The signal
@@ -49,7 +49,7 @@ export function IntelligencePage() {
             beneath the noise.
           </>
         }
-        description="GMPX intelligence reads the market as a system — breadth, flows, volatility and narrative — then explains what changed in language built for decisions."
+        description="GMPX intelligence reads the IPO market as a system — GMP, subscription, demand and narrative — then explains what changed in language built for decisions."
         actions={
           <>
             <Button href="#signals" variant="ink" arrow>
@@ -64,7 +64,7 @@ export function IntelligencePage() {
           <div className="dark-card p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="eyebrow" style={{ color: 'rgba(244,248,245,.45)', fontSize: 8 }}>
-                GMPX signal · demo
+                GMPX IPO signal · sample
               </span>
               <span className="live-pill">
                 <i aria-hidden="true" />
@@ -76,18 +76,18 @@ export function IntelligencePage() {
                 className="inline-flex items-center rounded-[3px] px-2 py-1 font-mono text-[7.5px] uppercase tracking-[.14em]"
                 style={{ background: 'rgba(199,244,100,.12)', color: '#D3FA8C', border: '1px solid rgba(199,244,100,.2)' }}
               >
-                Momentum
+                GMP
               </span>
               <h3 style={{ color: '#F4F8F5', fontSize: 23, lineHeight: 1.05, letterSpacing: '-.04em', marginTop: 12 }}>
-                Breadth is improving beneath the index.
+                GMP is holding above its weekly average.
               </h3>
               <p style={{ color: 'rgba(244,248,245,.52)', fontSize: 11.5, lineHeight: 1.6, marginTop: 10 }}>
-                Advancing issues are outpacing decliners while volatility compresses. The move looks broad, not
-                defensive.
+                Grey-market premium across active issues is holding above last week’s average while subscription
+                builds. The move looks broad, not concentrated.
               </p>
             </div>
             <div className="mt-5 space-y-2">
-              {['Market breadth +18.4%', 'VIX 14.2 (-1.8)', 'Tech leadership intact'].map((factor) => (
+              {['Avg GMP +18.4%', 'Issues tracked 24', 'Retail demand strong'].map((factor) => (
                 <div
                   key={factor}
                   className="flex items-center justify-between rounded-[4px] border px-3 py-2"
@@ -110,8 +110,8 @@ export function IntelligencePage() {
       <section className="page-section" id="signals" aria-label="Interactive signal engine">
         <div className="gmp-container">
           <SectionHeading
-            kicker="Signal engine"
-            title="One view. Three ways to read it."
+            kicker="IPO signal engine"
+            title="One issue. Three ways to read it."
             sub="Cycle through deterministic sample signals. Each one shows the thesis, the supporting factors and the confidence attached to the view."
           />
 
@@ -122,7 +122,7 @@ export function IntelligencePage() {
                   <div className="flex items-center gap-2">
                     <span className="chip-dot" aria-hidden="true" />
                     <span className="num-mono" style={{ fontSize: 8, color: 'rgba(244,248,245,.45)', letterSpacing: '.12em' }}>
-                      GMPX SIGNAL ENGINE · DEMO
+                      GMPX IPO SIGNAL ENGINE · SAMPLE
                     </span>
                   </div>
                   <button
@@ -233,7 +233,7 @@ export function IntelligencePage() {
                 <BrainCircuit size={18} style={{ color: '#4C7A1E' }} aria-hidden="true" />
                 <h3 className="mt-4 text-[16px] font-medium tracking-[-.02em]">What you are reading</h3>
                 <p className="mt-2 text-[12px] leading-relaxed" style={{ color: '#6E7A73' }}>
-                  A structured market view: a thesis, three supporting factors and a confidence score. It is designed
+                  A structured IPO view: a thesis, three supporting factors and a confidence score. It is designed
                   to improve understanding, not to make a decision for you.
                 </p>
               </div>
@@ -285,8 +285,8 @@ export function IntelligencePage() {
         <div className="gmp-container">
           <SectionHeading
             kicker="How it works"
-            title="From raw market state to readable signal."
-            sub="A disciplined sequence, repeated continuously as the market changes."
+            title="From raw IPO state to readable signal."
+            sub="A disciplined sequence, repeated continuously as issues move."
           />
           <div className="mt-8 grid gap-3 md:grid-cols-3">
             {STEPS.map((step, index) => (
@@ -309,12 +309,12 @@ export function IntelligencePage() {
 
       <FinalCTA
         eyebrow="Understanding is the edge"
-        title="See what the market is telling you."
-        description="Bring GMPX intelligence into your daily process. Less noise, more context, better questions."
+        title="See what the IPO market is telling you."
+        description="Bring GMPX intelligence into your daily IPO process. Less noise, more context, better questions."
         primaryLabel="Get Started"
         primaryTo="/dashboard"
-        secondaryLabel="Explore the IPO Guide"
-        secondaryTo="/#ipo-guide"
+        secondaryLabel="Explore the Modules"
+        secondaryTo="/#solutions"
       />
     </>
   );

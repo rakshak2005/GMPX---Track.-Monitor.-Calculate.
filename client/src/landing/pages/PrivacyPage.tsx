@@ -252,8 +252,8 @@ export function PrivacyPage() {
         description="Open the dashboard to follow live IPOs, your applications and allotment updates. No payment required."
         primaryLabel="Open Dashboard"
         primaryTo="/dashboard"
-        secondaryLabel="Read the IPO Guide"
-        secondaryTo="/#ipo-guide"
+        secondaryLabel="Explore the Modules"
+        secondaryTo="/#solutions"
       />
     </>
   );

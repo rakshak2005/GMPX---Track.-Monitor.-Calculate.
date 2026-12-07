@@ -4,12 +4,12 @@ import { Reveal, SplitWords } from '../components/Reveal';
 
 export function FinalCTA({
   eyebrow = 'Your next move starts here',
-  title = 'Think Smarter. Invest With Clarity.',
-  description = 'Discover a more intelligent way to navigate the financial world. Everything you need to understand the markets starts with GMPX.',
+  title = 'From Bid to Listing. Track Every IPO.',
+  description = 'Follow live IPOs, GMP movement, subscription numbers, allotment chances and your own applications in one dashboard.',
   primaryLabel = 'Get Started',
-  primaryTo = '/pricing',
+  primaryTo = '/dashboard',
   secondaryLabel = 'Explore the Platform',
-  secondaryTo = '/products',
+  secondaryTo = '/#solutions',
 }: {
   eyebrow?: string;
   title?: string;

@@ -133,7 +133,7 @@ export function Story() {
       id="story"
       ref={rootRef}
       className={`story ${reduce ? 'is-static' : ''}`}
-      aria-label="GMPX market experience"
+      aria-label="GMPX IPO experience"
     >
       <div className="story-stage">
         <HeroStage />
@@ -143,7 +143,7 @@ export function Story() {
 
         {!isMobile && (
           <div className="story-rail on-light" ref={railRef} aria-hidden="true">
-            <span className="story-rail-label">Market journey</span>
+            <span className="story-rail-label">IPO journey</span>
             <div className="story-rail-track">
               <div className="story-rail-fill" ref={railFillRef} />
               {[0, 33, 66, 100].map((top) => (
