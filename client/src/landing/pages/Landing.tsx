@@ -1,21 +1,20 @@
-import { Story } from '../sections/Story';
-import { DashboardStage } from '../sections/StoryStages';
-import { Solutions } from '../sections/Solutions';
+import { IpoHero } from '../sections/IpoHero';
+import { IpoBasics } from '../sections/IpoBasics';
+import { AiFeatures } from '../sections/AiFeatures';
+import { PlatformModules } from '../sections/PlatformModules';
 import { StatsSection } from '../sections/StatsSection';
-import { LiveMarketPreview } from '../sections/LiveMarketPreview';
+import { LiveIpoPreview } from '../sections/LiveMarketPreview';
 import { FinalCTA } from '../sections/FinalCTA';
-import { useMediaQuery } from '../hooks/useEnvironment';
 
 export function Landing() {
-  const isMobile = useMediaQuery('(max-width: 820px)');
-
   return (
     <>
-      <Story />
-      {isMobile && <DashboardStage standalone />}
-      <Solutions />
+      <IpoHero />
+      <IpoBasics />
+      <AiFeatures />
       <StatsSection />
-      <LiveMarketPreview />
+      <PlatformModules />
+      <LiveIpoPreview />
       <FinalCTA />
     </>
   );

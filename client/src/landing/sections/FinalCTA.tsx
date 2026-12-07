@@ -3,13 +3,13 @@ import { Button } from '../components/Button';
 import { Reveal, SplitWords } from '../components/Reveal';
 
 export function FinalCTA({
-  eyebrow = 'Your next move starts here',
-  title = 'Think Smarter. Invest With Clarity.',
-  description = 'Discover a more intelligent way to navigate the financial world. Everything you need to understand the markets starts with GMPX.',
+  eyebrow = 'Start tracking today',
+  title = 'From price band to listing. All in one place.',
+  description = 'Open the dashboard to follow live IPOs, GMP movement, subscription numbers, allotment chances and your own applications.',
   primaryLabel = 'Get Started',
-  primaryTo = '/pricing',
-  secondaryLabel = 'Explore the Platform',
-  secondaryTo = '/products',
+  primaryTo = '/dashboard',
+  secondaryLabel = 'Explore the platform',
+  secondaryTo = '/#platform',
 }: {
   eyebrow?: string;
   title?: string;
