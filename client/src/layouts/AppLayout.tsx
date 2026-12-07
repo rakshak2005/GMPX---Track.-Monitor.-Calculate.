@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import {
   Radio, TrendingUp, BarChart3, BriefcaseBusiness, WalletCards, CalendarDays, Settings2, Menu, X, User, LogIn, LogOut, CheckCircle2, ShieldCheck, ExternalLink, Activity, Users, Globe2, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { AuthModal } from '../components/AuthModal.js';
+import { AiSignInPrompt } from '../components/AiSignInPrompt.js';
 import { Logo } from '../landing/components/Brand';
 
 interface NavSection {
@@ -73,9 +74,35 @@ export function Toasts() {
 }
 
 export function AppLayout({ onAdd }: { onAdd?: () => void }) {
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
+  const location = useLocation();
   const [authOpen, setAuthOpen] = useState(false);
+  const [aiPromptOpen, setAiPromptOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Show the AI sign-in prompt once per session when a guest lands on the dashboard.
+  useEffect(() => {
+    if (loading || user) return;
+    if (location.pathname !== '/dashboard') return;
+    if (sessionStorage.getItem('gmpx_ai_prompt_seen')) return;
+    const timer = window.setTimeout(() => setAiPromptOpen(true), 700);
+    return () => window.clearTimeout(timer);
+  }, [loading, user, location.pathname]);
+
+  useEffect(() => {
+    if (user) setAiPromptOpen(false);
+  }, [user]);
+
+  const dismissAiPrompt = () => {
+    sessionStorage.setItem('gmpx_ai_prompt_seen', '1');
+    setAiPromptOpen(false);
+  };
+
+  const openAuthFromAiPrompt = () => {
+    sessionStorage.setItem('gmpx_ai_prompt_seen', '1');
+    setAiPromptOpen(false);
+    setAuthOpen(true);
+  };
 
   return (
     <div className="terminal-app min-h-screen w-full max-w-full overflow-x-clip">
@@ -437,6 +464,7 @@ export function AppLayout({ onAdd }: { onAdd?: () => void }) {
       )}
 
       <Toasts />
+      <AiSignInPrompt open={aiPromptOpen} onClose={dismissAiPrompt} onSignIn={openAuthFromAiPrompt} />
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   );

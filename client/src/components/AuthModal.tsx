@@ -23,7 +23,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
     try {
       if (isRegister) {
         await register(email, password, name);
-        pushToast('Welcome!', 'Your account has been created on Neon database.');
+        pushToast('Welcome!', 'Your account is ready. AI features are unlocked.');
       } else {
         await login(email, password);
         pushToast('Welcome Back', 'Signed in successfully.');
@@ -54,8 +54,8 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {isRegister
-              ? 'Save your personal IPO bids & preferences on Neon PostgreSQL'
-              : 'Access your saved applied IPOs and custom settings'}
+              ? 'Save your IPO book and unlock AI allotment checks and alerts'
+              : 'Access your IPO book, AI allotment checks and alerts'}
           </p>
         </div>
 
