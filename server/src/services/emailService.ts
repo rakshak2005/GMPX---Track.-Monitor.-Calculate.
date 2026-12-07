@@ -157,6 +157,21 @@ function fromAddress(): string {
 }
 
 /**
+ * Standard transactional-notification headers. These help receivers classify
+ * the message as automated account/alert mail rather than bulk marketing.
+ */
+function notificationHeaders(): Record<string, string> {
+  const sender = env.GMAIL_FROM || env.GMAIL_USER || env.BREVO_SENDER_EMAIL;
+  const headers: Record<string, string> = {
+    'X-Mailer': 'GMPX Notifications',
+    'X-Auto-Response-Suppress': 'All',
+    'Auto-Submitted': 'auto-generated',
+  };
+  if (sender) headers['List-Unsubscribe'] = `<mailto:${sender}?subject=unsubscribe>`;
+  return headers;
+}
+
+/**
  * Send over Brevo's HTTPS API. This works on hosts (like Render's free tier)
  * that block outbound SMTP ports 25/465/587.
  */
@@ -176,6 +191,7 @@ async function sendViaBrevo(to: string, payload: EmailPayload): Promise<string> 
       subject: payload.subject,
       htmlContent: payload.html || `<p>${payload.text.replace(/\n/g, '<br>')}</p>`,
       textContent: payload.text,
+      headers: notificationHeaders(),
     }),
   });
 
@@ -205,7 +221,7 @@ async function sendOne(to: string, payload: EmailPayload, allowFallback = true):
       subject: payload.subject,
       text: payload.text,
       html: payload.html || `<p>${payload.text.replace(/\n/g, '<br>')}</p>`,
-      headers: { 'X-Mailer': 'GMPX Notifications' },
+      headers: notificationHeaders(),
     });
 
     const accepted = Array.isArray(info.accepted) ? info.accepted.join(', ') : to;
@@ -588,32 +604,21 @@ export function formatEmailWelcome(name?: string): { subject: string; text: stri
 
   const text = `Hi ${displayName},
 
-Your GMPX account is now active.
+Your GMPX account has been created successfully.
 
-You will receive email updates for:
-- Your IPO allotment results (allotted / not allotted)
-- Allotment release announcements
-- Any IPO whose grey market premium crosses Rs.${env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN')} per share
+You can now track IPOs, live grey market premium, subscription updates and allotment results in one place.
 
-Next step: sign in and save your 10-character PAN in Settings so GMPX can check your allotment status automatically.
+To receive automatic allotment checks, open Settings and save your 10-character PAN.
 
-Sign in: ${APP_URL}/dashboard
-
-If you did not create this account, you can ignore this email.
+If you did not create this account, please ignore this email.
 
 - GMPX`;
 
   const html = `<p>Hi ${esc(displayName)},</p>
-<p>Your GMPX account is now active.</p>
-<p>You will receive email updates for:</p>
-<ul>
-  <li>Your IPO allotment results (allotted / not allotted)</li>
-  <li>Allotment release announcements</li>
-  <li>Any IPO whose grey market premium crosses Rs.${esc(env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN'))} per share</li>
-</ul>
-<p>Next step: sign in and save your 10-character PAN in Settings so GMPX can check your allotment status automatically.</p>
-<p>Sign in: <a href="${esc(APP_URL)}/dashboard">${esc(APP_URL)}/dashboard</a></p>
-<p>If you did not create this account, you can ignore this email.</p>
+<p>Your GMPX account has been created successfully.</p>
+<p>You can now track IPOs, live grey market premium, subscription updates and allotment results in one place.</p>
+<p>To receive automatic allotment checks, open Settings and save your 10-character PAN.</p>
+<p>If you did not create this account, please ignore this email.</p>
 <p>- GMPX</p>`;
 
   return { subject, text, html };

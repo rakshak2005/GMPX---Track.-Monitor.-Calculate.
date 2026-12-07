@@ -89,7 +89,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
                   maxLength={80}
-                  className="w-full pl-9"
+                  className="auth-field w-full"
                 />
               </div>
             </div>
@@ -108,7 +108,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
                 autoComplete="email"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="w-full pl-9"
+                className="auth-field w-full"
               />
             </div>
           </div>
@@ -125,7 +125,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose: () => voi
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={isRegister ? 'new-password' : 'current-password'}
                 minLength={isRegister ? 4 : undefined}
-                className="w-full pl-9"
+                className="auth-field w-full"
               />
             </div>
             {isRegister && (

@@ -137,6 +137,13 @@ POST /api/notify/email-test     # send a test email: { "email": "you@gmail.com" 
 
 Set up a Gmail App Password at <https://myaccount.google.com/apppasswords>, or create a free Brevo API key at <https://app.brevo.com>.
 
+### Deliverability
+
+- Ask each recipient to click **Report not spam** on the first message and add the sender to Contacts. That trains Gmail for all future alerts.
+- Personal Gmail accounts sending to many recipients are frequently filtered. For production, use Brevo with a verified sender (ideally an authenticated domain with SPF/DKIM/DMARC).
+- Do not repeatedly force-resend the same message; repetition trains spam filters against the sender.
+- Welcome mail is intentionally short and link-free, while alerts carry the standard `Auto-Submitted` and `List-Unsubscribe` headers.
+
 ## API endpoints
 
 ```

@@ -349,3 +349,23 @@
 .terminal-app ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* ---------- auth modal fields ---------- */
+/* The terminal's global input rule uses a dark-canvas text colour and resets
+   padding, which made the leading icons overlap the text on the light modal.
+   These rules restore readable ink text and clear space for the icons. */
+.terminal-app .auth-field {
+  color: var(--t-ink) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(11, 21, 18, 0.16) !important;
+  padding-left: 2.5rem !important;
+  caret-color: var(--t-ink);
+}
+.terminal-app .auth-field::placeholder {
+  color: #8a968f !important;
+  opacity: 1;
+}
+.terminal-app .auth-field:focus {
+  border-color: rgba(63, 107, 19, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(199, 244, 100, 0.28);
+}
