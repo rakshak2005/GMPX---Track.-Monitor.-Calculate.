@@ -55,8 +55,8 @@ export function IntelligencePage() {
             <Button href="#signals" variant="ink" arrow>
               Explore Signals
             </Button>
-            <Button to="/pricing" variant="ghost">
-              See Plans
+            <Button to="/dashboard" variant="ghost">
+              Open Dashboard
             </Button>
           </>
         }
@@ -312,9 +312,9 @@ export function IntelligencePage() {
         title="See what the market is telling you."
         description="Bring GMPX intelligence into your daily process. Less noise, more context, better questions."
         primaryLabel="Get Started"
-        primaryTo="/pricing"
-        secondaryLabel="Explore Markets"
-        secondaryTo="/markets"
+        primaryTo="/dashboard"
+        secondaryLabel="Explore the IPO Guide"
+        secondaryTo="/#ipo-guide"
       />
     </>
   );

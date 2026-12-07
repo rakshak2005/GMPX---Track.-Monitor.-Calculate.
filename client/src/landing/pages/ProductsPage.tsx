@@ -223,8 +223,8 @@ export function ProductsPage() {
             <Button to="/dashboard" variant="ink" arrow>
               Open Terminal
             </Button>
-            <Button to="/pricing" variant="ghost">
-              See Pricing
+            <Button to="/#ipo-guide" variant="ghost">
+              IPO Guide
             </Button>
           </>
         }
@@ -448,9 +448,9 @@ export function ProductsPage() {
         title="See the market. Then see the decision."
         description="Open the terminal, explore the intelligence layer, or bring your team onto the same market picture."
         primaryLabel="Get Started"
-        primaryTo="/pricing"
-        secondaryLabel="Explore Intelligence"
-        secondaryTo="/intelligence"
+        primaryTo="/dashboard"
+        secondaryLabel="Explore AI features"
+        secondaryTo="/#ai-features"
       />
     </>
   );
