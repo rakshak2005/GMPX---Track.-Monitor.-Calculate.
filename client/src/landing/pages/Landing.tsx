@@ -1,8 +1,6 @@
 import { Story } from '../sections/Story';
 import { DashboardStage } from '../sections/StoryStages';
-import { Solutions } from '../sections/Solutions';
-import { StatsSection } from '../sections/StatsSection';
-import { LiveMarketPreview } from '../sections/LiveMarketPreview';
+import { FeaturesSection } from '../sections/FeaturesSection';
 import { FinalCTA } from '../sections/FinalCTA';
 import { useMediaQuery } from '../hooks/useEnvironment';
 
@@ -13,9 +11,7 @@ export function Landing() {
     <>
       <Story />
       {isMobile && <DashboardStage standalone />}
-      <Solutions />
-      <StatsSection />
-      <LiveMarketPreview />
+      <FeaturesSection />
       <FinalCTA />
     </>
   );

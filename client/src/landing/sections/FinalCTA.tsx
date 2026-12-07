@@ -4,12 +4,12 @@ import { Reveal, SplitWords } from '../components/Reveal';
 
 export function FinalCTA({
   eyebrow = 'Your next move starts here',
-  title = 'From Bid to Listing. Track Every IPO.',
-  description = 'Follow live IPOs, GMP movement, subscription numbers, allotment chances and your own applications in one dashboard.',
+  title = 'From bid to listing, stay in control.',
+  description = 'Track live IPOs, check GMP, estimate allotment chances, and keep every application in one simple dashboard.',
   primaryLabel = 'Get Started',
   primaryTo = '/dashboard',
-  secondaryLabel = 'Explore the Platform',
-  secondaryTo = '/#solutions',
+  secondaryLabel = 'See all features',
+  secondaryTo = '/#features',
 }: {
   eyebrow?: string;
   title?: string;

@@ -7,11 +7,11 @@ const COLUMNS = [
   {
     title: 'Platform',
     links: [
+      { label: 'Features', to: '/#features' },
       { label: 'Live IPOs', to: '/dashboard' },
       { label: 'GMP Pulse', to: '/gmp' },
       { label: 'Allotment Desk', to: '/allotment' },
       { label: 'IPO Book', to: '/ipos' },
-      { label: 'Open Terminal', to: '/dashboard' },
     ],
   },
   {

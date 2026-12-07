@@ -253,7 +253,7 @@ export function PrivacyPage() {
         primaryLabel="Open Dashboard"
         primaryTo="/dashboard"
         secondaryLabel="Explore the Modules"
-        secondaryTo="/#solutions"
+        secondaryTo="/#features"
       />
     </>
   );

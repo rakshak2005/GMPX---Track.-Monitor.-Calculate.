@@ -7,7 +7,7 @@ import { Button } from './Button';
 import { usePrefersReducedMotion } from '../hooks/useEnvironment';
 
 const NAV_ITEMS = [
-  { label: 'IPO Market', to: '/dashboard' },
+  { label: 'Features', to: '/#features' },
   { label: 'Products', to: '/products' },
   { label: 'Intelligence', to: '/intelligence' },
   { label: 'About', to: '/about' },
@@ -29,7 +29,7 @@ export function Navbar() {
 
   useEffect(() => {
     setOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     if (!open) return;

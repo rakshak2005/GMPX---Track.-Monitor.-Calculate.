@@ -314,7 +314,7 @@ export function IntelligencePage() {
         primaryLabel="Get Started"
         primaryTo="/dashboard"
         secondaryLabel="Explore the Modules"
-        secondaryTo="/#solutions"
+        secondaryTo="/#features"
       />
     </>
   );

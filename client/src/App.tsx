@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from './layouts/AppLayout.js';
 import { MarketingLayout } from './landing/components/MarketingLayout';
 import { Landing } from './landing/pages/Landing';
-import { MarketsPage } from './landing/pages/MarketsPage';
 import { ProductsPage } from './landing/pages/ProductsPage';
 import { IntelligencePage } from './landing/pages/IntelligencePage';
 import { PrivacyPage } from './landing/pages/PrivacyPage';
@@ -40,7 +39,6 @@ function Shell() {
         {/* Marketing site */}
         <Route element={<MarketingLayout />}>
           <Route index element={<Landing />} />
-          <Route path="markets" element={<MarketsPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="intelligence" element={<IntelligencePage />} />
           <Route path="privacy" element={<PrivacyPage />} />

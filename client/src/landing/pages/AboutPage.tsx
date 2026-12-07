@@ -410,8 +410,8 @@ export function AboutPage() {
         description="Open the dashboard to see live issues, GMP movement, allotment updates and your own applications."
         primaryLabel="Get Started"
         primaryTo="/dashboard"
-        secondaryLabel="Explore the Platform"
-        secondaryTo="/#solutions"
+        secondaryLabel="See all features"
+        secondaryTo="/#features"
       />
     </>
   );

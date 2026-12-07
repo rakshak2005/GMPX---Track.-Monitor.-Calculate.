@@ -224,8 +224,8 @@ export function ProductsPage() {
             <Button to="/dashboard" variant="ink" arrow>
               Open Dashboard
             </Button>
-            <Button to="/#solutions" variant="ghost">
-              Explore Modules
+            <Button to="/#features" variant="ghost">
+              See all features
             </Button>
           </>
         }
@@ -451,7 +451,7 @@ export function ProductsPage() {
         primaryLabel="Get Started"
         primaryTo="/dashboard"
         secondaryLabel="Explore the Modules"
-        secondaryTo="/#solutions"
+        secondaryTo="/#features"
       />
     </>
   );
