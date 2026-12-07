@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  Gavel,
+  IndianRupee,
+  Rocket,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react';
 import { Chip } from '../components/Brand';
 import { Button } from '../components/Button';
 import { Globe } from '../components/Globe';
-import { MiniChart } from '../components/MiniChart';
 import { MarketChart, RangeSwitcher } from '../components/MarketChart';
 import { platformFeatures, rangeMeta, seriesForRange, type Range } from '../data/market';
 import { useMediaQuery } from '../hooks/useEnvironment';
@@ -95,90 +104,101 @@ export function HeroStage() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Stage 2 — Market Fly-In / Vision                                    */
+/* Stage 2 — IPO Basics                                                */
 /* ------------------------------------------------------------------ */
 
-const VISION_PANELS = [
+const IPO_BASICS = [
   {
-    id: 'NOVA RETAIL',
-    value: '+22.1%',
-    change: '+₹96',
-    points: [30, 34, 31, 38, 36, 44, 42, 49, 55, 52, 61],
-    className: 'p1',
-    up: true,
+    icon: BookOpen,
+    title: 'What is an IPO?',
+    copy: 'An Initial Public Offering is the first time a company sells its shares to the public. It raises money to grow, and the shares begin trading on an exchange after the issue closes.',
   },
   {
-    id: 'MERIDIAN CABLES',
-    value: '+19.6%',
-    change: '+₹18',
-    points: [28, 30, 27, 33, 36, 34, 40, 43, 41, 47, 52],
-    className: 'p2',
-    up: true,
+    icon: IndianRupee,
+    title: 'Price band and lot size',
+    copy: 'The price band is the range you are allowed to bid within. A lot is the smallest number of shares you can apply for. Your application is always a whole number of lots.',
   },
   {
-    id: 'ASTER FOODS',
-    value: '+11.3%',
-    change: '+₹31',
-    points: [34, 32, 36, 35, 38, 42, 40, 45, 44, 48, 51],
-    className: 'p3',
-    up: true,
+    icon: Gavel,
+    title: 'Bidding',
+    copy: 'You apply through your broker or UPI during the bidding window. The money is blocked in your account, not charged immediately. It is released if you are not allotted shares.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Subscription',
+    copy: 'Subscription shows how many times an issue has been bid for. Above 1x means it is oversubscribed. Retail, HNI and QIB portions are tracked separately.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Allotment',
+    copy: 'If an issue is oversubscribed, shares are assigned by a lottery draw or in proportion to the bids. The registrar publishes the final allotment result.',
+  },
+  {
+    icon: TrendingUp,
+    title: 'GMP (grey-market premium)',
+    copy: 'GMP is an unofficial per-share indicator of demand collected from market participants. It is not an official price and it can change or disappear quickly.',
+  },
+  {
+    icon: Rocket,
+    title: 'Listing',
+    copy: 'Listing day is when the shares begin trading. The listing price can be above the issue price (a gain) or below it (a loss).',
+  },
+  {
+    icon: Briefcase,
+    title: 'IPO Book',
+    copy: 'Your IPO Book is your personal list of applications. It records lots, blocked capital, allotment status and estimated gains so you can follow every bid in one place.',
   },
 ];
 
-const VISION_WORDS: { text: string; muted?: boolean; break?: boolean }[] = [
-  { text: 'From', muted: true },
-  { text: 'IPO', muted: true },
-  { text: 'Noise', muted: true },
-  { text: 'to', muted: true, break: true },
-  { text: 'Clear' },
-  { text: 'Decisions.' },
-];
+const BASICS_WORDS = ['New', 'to', 'IPOs?', 'Start', 'here.'];
 
 export function VisionStage() {
   return (
-    <section className="stage stage-vision grain" aria-label="Our vision">
+    <section className="stage stage-vision stage-basics grain" aria-label="IPO basics">
       <div className="stage-bg" aria-hidden="true" />
       <div className="vision-grid fin-grid" aria-hidden="true" />
 
-      <div className="vision-panels" aria-hidden="true">
-        {VISION_PANELS.map((panel) => (
-          <div key={panel.id} className={`vision-panel ${panel.className}`}>
-            <div className="vision-panel-head">
-              <span>{panel.id}</span>
-              <span style={{ color: panel.up ? '#4C7A1E' : '#B93C43' }}>{panel.value}</span>
-            </div>
-            <div className="vision-panel-val">
-              {panel.change}
-              <small>{panel.up ? '▲' : '▼'}</small>
-            </div>
-            <MiniChart
-              points={panel.points}
-              width={220}
-              height={48}
-              color={panel.up ? '#4C7A1E' : '#B93C43'}
-              fill
-              showEndDot
-              className="vision-panel-chart"
-            />
+      <div className="vision-wrap ipo-basics-wrap">
+        <div className="ipo-basics">
+          <div className="ipo-basics-head">
+            <Chip>IPO Guide</Chip>
+            <h2 className="vision-title ipo-basics-title">
+              {BASICS_WORDS.map((word, index) => (
+                <span key={`${word}-${index}`}>
+                  <span className="vision-word">{word}</span>
+                  {index < BASICS_WORDS.length - 1 ? ' ' : ''}
+                </span>
+              ))}
+            </h2>
+            <p className="vision-sub ipo-basics-sub">
+              A plain-language guide to the terms you will see across GMPX. No jargon, no noise.
+            </p>
           </div>
-        ))}
-      </div>
 
-      <div className="vision-wrap">
-        <div className="vision-copy">
-          <Chip>Our Vision</Chip>
-          <h2 className="vision-title">
-            {VISION_WORDS.map((word, index) => (
-              <span key={`${word.text}-${index}`}>
-                <span className={`vision-word ${word.muted ? 'muted' : ''}`}>{word.text}</span>
-                {word.break ? <br /> : ' '}
-              </span>
+          <div className="ipo-basics-grid">
+            {IPO_BASICS.map((item) => (
+              <article key={item.title} className="ipo-basics-card">
+                <span className="ipo-basics-icon" aria-hidden="true">
+                  <item.icon size={14} strokeWidth={1.8} />
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.copy}</p>
+              </article>
             ))}
-          </h2>
-          <p className="vision-sub">
-            Track price bands, subscription and allotment without stitching together broker apps, registrar portals
-            and news.
-          </p>
+          </div>
+
+          <div className="ipo-formula">
+            <div className="ipo-formula-label">Quick formulas</div>
+            <div className="ipo-formula-row">
+              <span>
+                <b>Estimated listing price</b> = issue price + GMP
+              </span>
+              <span>
+                <b>Estimated profit</b> = GMP × shares applied
+              </span>
+            </div>
+            <p>These are estimates only. GMP is unofficial and the actual listing price may be very different.</p>
+          </div>
         </div>
       </div>
     </section>

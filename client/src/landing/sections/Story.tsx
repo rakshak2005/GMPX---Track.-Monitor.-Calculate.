@@ -47,18 +47,19 @@ export function Story() {
 
           .to('.stage-vision', { autoAlpha: 1, duration: 0.04 }, 0.2)
           .fromTo(
-            '.vision-panel',
-            { autoAlpha: 0, scale: 0.76, y: 26 },
-            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.012, duration: 0.06 },
+            '.ipo-basics-card',
+            { autoAlpha: 0, scale: 0.88, y: 22 },
+            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.007, duration: 0.05 },
             0.21,
           )
-          .to('.vision-panel', { autoAlpha: 0, scale: 1.16, y: -50, stagger: 0.01, duration: 0.06 }, 0.29)
+          .fromTo('.ipo-formula', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.275)
           .fromTo(
             '.vision-word',
             { opacity: 0.08, filter: 'blur(8px)', y: 18 },
             { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.007, duration: 0.06 },
             0.26,
           )
+          .to('.ipo-basics-card', { autoAlpha: 0, scale: 1.05, y: -26, stagger: 0.004, duration: 0.05 }, 0.47)
           .to('.stage-vision', { autoAlpha: 0, duration: 0.04 }, 0.54)
 
           .to('.stage-intel', { autoAlpha: 1, duration: 0.04 }, 0.57)
@@ -86,18 +87,19 @@ export function Story() {
 
           .to('.stage-vision', { autoAlpha: 1, duration: 0.04 }, 0.145)
           .fromTo(
-            '.vision-panel',
-            { autoAlpha: 0, scale: 0.72, y: 34 },
-            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.014, duration: 0.06 },
+            '.ipo-basics-card',
+            { autoAlpha: 0, scale: 0.9, y: 28 },
+            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.01, duration: 0.05 },
             0.155,
           )
-          .to('.vision-panel', { autoAlpha: 0, scale: 1.2, y: -70, stagger: 0.012, duration: 0.07 }, 0.235)
+          .fromTo('.ipo-formula', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.225)
           .fromTo(
             '.vision-word',
             { opacity: 0.08, filter: 'blur(9px)', y: 22 },
             { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.008, duration: 0.06 },
-            0.215,
+            0.19,
           )
+          .to('.ipo-basics-card', { autoAlpha: 0, scale: 1.05, y: -36, stagger: 0.006, duration: 0.05 }, 0.275)
           .to('.stage-vision', { autoAlpha: 0, duration: 0.04 }, 0.34)
 
           .to('.stage-intel', { autoAlpha: 1, duration: 0.04 }, 0.355)

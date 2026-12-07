@@ -982,6 +982,107 @@
   margin-top: 10px;
 }
 
+/* stage 2 — IPO basics */
+.ipo-basics-wrap {
+  align-items: center;
+  padding: 88px clamp(20px, 5.5vw, 88px) 46px;
+}
+.ipo-basics {
+  width: 100%;
+  max-width: 1180px;
+}
+.ipo-basics-head {
+  text-align: left;
+}
+.ipo-basics-title {
+  margin: 14px 0 0;
+  font-size: clamp(30px, 4.2vw, 54px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.ipo-basics-sub {
+  margin: 10px 0 0;
+  max-width: 600px;
+  font-size: clamp(11.5px, 1vw, 13.5px);
+}
+.ipo-basics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.ipo-basics-card {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(11, 21, 18, 0.09);
+  border-radius: 10px;
+  padding: 13px 14px 14px;
+  min-height: 158px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  will-change: transform, opacity;
+}
+.ipo-basics-icon {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: rgba(199, 244, 100, 0.28);
+  color: #3F6B13;
+}
+.ipo-basics-card h3 {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.ipo-basics-card p {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ipo-formula {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(11, 21, 18, 0.09);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.62);
+}
+.ipo-formula-label {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #4C7A1E;
+  padding-left: 10px;
+  border-left: 1px solid rgba(76, 122, 30, 0.5);
+}
+.ipo-formula-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+.ipo-formula-row b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.ipo-formula p {
+  margin: 0;
+  max-width: 260px;
+  font-size: 8.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: right;
+}
+
 /* stage 3 */
 .stage-intel {
   background:
@@ -2726,6 +2827,67 @@
   }
   .vision-panel-val {
     font-size: 19px;
+  }
+
+  .ipo-basics-wrap {
+    padding: 70px 16px 30px;
+    align-items: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ipo-basics-title {
+    font-size: clamp(26px, 7.4vw, 36px);
+    margin-top: 10px;
+  }
+  .ipo-basics-sub {
+    font-size: 10.5px;
+    margin-top: 8px;
+    max-width: 320px;
+  }
+  .ipo-basics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .ipo-basics-card {
+    padding: 10px;
+    min-height: 0;
+  }
+  .ipo-basics-icon {
+    width: 23px;
+    height: 23px;
+    border-radius: 6px;
+  }
+  .ipo-basics-card h3 {
+    font-size: 11px;
+    margin-top: 7px;
+  }
+  .ipo-basics-card p {
+    font-size: 9px;
+    line-height: 1.42;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ipo-formula {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 9px 11px;
+    margin-top: 8px;
+  }
+  .ipo-formula-label {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .ipo-formula-row {
+    gap: 2px;
+    flex-direction: column;
+    font-size: 9px;
+  }
+  .ipo-formula p {
+    display: none;
   }
 
   .intel-wrap {
