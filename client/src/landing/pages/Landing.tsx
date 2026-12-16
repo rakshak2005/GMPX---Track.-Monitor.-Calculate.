@@ -1,7 +1,7 @@
 import { Story } from '../sections/Story';
 import { DashboardStage } from '../sections/StoryStages';
 import { FinalCTA } from '../sections/FinalCTA';
-import { WelcomeBot } from '../components/WelcomeBot';
+import { AiDeskHint } from '../components/AiDeskHint';
 import { useMediaQuery } from '../hooks/useEnvironment';
 
 export function Landing() {
@@ -9,7 +9,7 @@ export function Landing() {
 
   return (
     <>
-      <WelcomeBot />
+      <AiDeskHint />
       <Story />
       {isMobile && <DashboardStage standalone />}
       <FinalCTA />

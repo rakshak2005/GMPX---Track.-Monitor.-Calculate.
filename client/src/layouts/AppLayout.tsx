@@ -4,6 +4,7 @@ import {
   Radio, TrendingUp, BarChart3, BriefcaseBusiness, WalletCards, CalendarDays, Settings2, Menu, X, User, LogIn, LogOut, CheckCircle2, ShieldCheck, ExternalLink, Activity, Users, Globe2, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
+import { useSignInModal } from '../hooks/useSignInModal.js';
 import { Logo } from '../landing/components/Brand';
 
 interface NavSection {
@@ -74,6 +75,7 @@ export function Toasts() {
 
 export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
   const { user, logout } = useAuth();
+  const { openSignIn } = useSignInModal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -96,13 +98,14 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
               <span className="max-w-[70px] truncate">{user.name || user.email.split('@')[0]}</span>
             </button>
           ) : (
-            <Link
-              to="/signin"
+            <button
+              type="button"
+              onClick={() => openSignIn()}
               className="flex items-center gap-1 rounded-md border border-blue-500/30 bg-blue-500/15 px-2 py-1 text-[11px] font-semibold text-blue-300"
             >
               <LogIn size={12} />
               <span>Sign In</span>
-            </Link>
+            </button>
           )}
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -238,12 +241,13 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
                   <Settings2 size={14} />
                 </Link>
               </div>
-              <Link
-                to="/signin"
+              <button
+                type="button"
+                onClick={() => openSignIn()}
                 className="w-full flex items-center justify-center gap-1.5 rounded-md bg-blue-600/25 border border-blue-500/40 py-1.5 text-center text-xs font-semibold text-blue-200 hover:bg-blue-600/40 transition shadow-[0_0_12px_rgba(59,130,246,0.3)]"
               >
                 <LogIn size={12} /> Sign In
-              </Link>
+              </button>
             </div>
           )}
         </div>
@@ -420,13 +424,16 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
                   </div>
                 </div>
               ) : (
-                <Link
-                  to="/signin"
-                  onClick={() => setMobileMenuOpen(false)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openSignIn();
+                  }}
                   className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600/30 border border-blue-500/40 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-600/40 transition"
                 >
                   <LogIn size={13} /> Sign In
-                </Link>
+                </button>
               )}
             </div>
           </div>

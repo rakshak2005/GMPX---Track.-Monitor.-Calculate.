@@ -1,5 +1,13 @@
-import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppLayout } from './layouts/AppLayout.js';
 import { MarketingLayout } from './landing/components/MarketingLayout';
@@ -9,8 +17,9 @@ import { IntelligencePage } from './landing/pages/IntelligencePage';
 import { PrivacyPage } from './landing/pages/PrivacyPage';
 import { AboutPage } from './landing/pages/AboutPage';
 import { DeveloperPage } from './landing/pages/DeveloperPage';
-import { SignInPage } from './landing/pages/SignInPage';
 import { RequireAuth } from './components/RequireAuth.js';
+import { AuthProvider, useAuth } from './hooks/useAuth.js';
+import { SignInModalProvider, useSignInModal } from './hooks/useSignInModal.js';
 import { Dashboard } from './pages/Dashboard.js';
 import { MyIpos } from './pages/MyIpos.js';
 import { GmpTracker, ProfitTracker, SubscriptionPage } from './pages/Sections.js';
@@ -33,10 +42,39 @@ const qc = new QueryClient({
   },
 });
 
+function SignInRedirect() {
+  const [params] = useSearchParams();
+  const next = params.get('next');
+  return <Navigate to={`/?auth=1${next ? `&next=${encodeURIComponent(next)}` : ''}`} replace />;
+}
+
 function Shell() {
   useRealtimeSync();
   const [addOpen, setAddOpen] = useState(false);
   const { create } = useIpoMutations();
+  const { user, loading } = useAuth();
+  const { openSignIn } = useSignInModal();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Any link to /dashboard (or the legacy /signin URL) can request the popup
+  // with ?auth=1. Open it once auth state is known, then tidy the URL. If a
+  // Google redirect sign-in just completed, land the visitor on their target.
+  useEffect(() => {
+    if (loading) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get('auth') !== '1') return;
+    const rawNext = params.get('next') || '/dashboard';
+    const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard';
+    if (!user) openSignIn({ next });
+    params.delete('auth');
+    params.delete('next');
+    const search = params.toString();
+    const cleanUrl = `${location.pathname}${search ? `?${search}` : ''}`;
+    if (user) navigate(next, { replace: true });
+    else navigate(cleanUrl, { replace: true });
+  }, [loading, user, location.pathname, location.search, navigate, openSignIn]);
+
   return (
     <>
       <Routes>
@@ -50,8 +88,8 @@ function Shell() {
           <Route path="developer" element={<DeveloperPage />} />
         </Route>
 
-        {/* GMPX website sign-in: Google via Firebase (only public sign-in method) */}
-        <Route path="signin" element={<SignInPage />} />
+        {/* Old sign-in links now open the popup instead of a separate page. */}
+        <Route path="signin" element={<SignInRedirect />} />
 
         {/* Existing IPO terminal, now served from /dashboard — members only */}
         <Route
@@ -93,14 +131,14 @@ function Shell() {
   );
 }
 
-import { AuthProvider } from './hooks/useAuth.js';
-
 export default function App() {
   return (
     <QueryClientProvider client={qc}>
       <BrowserRouter>
         <AuthProvider>
-          <Shell />
+          <SignInModalProvider>
+            <Shell />
+          </SignInModalProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

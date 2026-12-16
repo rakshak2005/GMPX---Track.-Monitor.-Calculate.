@@ -23,7 +23,9 @@ import {
 } from 'lucide-react';
 import { Chip } from '../components/Brand';
 import { Button } from '../components/Button';
-import { Globe } from '../components/Globe';
+import { Globe, GlobePins } from '../components/Globe';
+import { useAuth } from '../../hooks/useAuth';
+import { useSignInModal } from '../../hooks/useSignInModal';
 import { MarketChart, RangeSwitcher } from '../components/MarketChart';
 import { platformFeatures, rangeMeta, seriesForRange, type Range } from '../data/market';
 import { useMediaQuery } from '../hooks/useEnvironment';
@@ -35,6 +37,8 @@ import { scrollToStoryStage, storyStops } from '../utils/storyNav';
 
 export function HeroStage() {
   const reduce = useReducedMotion();
+  const { user } = useAuth();
+  const { openSignIn } = useSignInModal();
   const goToGuide = () => {
     scrollToStoryStage(storyStops().guide);
   };
@@ -57,6 +61,7 @@ export function HeroStage() {
       </div>
 
       <Globe showPins={false} />
+      <GlobePins />
 
       <div className="hero-copy">
         <motion.div className="hero-status" {...enter(0.02)}>
@@ -84,9 +89,19 @@ export function HeroStage() {
         </motion.p>
 
         <motion.div className="hero-ctas" {...enter(0.34)}>
-          <Button to="/dashboard" variant="lime" arrow>
-            Explore IPO Market
-          </Button>
+          {user ? (
+            <Button to="/dashboard" variant="lime" arrow>
+              Explore IPO Market
+            </Button>
+          ) : (
+            <Button
+              variant="lime"
+              arrow
+              onClick={() => openSignIn({ next: '/dashboard' })}
+            >
+              Explore IPO Market
+            </Button>
+          )}
           <Button to="/products" variant="ghost">
             Discover GMPX
           </Button>

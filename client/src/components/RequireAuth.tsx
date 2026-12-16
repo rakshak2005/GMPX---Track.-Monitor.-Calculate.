@@ -22,7 +22,7 @@ export function RequireAuth({ children }: { children?: ReactNode }) {
 
   if (!user) {
     const next = `${location.pathname}${location.search}${location.hash}`;
-    return <Navigate to={`/signin?next=${encodeURIComponent(next)}`} replace />;
+    return <Navigate to={`/?auth=1&next=${encodeURIComponent(next)}`} replace />;
   }
 
   return <>{children ?? <Outlet />}</>;

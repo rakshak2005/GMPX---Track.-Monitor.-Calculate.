@@ -199,3 +199,33 @@ export function Globe({ showPins = true }: { showPins?: boolean } = {}) {
     </div>
   );
 }
+
+/**
+ * Market ticker cards arranged around the hero edges. They sit in their own
+ * layer so they can stay clear of the headline, CTAs and scroll hint.
+ */
+export function GlobePins() {
+  return (
+    <div className="hero-pin-layer" aria-hidden="true">
+      {globePins.map((pin, index) => (
+        <div
+          key={pin.id}
+          className={`globe-pin hero-pin hero-pin-${index + 1} ${pin.up ? 'up' : 'down'}`}
+        >
+          <div>
+            <div className="pin-id">{pin.id}</div>
+            <div className="pin-val">{pin.value}</div>
+          </div>
+          <MiniChart
+            points={pin.points}
+            width={42}
+            height={16}
+            color={pin.up ? '#5F8F14' : '#C23B41'}
+            className="pin-chart"
+            strokeWidth={1.2}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ import { Logo } from './Brand';
 import { Button } from './Button';
 import { usePrefersReducedMotion } from '../hooks/useEnvironment';
 import { useAuth } from '../../hooks/useAuth';
+import { useSignInModal } from '../../hooks/useSignInModal';
 
 const NAV_ITEMS = [
   { label: 'Features', to: '/#features' },
@@ -22,6 +23,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const reduce = usePrefersReducedMotion();
   const { user } = useAuth();
+  const { openSignIn } = useSignInModal();
   const onHome = location.pathname === '/';
   const firstName = user ? (user.name || user.email).split(/[\s@]/)[0] : '';
   const isActive = (to: string) => {
@@ -88,20 +90,26 @@ export function Navbar() {
                 <span className="gmp-nav-account-name">{firstName || 'Account'}</span>
               </Link>
             ) : (
-              <Link to="/signin" className="gmp-nav-signin">
+              <button type="button" className="gmp-nav-signin" onClick={() => openSignIn()}>
                 <LogIn size={13} aria-hidden="true" />
                 Sign In
-              </Link>
+              </button>
             )}
-            <Button
-              to={user ? '/dashboard' : '/signin'}
-              variant="lime"
-              size="sm"
-              arrow
-              className="gmp-nav-cta"
-            >
-              {user ? 'Open Terminal' : 'Get Started'}
-            </Button>
+            {user ? (
+              <Button to="/dashboard" variant="lime" size="sm" arrow className="gmp-nav-cta">
+                Open Terminal
+              </Button>
+            ) : (
+              <Button
+                variant="lime"
+                size="sm"
+                arrow
+                className="gmp-nav-cta"
+                onClick={() => openSignIn()}
+              >
+                Get Started
+              </Button>
+            )}
             <button
               type="button"
               className="nav-burger"
@@ -177,10 +185,24 @@ export function Navbar() {
                 </>
               ) : (
                 <>
-                  <Button to="/signin" variant="ink" onClick={() => setOpen(false)} arrow>
+                  <Button
+                    variant="ink"
+                    arrow
+                    onClick={() => {
+                      setOpen(false);
+                      openSignIn();
+                    }}
+                  >
                     Sign in with Google
                   </Button>
-                  <Button to="/signin" variant="lime" onClick={() => setOpen(false)} arrow>
+                  <Button
+                    variant="lime"
+                    arrow
+                    onClick={() => {
+                      setOpen(false);
+                      openSignIn();
+                    }}
+                  >
                     Get Started
                   </Button>
                 </>

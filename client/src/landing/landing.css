@@ -381,6 +381,10 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.1em;
@@ -4929,11 +4933,11 @@
   z-index: 4;
   flex: 1;
   width: 100%;
-  max-width: 1220px;
+  max-width: 1300px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr);
-  gap: clamp(28px, 5vw, 80px);
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(24px, 4vw, 64px);
   align-items: center;
   padding: clamp(22px, 4vh, 52px) 0 clamp(30px, 5vh, 64px);
 }
@@ -5083,7 +5087,7 @@
   position: relative;
   justify-self: end;
   width: 100%;
-  max-width: 440px;
+  max-width: 540px;
 }
 .signin-card {
   position: relative;
@@ -5500,6 +5504,7 @@
   height: 34px;
 }
 .gmpx-gate-panel {
+  position: relative;
   padding: clamp(24px, 3vw, 38px);
   display: flex;
   flex-direction: column;
@@ -5577,11 +5582,68 @@
 .gmpx-gate-page-link:hover {
   color: var(--green-deep);
 }
+.gmpx-gate-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px 0 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(11, 21, 18, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.gmpx-gate-close:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #c7f464;
+}
+.gmpx-gate-close:active {
+  transform: scale(0.96);
+}
+.gmpx-gate-close:focus-visible {
+  outline: 2px solid var(--green-deep);
+  outline-offset: 2px;
+}
 .gmpx-gate-note {
   margin: 14px 0 0;
   font-size: 9.5px;
   line-height: 1.55;
   color: var(--muted);
+}
+
+@media (max-width: 1080px) {
+  .signin-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding-top: 20px;
+  }
+  .signin-story {
+    padding-top: 4px;
+    min-width: 0;
+  }
+  .signin-title {
+    max-width: 100%;
+    font-size: clamp(42px, 7vw, 68px);
+  }
+  .signin-card-stage {
+    justify-self: center;
+    max-width: min(560px, 100%);
+    margin: 0 auto 10px;
+  }
+  .signin-tape {
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 980px) {
@@ -5600,7 +5662,7 @@
   }
   .signin-card-stage {
     justify-self: center;
-    max-width: min(520px, 100%);
+    max-width: min(560px, 100%);
     margin: 0 auto 10px;
   }
   .signin-tape {
@@ -5713,5 +5775,195 @@
   .google-signin-btn-lg {
     min-height: 50px;
     font-size: 13px;
+  }
+}
+
+/* --------------------------- hero market pin layer --------------------------- */
+.hero-pin-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+.hero-pin {
+  pointer-events: auto;
+}
+.hero-pin-1 {
+  left: clamp(18px, 4.2vw, 88px);
+  top: 18%;
+}
+.hero-pin-2 {
+  right: clamp(18px, 4.2vw, 88px);
+  top: 21%;
+  animation-delay: -2.4s;
+}
+.hero-pin-3 {
+  left: clamp(10px, 2vw, 36px);
+  top: 47%;
+  animation-delay: -4.1s;
+}
+.hero-pin-4 {
+  right: clamp(10px, 2vw, 36px);
+  top: 50%;
+  animation-delay: -1.2s;
+}
+.hero-pin-5 {
+  left: clamp(36px, 7vw, 150px);
+  bottom: 18%;
+  animation-delay: -3.3s;
+}
+.hero-pin-6 {
+  right: clamp(36px, 7vw, 150px);
+  bottom: 16%;
+  animation-delay: -5.2s;
+}
+
+@media (max-width: 1200px) {
+  .hero-pin-5,
+  .hero-pin-6 {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-pin-layer {
+    display: none;
+  }
+}
+
+/* ---------------------- compulsory gate uses sign-in card ---------------------- */
+.gmpx-gate--signin {
+  padding: clamp(10px, 2.5vw, 28px);
+}
+.gmpx-gate-pop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  width: min(560px, 100%);
+}
+.gmpx-gate-pop .signin-card-stage {
+  justify-self: center;
+  width: 100%;
+  max-width: 540px;
+  margin: 0;
+}
+.gmpx-gate-pop .signin-card {
+  max-height: calc(100svh - 44px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.gmpx-gate-pop .signin-float-top {
+  top: -16px;
+  right: -10px;
+}
+.gmpx-gate-pop .signin-float-bottom {
+  bottom: -36px;
+  left: -26px;
+}
+
+/* ----------------------------- AI desk helper ----------------------------- */
+.ai-desk-hint {
+  position: fixed;
+  left: clamp(14px, 2.6vw, 32px);
+  bottom: clamp(92px, 14vh, 132px);
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(322px, calc(100vw - 28px));
+  padding: 13px 30px 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(11, 21, 18, 0.12);
+  background: rgba(252, 252, 249, 0.94);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 60px -34px rgba(11, 21, 18, 0.55), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+.ai-desk-robot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--green);
+  box-shadow: 0 0 0 4px rgba(199, 244, 100, 0.26);
+}
+.ai-desk-copy strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.ai-desk-copy p {
+  margin: 3px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ai-desk-copy b {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.ai-desk-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green-deep);
+  text-decoration: none;
+}
+.ai-desk-link:hover {
+  color: var(--ink);
+}
+.ai-desk-close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.ai-desk-close:hover {
+  background: rgba(11, 21, 18, 0.07);
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .ai-desk-hint {
+    left: 12px;
+    right: 12px;
+    bottom: 78px;
+    width: auto;
+    padding: 11px 30px 11px 12px;
+  }
+  .ai-desk-robot {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .ai-desk-copy p {
+    font-size: 10px;
+  }
+  .gmpx-gate-pop .signin-card-stage {
+    max-width: 100%;
+  }
+  .gmpx-gate-pop .signin-card {
+    max-height: calc(100svh - 24px);
   }
 }
