@@ -16,6 +16,7 @@ import { IpoDetail } from './pages/IpoDetail.js';
 import { SettingsPage } from './pages/SettingsPage.js';
 import { AllotmentDeskPage } from './pages/AllotmentDeskPage.js';
 import { RetailAllotmentPage } from './pages/RetailAllotmentPage.js';
+import { AdminPage } from './pages/AdminPage.js';
 import { AddIpoModal } from './components/IpoModals.js';
 import { useIpoMutations, useRealtimeSync } from './hooks/useIpos.js';
 import { pushToast } from './hooks/useAlerts.js';
@@ -58,6 +59,9 @@ function Shell() {
           <Route path="ipo/:id" element={<IpoDetail />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
+
+        {/* Admin mail & login console (standalone, password protected via API) */}
+        <Route path="admin" element={<AdminPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -9,10 +9,65 @@ export function setAuthToken(token: string | null): void {
   else localStorage.removeItem('gmpulse_token');
 }
 
+export function getAdminToken(): string | null {
+  return localStorage.getItem('gmpx_admin_token');
+}
+
+export function setAdminToken(token: string | null): void {
+  if (token) localStorage.setItem('gmpx_admin_token', token);
+  else localStorage.removeItem('gmpx_admin_token');
+}
+
+export interface AdminStats {
+  database: boolean;
+  dbError: string | null;
+  totalUsers: number;
+  totalLogins: number;
+  usersWithLogins: number;
+  active24h: number;
+  new7d: number;
+  loginsToday: number;
+  registeredRecipients: number;
+  emailConfigured: boolean;
+  adminEmail: string;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+  loginCount: number;
+  lastLoginAt: string | null;
+  alertEmail: string | null;
+}
+
+export interface AdminLoginEvent {
+  id: string;
+  email: string;
+  ip: string;
+  userAgent: string;
+  createdAt: string;
+}
+
+export interface AdminEmailHealth {
+  configured: boolean;
+  verified: boolean;
+  message: string;
+  registeredRecipients: number;
+}
+
+export interface AdminEmailResult {
+  success: boolean;
+  message: string;
+  sentTo: string[];
+  failed: { email: string; error: string }[];
+}
+
 const REQUEST_TIMEOUT_MS = 60_000;
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = getAuthToken();
+async function req<T>(path: string, init?: RequestInit, tokenOverride?: string | null): Promise<T> {
+  const token = tokenOverride === undefined ? getAuthToken() : tokenOverride;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(init?.headers as Record<string, string>),
@@ -130,5 +185,19 @@ export const api = {
     }),
   importBackup: (data: unknown[]) =>
     req<{ imported: number; errors: string[] }>('/api/import', { method: 'POST', body: JSON.stringify({ data }) }),
+  adminLogin: (payload: { email: string; password: string }) =>
+    req<{ token: string; email: string }>('/api/admin/login', { method: 'POST', body: JSON.stringify(payload) }, null),
+  adminStats: () => req<AdminStats>('/api/admin/stats', undefined, getAdminToken()),
+  adminUsers: () => req<AdminUser[]>('/api/admin/users', undefined, getAdminToken()),
+  adminLogins: (limit = 50) => req<AdminLoginEvent[]>(`/api/admin/logins?limit=${limit}`, undefined, getAdminToken()),
+  adminEmailHealth: () => req<AdminEmailHealth>('/api/admin/email-health', undefined, getAdminToken()),
+  adminSendEmail: (payload: { to: string; subject: string; text: string }) =>
+    req<AdminEmailResult>('/api/admin/send-email', { method: 'POST', body: JSON.stringify(payload) }, getAdminToken()),
+  adminWelcomeAll: (force = false) =>
+    req<{ total: number; sent: number; skipped: number; failed: number; results: { email: string; status: string; message: string }[] }>(
+      '/api/admin/welcome-all',
+      { method: 'POST', body: JSON.stringify({ force }) },
+      getAdminToken(),
+    ),
 };
 

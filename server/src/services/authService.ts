@@ -15,7 +15,30 @@ export interface User {
   createdAt: string;
 }
 
-export async function registerUser(email: string, password: string, name = ''): Promise<{ user: User; token: string }> {
+export interface AuthContext {
+  ip?: string;
+  userAgent?: string;
+}
+
+async function recordLoginEvent(userId: string, email: string, ctx: AuthContext = {}): Promise<void> {
+  try {
+    await query(
+      `INSERT INTO login_events (user_id, email, ip, user_agent)
+       VALUES ($1, $2, $3, $4)`,
+      [userId, email, String(ctx.ip ?? '').slice(0, 100), String(ctx.userAgent ?? '').slice(0, 500)],
+    );
+  } catch (err) {
+    // Login tracking is best-effort and must never block signing in.
+    console.error('[auth] Failed to record login event:', (err as Error).message);
+  }
+}
+
+export async function registerUser(
+  email: string,
+  password: string,
+  name = '',
+  ctx: AuthContext = {},
+): Promise<{ user: User; token: string }> {
   const normEmail = email.trim().toLowerCase();
   if (!normEmail || !password || password.length < 4) {
     throw Object.assign(new Error('Valid email and password (min 4 chars) are required.'), { status: 400 });
@@ -31,18 +54,23 @@ export async function registerUser(email: string, password: string, name = ''): 
 
   const defaultPref = { marketFilter: 'Open', categoryFilter: 'All', sort: '' };
   const res = await query<User & { created_at: Date }>(
-    `INSERT INTO users (email, password_hash, name, preferences)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO users (email, password_hash, name, preferences, login_count, last_login_at)
+     VALUES ($1, $2, $3, $4, 1, NOW())
      RETURNING id, email, name, preferences, created_at as "createdAt"`,
     [normEmail, hash, name.trim(), JSON.stringify(defaultPref)],
   );
 
   const user = res.rows[0];
+  await recordLoginEvent(user.id, user.email, ctx);
   const token = jwt.sign({ userId: user.id, email: user.email }, env.JWT_SECRET, { expiresIn: '30d' });
   return { user, token };
 }
 
-export async function loginUser(email: string, password: string): Promise<{ user: User; token: string }> {
+export async function loginUser(
+  email: string,
+  password: string,
+  ctx: AuthContext = {},
+): Promise<{ user: User; token: string }> {
   const normEmail = email.trim().toLowerCase();
   const res = await query<{
     id: string;
@@ -73,6 +101,21 @@ export async function loginUser(email: string, password: string): Promise<{ user
     preferences: row.preferences || { marketFilter: 'Open', categoryFilter: 'All' },
     createdAt: new Date(row.created_at).toISOString(),
   };
+
+  // Increment the login counter and remember when this account last signed in.
+  try {
+    await query(
+      `UPDATE users
+          SET login_count = COALESCE(login_count, 0) + 1,
+              last_login_at = NOW(),
+              updated_at = NOW()
+        WHERE id = $1`,
+      [row.id],
+    );
+  } catch (err) {
+    console.error('[auth] Failed to update login count:', (err as Error).message);
+  }
+  await recordLoginEvent(user.id, user.email, ctx);
 
   const token = jwt.sign({ userId: user.id, email: user.email }, env.JWT_SECRET, { expiresIn: '30d' });
   return { user, token };

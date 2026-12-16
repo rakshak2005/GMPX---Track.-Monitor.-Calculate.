@@ -43,6 +43,7 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'SYSTEM',
     items: [
       { to: '/settings', label: 'Settings', icon: Settings2 },
+      { to: '/admin', label: 'Admin Console', icon: ShieldCheck },
       { to: '/', label: 'GMPX Website', icon: Globe2 },
     ],
   },

@@ -32,7 +32,10 @@ function sendWelcomeEmailInBackground(email: string, name?: string | null): void
 authRouter.post('/register', async (req, res, next) => {
   try {
     const { email, password, name } = req.body ?? {};
-    const result = await registerUser(String(email || ''), String(password || ''), String(name || ''));
+    const result = await registerUser(String(email || ''), String(password || ''), String(name || ''), {
+      ip: req.ip,
+      userAgent: String(req.headers['user-agent'] ?? ''),
+    });
 
     // Respond immediately. The welcome email is best-effort and runs after
     // the response so a slow/blocked SMTP connection cannot hang the UI.
@@ -46,7 +49,10 @@ authRouter.post('/register', async (req, res, next) => {
 authRouter.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body ?? {};
-    const result = await loginUser(String(email || ''), String(password || ''));
+    const result = await loginUser(String(email || ''), String(password || ''), {
+      ip: req.ip,
+      userAgent: String(req.headers['user-agent'] ?? ''),
+    });
     res.json({ data: result });
   } catch (err) {
     next(err);

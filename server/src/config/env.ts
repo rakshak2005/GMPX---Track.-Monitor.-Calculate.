@@ -56,6 +56,9 @@ export const env = {
   GMP_ALERT_NOTIFICATIONS: bool('GMP_ALERT_NOTIFICATIONS', true),
   // Email when GMP (grey market premium per share) crosses this value
   GMP_ALERT_THRESHOLD: num('GMP_ALERT_THRESHOLD', 2500),
+  // Admin mail console credentials (override with ADMIN_EMAIL / ADMIN_PASSWORD in .env)
+  ADMIN_EMAIL: (process.env.ADMIN_EMAIL || 'rakshakadmin@gmpx.com').trim().toLowerCase(),
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || '22292229',
 };
 
 

@@ -10,6 +10,7 @@ import { optionalAuth } from './middleware/auth.js';
 import { authRouter } from './routes/auth.js';
 import { ipoRouter } from './routes/ipos.js';
 import { metaRouter } from './routes/meta.js';
+import { adminRouter } from './routes/admin.js';
 
 const appCwd = process.cwd();
 
@@ -42,6 +43,7 @@ async function main(): Promise<void> {
     res.json({ ok: true, provider: env.GMP_PROVIDER, refreshIntervalSec: env.GMP_REFRESH_INTERVAL, demoMode: env.isMock, time: new Date().toISOString() }),
   );
   app.use('/api/auth', authRouter);
+  app.use('/api/admin', adminRouter);
   app.use('/api/ipos', ipoRouter);
   app.use('/api', metaRouter);
 

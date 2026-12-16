@@ -110,6 +110,7 @@ export function Footer() {
           <Link to="/privacy">Privacy Policy</Link>
           <Link to="/privacy#terms">Terms of Service</Link>
           <Link to="/privacy#risk">Risk Disclosure</Link>
+          <Link to="/admin">Admin</Link>
         </div>
         <span className="eyebrow" style={{ fontSize: 8 }}>
           Track. Monitor. Calculate.

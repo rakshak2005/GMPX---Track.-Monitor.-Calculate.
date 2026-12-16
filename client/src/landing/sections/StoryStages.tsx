@@ -1,15 +1,21 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowDown,
   ArrowUpRight,
   BarChart3,
   BookOpen,
   Briefcase,
+  Building2,
+  Check,
   Gavel,
   IndianRupee,
+  Mail,
   Rocket,
   Sparkles,
   TrendingUp,
+  Zap,
 } from 'lucide-react';
 import { Chip } from '../components/Brand';
 import { Button } from '../components/Button';
@@ -17,6 +23,7 @@ import { Globe } from '../components/Globe';
 import { MarketChart, RangeSwitcher } from '../components/MarketChart';
 import { platformFeatures, rangeMeta, seriesForRange, type Range } from '../data/market';
 import { useMediaQuery } from '../hooks/useEnvironment';
+import { scrollToStoryStage, storyStops } from '../utils/storyNav';
 
 /* ------------------------------------------------------------------ */
 /* Stage 1 — The IPO Market                                            */
@@ -24,6 +31,9 @@ import { useMediaQuery } from '../hooks/useEnvironment';
 
 export function HeroStage() {
   const reduce = useReducedMotion();
+  const goToGuide = () => {
+    scrollToStoryStage(storyStops().guide);
+  };
   const enter = (delay: number) =>
     reduce
       ? {}
@@ -87,6 +97,18 @@ export function HeroStage() {
         </div>
         <button
           type="button"
+          className="hero-guide-hint"
+          onClick={goToGuide}
+          aria-label="New to IPOs? Scroll down to the IPO guide"
+        >
+          <span className="hero-guide-hint-dot" aria-hidden="true" />
+          <span>
+            New to IPOs? <strong>Scroll down</strong>
+          </span>
+          <ArrowDown size={13} strokeWidth={2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
           className="scroll-cue"
           onClick={() => window.scrollTo({ top: window.innerHeight * 0.98, behavior: 'smooth' })}
           aria-label="Scroll to explore the GMPX experience"
@@ -104,7 +126,137 @@ export function HeroStage() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Stage 2 — IPO Basics                                                */
+/* Stage 2 — What's new / features                                     */
+/* ------------------------------------------------------------------ */
+
+const IPO_GUIDE_URL = 'https://www.indiainfoline.com/knowledge-center/ipo/what-is-an-ipo';
+
+const WHATS_NEW = [
+  {
+    icon: Zap,
+    tag: 'Automation',
+    title: 'Auto allotment checks',
+    copy: 'GMPX keeps polling the registrar for your PAN and updates your book without manual refreshes.',
+  },
+  {
+    icon: Mail,
+    tag: 'Mail alerts',
+    title: 'Results in your inbox',
+    copy: 'Get an email when allotment is declared, or when GMP crosses the threshold you care about.',
+  },
+  {
+    icon: Sparkles,
+    tag: 'AI assist',
+    title: 'AI checks when you sign in',
+    copy: 'AI-assisted allotment checks and smart reminders, ready exactly when you need them.',
+  },
+  {
+    icon: BookOpen,
+    tag: 'IPO Book',
+    title: 'Every bid in one place',
+    copy: 'Lots, blocked capital, category, allotment status and estimated gain — all saved together.',
+  },
+];
+
+const ALL_FEATURES = [
+  'Live IPO dashboard',
+  'GMP Pulse',
+  'Subscription tracking',
+  'Allotment Desk',
+  'Retail chances',
+  'IPO Book',
+  'Profit Tracker',
+  'IPO Calendar',
+];
+
+const REGISTRARS = ['KFintech', 'MUFG Intime', 'Bigshare', 'Cameo', 'Adroit', 'Maashitla'];
+
+export function FeaturesStage() {
+  return (
+    <section id="features" className="stage stage-features grain" aria-label="What is new in GMPX">
+      <div className="stage-bg" aria-hidden="true" />
+      <div className="vision-grid fin-grid" aria-hidden="true" />
+
+      <div className="features-stage-wrap">
+        <div className="features-stage-head features-reveal">
+          <Chip>What&apos;s new in GMPX</Chip>
+          <h2 className="features-stage-title">
+            Automation, mail, AI and your IPO Book — in one simple place.
+          </h2>
+          <p className="features-stage-sub">
+            Everything you need to follow an IPO, without refreshing five different tabs.
+          </p>
+        </div>
+
+        <div className="features-stage-body">
+          <div className="features-stage-grid">
+            {WHATS_NEW.map((item) => (
+              <article key={item.title} className="features-stage-card features-reveal">
+                <div className="features-stage-card-top">
+                  <span className="features-stage-card-icon" aria-hidden="true">
+                    <item.icon size={16} strokeWidth={1.8} />
+                  </span>
+                  <span className="features-stage-card-tag">{item.tag}</span>
+                </div>
+                <h3 className="features-stage-card-title">{item.title}</h3>
+                <p className="features-stage-card-copy">{item.copy}</p>
+              </article>
+            ))}
+          </div>
+
+          <aside className="features-stage-side">
+            <div className="features-stage-box features-reveal">
+              <div className="features-stage-box-label">
+                <Building2 size={12} aria-hidden="true" />
+                One desk · all registrars
+              </div>
+              <h3 className="features-stage-box-title">All registrars. Auto-fetched.</h3>
+              <p className="features-stage-box-copy">
+                GMPX checks the registrar for you — KFintech, MUFG Intime (Link Intime), Bigshare and
+                more — then brings the allotment status back to one place.
+              </p>
+              <div className="features-registrar-chips" aria-label="Supported registrars">
+                {REGISTRARS.map((registrar) => (
+                  <span key={registrar} className="features-registrar-chip">
+                    {registrar}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="features-stage-easy features-reveal">
+              <span className="features-stage-easy-label">In plain words</span>
+              <p>Apply once. GMPX watches the registrar, emails you the result, and keeps every number in your IPO Book.</p>
+            </div>
+
+            <div className="features-stage-list features-reveal">
+              <div className="features-stage-list-head">
+                <span>All features</span>
+                <span>08 modules</span>
+              </div>
+              <ul>
+                {ALL_FEATURES.map((feature) => (
+                  <li key={feature}>
+                    <Check size={12} aria-hidden="true" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Link to="/dashboard" className="features-stage-cta features-reveal">
+              Open the dashboard
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Stage 3 — IPO Basics                                                */
 /* ------------------------------------------------------------------ */
 
 const IPO_BASICS = [
@@ -154,7 +306,7 @@ const BASICS_WORDS = ['New', 'to', 'IPOs?', 'Start', 'here.'];
 
 export function VisionStage() {
   return (
-    <section className="stage stage-vision stage-basics grain" aria-label="IPO basics">
+    <section id="ipo-guide" className="stage stage-vision stage-basics grain" aria-label="IPO basics">
       <div className="stage-bg" aria-hidden="true" />
       <div className="vision-grid fin-grid" aria-hidden="true" />
 
@@ -187,17 +339,28 @@ export function VisionStage() {
             ))}
           </div>
 
-          <div className="ipo-formula">
-            <div className="ipo-formula-label">Quick formulas</div>
-            <div className="ipo-formula-row">
-              <span>
-                <b>Estimated listing price</b> = issue price + GMP
-              </span>
-              <span>
-                <b>Estimated profit</b> = GMP × shares applied
-              </span>
+          <div className="ipo-basics-foot">
+            <div className="ipo-formula">
+              <div className="ipo-formula-label">Quick formulas</div>
+              <div className="ipo-formula-row">
+                <span>
+                  <b>Estimated listing price</b> = issue price + GMP
+                </span>
+                <span>
+                  <b>Estimated profit</b> = GMP × shares applied
+                </span>
+              </div>
+              <p>These are estimates only. GMP is unofficial and the actual listing price may be very different.</p>
             </div>
-            <p>These are estimates only. GMP is unofficial and the actual listing price may be very different.</p>
+            <a
+              className="ipo-explore"
+              href={IPO_GUIDE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Explore more IPO guides
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>
@@ -420,6 +583,7 @@ export function DashboardStage({ standalone = false }: { standalone?: boolean })
 
   return (
     <section
+      id="dashboard-preview"
       className={standalone ? 'dash-mobile-section grain' : 'stage stage-dashboard grain'}
       aria-label="GMPX IPO dashboard"
     >
@@ -432,7 +596,13 @@ export function DashboardStage({ standalone = false }: { standalone?: boolean })
             <Chip dark>✕ GMPX IPO Intelligence</Chip>
             <h2 className="dash-title">Everything You Need to Follow an IPO.</h2>
           </div>
-          <p className="dash-sub">Price band, GMP, subscription and allotment — simplified into one connected experience.</p>
+          <div className="dash-head-side">
+            <p className="dash-sub">Price band, GMP, subscription and allotment — simplified into one connected experience.</p>
+            <Link to="/dashboard" className="dash-open-link">
+              Open dashboard
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         <div className="dash-grid">

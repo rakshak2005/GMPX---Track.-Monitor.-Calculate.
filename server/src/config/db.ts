@@ -67,8 +67,23 @@ async function initSchema(): Promise<void> {
       password_hash VARCHAR(255) NOT NULL,
       name VARCHAR(255) DEFAULT '',
       preferences JSONB DEFAULT '{"marketFilter": "Open", "categoryFilter": "All"}'::jsonb,
+      login_count INTEGER DEFAULT 0,
+      last_login_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ DEFAULT NOW(),
       updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+    -- Keep existing databases in sync with the login tracking columns.
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS login_count INTEGER DEFAULT 0;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
+
+    -- One row per successful sign-in / registration for the admin console.
+    CREATE TABLE IF NOT EXISTS login_events (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+      email VARCHAR(255) NOT NULL,
+      ip VARCHAR(100) DEFAULT '',
+      user_agent TEXT DEFAULT '',
+      created_at TIMESTAMPTZ DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS ipos (
@@ -134,6 +149,8 @@ async function initSchema(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_user_ipos_user_id ON user_ipos(user_id);
     CREATE INDEX IF NOT EXISTS idx_user_ipos_ipo_id ON user_ipos(ipo_id);
     CREATE INDEX IF NOT EXISTS idx_gmp_history_ipo_id ON gmp_history(ipo_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_login_events_created_at ON login_events(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_login_events_email ON login_events(email);
   `;
   await query(schemaSql);
   console.log('[db] Neon database schema initialized.');
