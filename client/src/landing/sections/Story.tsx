@@ -37,7 +37,9 @@ export function Story() {
           trigger: root,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.5,
+          // Slightly longer scrub lag + a taller story height keeps fast
+          // wheel/trackpad gestures from skipping past a stage.
+          scrub: 0.8,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (railFillRef.current) {
@@ -63,7 +65,7 @@ export function Story() {
           .fromTo(
             '.features-reveal',
             { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, stagger: 0.005, duration: 0.04 },
+            { autoAlpha: 1, y: 0, stagger: 0.02, duration: 0.04 },
             0.18,
           )
           .to('.stage-features', { autoAlpha: 0, duration: 0.03 }, 0.42)
@@ -98,7 +100,7 @@ export function Story() {
           .fromTo(
             '.features-reveal',
             { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, stagger: 0.005, duration: 0.04 },
+            { autoAlpha: 1, y: 0, stagger: 0.02, duration: 0.04 },
             0.16,
           )
           .to('.stage-features', { autoAlpha: 0, duration: 0.03 }, 0.35)

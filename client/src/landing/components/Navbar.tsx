@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { Logo } from './Brand';
@@ -8,8 +8,10 @@ import { usePrefersReducedMotion } from '../hooks/useEnvironment';
 
 const NAV_ITEMS = [
   { label: 'Features', to: '/#features' },
+  { label: 'New to IPOs', to: '/#ipo-guide' },
   { label: 'Products', to: '/products' },
   { label: 'Intelligence', to: '/intelligence' },
+  { label: 'Developer', to: '/developer' },
   { label: 'About', to: '/about' },
 ];
 
@@ -19,6 +21,11 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const reduce = usePrefersReducedMotion();
   const onHome = location.pathname === '/';
+  const isActive = (to: string) => {
+    const [path, hash] = to.split('#');
+    if (hash) return location.pathname === path && location.hash === `#${hash}`;
+    return location.pathname === path;
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -55,13 +62,13 @@ export function Navbar() {
 
           <nav className="gmp-nav-links" aria-label="Primary">
             {NAV_ITEMS.map((item) => (
-              <NavLink
+              <Link
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) => `gmp-nav-link ${isActive ? 'is-active' : ''}`}
+                className={`gmp-nav-link ${isActive(item.to) ? 'is-active' : ''}`}
               >
                 {item.label}
-              </NavLink>
+              </Link>
             ))}
           </nav>
 
@@ -113,7 +120,7 @@ export function Navbar() {
 
             <nav className="mobile-menu-links" aria-label="Mobile primary">
               {NAV_ITEMS.map((item, index) => (
-                <NavLink
+                <Link
                   key={item.to}
                   to={item.to}
                   className="mobile-menu-link"
@@ -121,7 +128,7 @@ export function Navbar() {
                 >
                   {item.label}
                   <span>0{index + 1}</span>
-                </NavLink>
+                </Link>
               ))}
             </nav>
 

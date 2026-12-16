@@ -18,6 +18,8 @@ const COLUMNS = [
     title: 'Company',
     links: [
       { label: 'About GMPX', to: '/about' },
+      { label: 'New to IPOs', to: '/#ipo-guide' },
+      { label: 'Developer', to: '/developer' },
       { label: 'Our Technology', to: '/about#technology' },
       { label: 'Contact', to: '/about#contact' },
     ],

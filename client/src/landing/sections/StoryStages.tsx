@@ -8,11 +8,15 @@ import {
   BookOpen,
   Briefcase,
   Building2,
-  Check,
+  Calculator,
+  CalendarDays,
   Gavel,
   IndianRupee,
+  LayoutDashboard,
   Mail,
   Rocket,
+  SearchCheck,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   Zap,
@@ -99,22 +103,13 @@ export function HeroStage() {
           type="button"
           className="hero-guide-hint"
           onClick={goToGuide}
-          aria-label="New to IPOs? Scroll down to the IPO guide"
+          aria-label="New to IPOs? Scroll down to explore the IPO guide"
         >
           <span className="hero-guide-hint-dot" aria-hidden="true" />
           <span>
-            New to IPOs? <strong>Scroll down</strong>
+            New to IPOs? <strong>Scroll down to explore</strong>
           </span>
           <ArrowDown size={13} strokeWidth={2} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="scroll-cue"
-          onClick={() => window.scrollTo({ top: window.innerHeight * 0.98, behavior: 'smooth' })}
-          aria-label="Scroll to explore the GMPX experience"
-        >
-          <span>Scroll to explore</span>
-          <span className="scroll-cue-track" aria-hidden="true" />
         </button>
       </div>
 
@@ -131,42 +126,17 @@ export function HeroStage() {
 
 const IPO_GUIDE_URL = 'https://www.indiainfoline.com/knowledge-center/ipo/what-is-an-ipo';
 
-const WHATS_NEW = [
-  {
-    icon: Zap,
-    tag: 'Automation',
-    title: 'Auto allotment checks',
-    copy: 'GMPX keeps polling the registrar for your PAN and updates your book without manual refreshes.',
-  },
-  {
-    icon: Mail,
-    tag: 'Mail alerts',
-    title: 'Results in your inbox',
-    copy: 'Get an email when allotment is declared, or when GMP crosses the threshold you care about.',
-  },
-  {
-    icon: Sparkles,
-    tag: 'AI assist',
-    title: 'AI checks when you sign in',
-    copy: 'AI-assisted allotment checks and smart reminders, ready exactly when you need them.',
-  },
-  {
-    icon: BookOpen,
-    tag: 'IPO Book',
-    title: 'Every bid in one place',
-    copy: 'Lots, blocked capital, category, allotment status and estimated gain — all saved together.',
-  },
-];
+const AI_POINTS = ['AI allotment checks', 'Smart reminders', 'Right issue at the right time'];
 
-const ALL_FEATURES = [
-  'Live IPO dashboard',
-  'GMP Pulse',
-  'Subscription tracking',
-  'Allotment Desk',
-  'Retail chances',
-  'IPO Book',
-  'Profit Tracker',
-  'IPO Calendar',
+const FEATURE_MODULES = [
+  { icon: LayoutDashboard, title: 'Live IPO dashboard', note: 'Open, upcoming & closed issues', to: '/dashboard' },
+  { icon: TrendingUp, title: 'GMP Pulse', note: 'Premium trend & listing estimate', to: '/gmp' },
+  { icon: BarChart3, title: 'Subscription tracking', note: 'Retail, HNI and QIB demand', to: '/subscription' },
+  { icon: SearchCheck, title: 'Allotment Desk', note: 'Registrar status for your PAN', to: '/allotment' },
+  { icon: Calculator, title: 'Retail Chances', note: 'Allotment odds before you bid', to: '/retail-allotment' },
+  { icon: BookOpen, title: 'IPO Book', note: 'Every application, saved together', to: '/ipos' },
+  { icon: IndianRupee, title: 'Profit Tracker', note: 'Blocked capital & estimated gain', to: '/profit' },
+  { icon: CalendarDays, title: 'IPO Calendar', note: 'Open, close, allotment & listing', to: '/calendar' },
 ];
 
 const REGISTRARS = ['KFintech', 'MUFG Intime', 'Bigshare', 'Cameo', 'Adroit', 'Maashitla'];
@@ -179,76 +149,140 @@ export function FeaturesStage() {
 
       <div className="features-stage-wrap">
         <div className="features-stage-head features-reveal">
-          <Chip>What&apos;s new in GMPX</Chip>
-          <h2 className="features-stage-title">
-            Automation, mail, AI and your IPO Book — in one simple place.
-          </h2>
-          <p className="features-stage-sub">
-            Everything you need to follow an IPO, without refreshing five different tabs.
-          </p>
-        </div>
-
-        <div className="features-stage-body">
-          <div className="features-stage-grid">
-            {WHATS_NEW.map((item) => (
-              <article key={item.title} className="features-stage-card features-reveal">
-                <div className="features-stage-card-top">
-                  <span className="features-stage-card-icon" aria-hidden="true">
-                    <item.icon size={16} strokeWidth={1.8} />
-                  </span>
-                  <span className="features-stage-card-tag">{item.tag}</span>
-                </div>
-                <h3 className="features-stage-card-title">{item.title}</h3>
-                <p className="features-stage-card-copy">{item.copy}</p>
-              </article>
-            ))}
+          <div className="features-stage-head-copy">
+            <Chip>What&apos;s new in GMPX</Chip>
+            <h2 className="features-stage-title">
+              Your IPO desk, <span className="features-title-glow">on autopilot.</span>
+            </h2>
+            <p className="features-stage-sub">
+              AI checks, automatic registrar fetching, mail alerts and every tool you need to follow
+              an IPO — one simple place.
+            </p>
           </div>
 
-          <aside className="features-stage-side">
-            <div className="features-stage-box features-reveal">
-              <div className="features-stage-box-label">
-                <Building2 size={12} aria-hidden="true" />
-                One desk · all registrars
-              </div>
-              <h3 className="features-stage-box-title">All registrars. Auto-fetched.</h3>
-              <p className="features-stage-box-copy">
-                GMPX checks the registrar for you — KFintech, MUFG Intime (Link Intime), Bigshare and
-                more — then brings the allotment status back to one place.
+          <div className="features-stage-head-side">
+            <div className="features-easy">
+              <span className="features-easy-label">In plain words</span>
+              <p>
+                Apply once. GMPX watches the registrar, emails you the result, and keeps every
+                number in your IPO Book.
               </p>
-              <div className="features-registrar-chips" aria-label="Supported registrars">
-                {REGISTRARS.map((registrar) => (
-                  <span key={registrar} className="features-registrar-chip">
-                    {registrar}
-                  </span>
-                ))}
+            </div>
+            <div className="features-head-actions">
+              <Link to="/dashboard" className="features-stage-cta">
+                Open the dashboard
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link to="/developer" className="features-dev-link">
+                <span className="features-dev-avatar" aria-hidden="true">
+                  RP
+                </span>
+                Built by Rakshak · more projects
+                <ArrowUpRight size={12} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="features-intel features-reveal">
+          <article className="features-ai-card">
+            <span className="features-ai-glow" aria-hidden="true" />
+            <div className="features-intel-top">
+              <span className="features-intel-badge features-badge-ai">
+                <Sparkles size={11} aria-hidden="true" />
+                AI assist
+              </span>
+              <span className="features-live">
+                <i aria-hidden="true" />
+                Checks when you sign in
+              </span>
+            </div>
+            <div className="features-ai-body">
+              <div>
+                <h3>AI that checks with you.</h3>
+                <p>
+                  AI-assisted allotment checks and smart reminders that keep the right issue in
+                  front of you at the right time.
+                </p>
+              </div>
+              <div className="features-ai-orb" aria-hidden="true">
+                <span className="features-ai-orbit" />
+                <span className="features-ai-orbit two" />
+                <span className="features-ai-orb-core">
+                  <Sparkles size={18} />
+                </span>
               </div>
             </div>
-
-            <div className="features-stage-easy features-reveal">
-              <span className="features-stage-easy-label">In plain words</span>
-              <p>Apply once. GMPX watches the registrar, emails you the result, and keeps every number in your IPO Book.</p>
+            <div className="features-chip-row">
+              {AI_POINTS.map((point) => (
+                <span key={point} className="features-glass-chip">
+                  {point}
+                </span>
+              ))}
             </div>
+          </article>
 
-            <div className="features-stage-list features-reveal">
-              <div className="features-stage-list-head">
-                <span>All features</span>
-                <span>08 modules</span>
+          <article className="features-auto-card">
+            <div className="features-intel-top">
+              <span className="features-intel-badge features-badge-auto">
+                <Zap size={11} aria-hidden="true" />
+                Automation
+              </span>
+              <span className="features-live is-dark">
+                <i aria-hidden="true" />
+                Watching registrar
+              </span>
+            </div>
+            <div className="features-auto-head">
+              <h3>All registrars. Auto-fetched.</h3>
+              <p>
+                GMPX polls the registrar for your PAN, updates your IPO Book and emails you when
+                allotment is declared or GMP crosses the threshold you care about.
+              </p>
+            </div>
+            <div className="features-registrar-chips" aria-label="Supported registrars">
+              <span className="features-registrar-label">
+                <Building2 size={11} aria-hidden="true" />
+                One desk · all registrars
+              </span>
+              {REGISTRARS.map((registrar) => (
+                <span key={registrar} className="features-registrar-chip">
+                  {registrar}
+                </span>
+              ))}
+            </div>
+            <div className="features-mail-row">
+              <span className="features-mail-icon" aria-hidden="true">
+                <Mail size={14} />
+              </span>
+              <div>
+                <strong>Mail alerts — results in your inbox</strong>
+                <span>Allotment declared, GMP threshold crossed, or welcome notes.</span>
               </div>
-              <ul>
-                {ALL_FEATURES.map((feature) => (
-                  <li key={feature}>
-                    <Check size={12} aria-hidden="true" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
             </div>
+          </article>
+        </div>
 
-            <Link to="/dashboard" className="features-stage-cta features-reveal">
-              Open the dashboard
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          </aside>
+        <div className="features-modules features-reveal">
+          <div className="features-modules-head">
+            <span>All features · 08 modules</span>
+            <span>One connected IPO workspace</span>
+          </div>
+          <div className="features-modules-grid">
+            {FEATURE_MODULES.map((feature, index) => (
+              <Link key={feature.title} to={feature.to} className="features-module-card">
+                <span className="features-module-num">0{index + 1}</span>
+                <span className="features-module-icon" aria-hidden="true">
+                  <feature.icon size={14} strokeWidth={1.8} />
+                </span>
+                <span className="features-module-text">
+                  <strong>{feature.title}</strong>
+                  <small>{feature.note}</small>
+                </span>
+                <ArrowUpRight size={12} className="features-module-arrow" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

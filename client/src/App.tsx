@@ -8,6 +8,7 @@ import { ProductsPage } from './landing/pages/ProductsPage';
 import { IntelligencePage } from './landing/pages/IntelligencePage';
 import { PrivacyPage } from './landing/pages/PrivacyPage';
 import { AboutPage } from './landing/pages/AboutPage';
+import { DeveloperPage } from './landing/pages/DeveloperPage';
 import { Dashboard } from './pages/Dashboard.js';
 import { MyIpos } from './pages/MyIpos.js';
 import { GmpTracker, ProfitTracker, SubscriptionPage } from './pages/Sections.js';
@@ -44,6 +45,7 @@ function Shell() {
           <Route path="intelligence" element={<IntelligencePage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="developer" element={<DeveloperPage />} />
         </Route>
 
         {/* Existing IPO terminal, now served from /dashboard */}

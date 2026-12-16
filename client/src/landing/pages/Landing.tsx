@@ -1,6 +1,7 @@
 import { Story } from '../sections/Story';
 import { DashboardStage } from '../sections/StoryStages';
 import { FinalCTA } from '../sections/FinalCTA';
+import { WelcomeBot } from '../components/WelcomeBot';
 import { useMediaQuery } from '../hooks/useEnvironment';
 
 export function Landing() {
@@ -8,6 +9,7 @@ export function Landing() {
 
   return (
     <>
+      <WelcomeBot />
       <Story />
       {isMobile && <DashboardStage standalone />}
       <FinalCTA />
