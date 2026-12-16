@@ -165,7 +165,7 @@ export function FeaturesStage() {
       <div className="features-stage-wrap">
         <div className="features-stage-head features-reveal">
           <div className="features-stage-head-copy">
-            <Chip>What&apos;s new in GMPX</Chip>
+            <Chip className="features-stage-chip">What&apos;s new in GMPX</Chip>
             <h2 className="features-stage-title">
               Your IPO desk, <span className="features-title-glow">on autopilot.</span>
             </h2>
@@ -177,7 +177,10 @@ export function FeaturesStage() {
 
           <div className="features-stage-head-side">
             <div className="features-easy">
-              <span className="features-easy-label">In plain words</span>
+              <span className="features-easy-label">
+                <Sparkles size={11} aria-hidden="true" />
+                In plain words
+              </span>
               <p>
                 Apply once. GMPX watches the registrar, emails you the result, and keeps every
                 number in your IPO Book.
@@ -192,7 +195,9 @@ export function FeaturesStage() {
                 <span className="features-dev-avatar" aria-hidden="true">
                   RP
                 </span>
-                Built by Rakshak · more projects
+                <span className="features-dev-text">
+                  Built by Rakshak <i>· more projects</i>
+                </span>
                 <ArrowUpRight size={12} aria-hidden="true" />
               </Link>
             </div>
@@ -213,7 +218,7 @@ export function FeaturesStage() {
               </span>
             </div>
             <div className="features-ai-body">
-              <div>
+              <div className="features-ai-copy">
                 <h3>AI that checks with you.</h3>
                 <p>
                   AI-assisted allotment checks and smart reminders that keep the right issue in
@@ -224,7 +229,7 @@ export function FeaturesStage() {
                 <span className="features-ai-orbit" />
                 <span className="features-ai-orbit two" />
                 <span className="features-ai-orb-core">
-                  <Sparkles size={18} />
+                  <Sparkles size={20} />
                 </span>
               </div>
             </div>
@@ -268,7 +273,7 @@ export function FeaturesStage() {
             </div>
             <div className="features-mail-row">
               <span className="features-mail-icon" aria-hidden="true">
-                <Mail size={14} />
+                <Mail size={15} />
               </span>
               <div>
                 <strong>Mail alerts — results in your inbox</strong>
@@ -280,21 +285,22 @@ export function FeaturesStage() {
 
         <div className="features-modules features-reveal">
           <div className="features-modules-head">
-            <span>All features · 08 modules</span>
-            <span>One connected IPO workspace</span>
+            <span className="features-modules-kicker">
+              All features <i>·</i> 08 modules
+            </span>
+            <span className="features-modules-note">One connected IPO workspace</span>
           </div>
           <div className="features-modules-grid">
-            {FEATURE_MODULES.map((feature, index) => (
+            {FEATURE_MODULES.map((feature) => (
               <Link key={feature.title} to={feature.to} className="features-module-card">
-                <span className="features-module-num">0{index + 1}</span>
                 <span className="features-module-icon" aria-hidden="true">
-                  <feature.icon size={14} strokeWidth={1.8} />
+                  <feature.icon size={17} strokeWidth={1.8} />
                 </span>
                 <span className="features-module-text">
                   <strong>{feature.title}</strong>
                   <small>{feature.note}</small>
                 </span>
-                <ArrowUpRight size={12} className="features-module-arrow" aria-hidden="true" />
+                <ArrowUpRight size={14} className="features-module-arrow" aria-hidden="true" />
               </Link>
             ))}
           </div>
