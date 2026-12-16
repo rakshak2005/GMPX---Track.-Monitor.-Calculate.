@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useMediaQuery, usePrefersReducedMotion } from '../hooks/useEnvironment';
-import { storyStops } from '../utils/storyNav';
 import { DashboardStage, FeaturesStage, HeroStage, VisionStage } from './StoryStages';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -19,28 +18,27 @@ export function Story() {
     const root = rootRef.current;
     if (!root) return;
 
-    const stops = storyStops();
-    const snapPoints = isMobile
-      ? [stops.hero, stops.features, stops.guide]
-      : [stops.hero, stops.features, stops.guide, stops.dashboard];
-
     const ctx = gsap.context(() => {
+      /*
+       * Timeline positions are normalised progress values (0 → 1) used by
+       * ScrollTrigger. The final `.set({}, {}, 1)` pins the timeline duration
+       * to exactly 1 so a scroll progress of 0.25 always means timeline time
+       * 0.25. Without it GSAP uses the last tween time as duration, which made
+       * stages fade in/out at the wrong scroll positions and left content
+       * half-visible at the old snap points.
+       *
+       * Deliberately no ScrollTrigger `snap`: mouse-wheel / trackpad scrolling
+       * must stay free instead of jumping back to a stage point. Each stage
+       * still has a long hold inside the timeline.
+       */
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: root,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.65,
+          scrub: 0.5,
           invalidateOnRefresh: true,
-          // Hold on each section before snapping. A longer delay stops the page
-          // from rushing past a stage as soon as the wheel stops.
-          snap: {
-            snapTo: snapPoints,
-            duration: { min: 0.4, max: 1.25 },
-            delay: 0.22,
-            ease: 'power2.inOut',
-          },
           onUpdate: (self) => {
             if (railFillRef.current) {
               railFillRef.current.style.transform = `scaleY(${self.progress})`;
@@ -54,87 +52,90 @@ export function Story() {
 
       if (isMobile) {
         timeline
-          // Stage 1 — Hero holds from 0 → 0.16.
-          .to('.hero-globe', { scale: 1.14, yPercent: 5, duration: 0.08 }, 0.08)
-          .to('.hero-copy', { yPercent: -8, duration: 0.07 }, 0.09)
-          .to('.hero-foot', { autoAlpha: 0, duration: 0.04 }, 0.10)
-          .to('.stage-hero', { autoAlpha: 0, duration: 0.04 }, 0.12)
+          /* Stage 1 — Hero holds 0 → 0.10, exits by 0.17. */
+          .to('.hero-globe', { scale: 1.14, yPercent: 5, duration: 0.06 }, 0.10)
+          .to('.hero-copy', { yPercent: -8, duration: 0.05 }, 0.11)
+          .to('.hero-foot', { autoAlpha: 0, duration: 0.03 }, 0.12)
+          .to('.stage-hero', { autoAlpha: 0, duration: 0.03 }, 0.14)
 
-          // Stage 2 — What's new / Features holds from 0.17 → 0.42.
-          .to('.stage-features', { autoAlpha: 1, duration: 0.04 }, 0.16)
+          /* Stage 2 — What's new / Features holds 0.26 → 0.42, exits by 0.45. */
+          .to('.stage-features', { autoAlpha: 1, duration: 0.03 }, 0.17)
           .fromTo(
             '.features-reveal',
             { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, stagger: 0.008, duration: 0.05 },
-            0.17,
+            { autoAlpha: 1, y: 0, stagger: 0.005, duration: 0.04 },
+            0.18,
           )
-          .to('.features-reveal', { autoAlpha: 0, y: -16, stagger: 0.004, duration: 0.04 }, 0.41)
-          .to('.stage-features', { autoAlpha: 0, duration: 0.04 }, 0.46)
+          .to('.stage-features', { autoAlpha: 0, duration: 0.03 }, 0.42)
 
-          // Stage 3 — New to IPOs holds from 0.47 → the end.
-          .to('.stage-vision', { autoAlpha: 1, duration: 0.04 }, 0.46)
+          /* Stage 3 — New to IPOs holds 0.57 → 1. */
+          .to('.stage-vision', { autoAlpha: 1, duration: 0.03 }, 0.45)
           .fromTo(
             '.ipo-basics-card',
             { autoAlpha: 0, scale: 0.92, y: 20 },
-            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.006, duration: 0.05 },
-            0.47,
+            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.006, duration: 0.04 },
+            0.46,
           )
           .fromTo(
             '.vision-word',
             { opacity: 0.08, filter: 'blur(8px)', y: 18 },
-            { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.006, duration: 0.05 },
-            0.47,
+            { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.006, duration: 0.04 },
+            0.46,
           )
-          .fromTo('.ipo-formula', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.52)
-          .fromTo('.ipo-explore', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.53);
+          .fromTo('.ipo-formula', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.04 }, 0.52)
+          .fromTo('.ipo-explore', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.04 }, 0.53)
+          .set({}, {}, 1);
       } else {
         timeline
-          // Stage 1 — Hero holds from 0 → 0.16.
-          .to('.hero-globe', { scale: 1.22, yPercent: 5, duration: 0.08 }, 0.08)
-          .to('.hero-copy', { yPercent: -10, duration: 0.07 }, 0.09)
-          .to('.hero-foot', { autoAlpha: 0, duration: 0.04 }, 0.10)
-          .to('.stage-hero', { autoAlpha: 0, duration: 0.04 }, 0.12)
+          /* Stage 1 — Hero holds 0 → 0.08, exits by 0.15. */
+          .to('.hero-globe', { scale: 1.22, yPercent: 5, duration: 0.06 }, 0.08)
+          .to('.hero-copy', { yPercent: -10, duration: 0.05 }, 0.09)
+          .to('.hero-foot', { autoAlpha: 0, duration: 0.03 }, 0.10)
+          .to('.stage-hero', { autoAlpha: 0, duration: 0.03 }, 0.12)
 
-          // Stage 2 — What's new / Features holds from 0.17 → 0.36.
-          .to('.stage-features', { autoAlpha: 1, duration: 0.04 }, 0.16)
+          /* Stage 2 — What's new / Features holds 0.24 → 0.35, exits by 0.38. */
+          .to('.stage-features', { autoAlpha: 1, duration: 0.03 }, 0.15)
           .fromTo(
             '.features-reveal',
-            { autoAlpha: 0, y: 22 },
-            { autoAlpha: 1, y: 0, stagger: 0.006, duration: 0.05 },
-            0.17,
+            { autoAlpha: 0, y: 18 },
+            { autoAlpha: 1, y: 0, stagger: 0.005, duration: 0.04 },
+            0.16,
           )
-          .to('.features-reveal', { autoAlpha: 0, y: -20, stagger: 0.004, duration: 0.04 }, 0.35)
-          .to('.stage-features', { autoAlpha: 0, duration: 0.04 }, 0.40)
+          .to('.stage-features', { autoAlpha: 0, duration: 0.03 }, 0.35)
 
-          // Stage 3 — New to IPOs holds from 0.41 → 0.58.
-          .to('.stage-vision', { autoAlpha: 1, duration: 0.04 }, 0.40)
+          /* Stage 3 — New to IPOs holds 0.49 → 0.62, exits by 0.65. */
+          .to('.stage-vision', { autoAlpha: 1, duration: 0.03 }, 0.38)
           .fromTo(
             '.ipo-basics-card',
             { autoAlpha: 0, scale: 0.94, y: 22 },
-            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.008, duration: 0.05 },
-            0.41,
+            { autoAlpha: 1, scale: 1, y: 0, stagger: 0.006, duration: 0.04 },
+            0.39,
           )
           .fromTo(
             '.vision-word',
             { opacity: 0.08, filter: 'blur(9px)', y: 22 },
-            { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.006, duration: 0.05 },
-            0.41,
+            { opacity: 1, filter: 'blur(0px)', y: 0, stagger: 0.006, duration: 0.04 },
+            0.39,
           )
-          .fromTo('.ipo-formula', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.45)
-          .fromTo('.ipo-explore', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.46)
-          .to('.ipo-basics-card', { autoAlpha: 0, y: -24, stagger: 0.004, duration: 0.05 }, 0.58)
-          .to('.ipo-formula, .ipo-explore', { autoAlpha: 0, duration: 0.04 }, 0.58)
-          .to('.stage-vision', { autoAlpha: 0, duration: 0.04 }, 0.62)
+          .fromTo('.ipo-formula', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.04 }, 0.44)
+          .fromTo('.ipo-explore', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.04 }, 0.45)
+          .to('.stage-vision', { autoAlpha: 0, duration: 0.03 }, 0.62)
 
-          // Stage 4 — Dashboard ("Everything you need...") holds to the end.
-          .to('.stage-dashboard', { autoAlpha: 1, duration: 0.04 }, 0.62)
+          /* Stage 4 — Dashboard holds 0.78 → 1. */
+          .to('.stage-dashboard', { autoAlpha: 1, duration: 0.03 }, 0.65)
           .fromTo(
             '.dash-card',
             { y: 44, autoAlpha: 0, scale: 0.985 },
-            { y: 0, autoAlpha: 1, scale: 1, duration: 0.08 },
-            0.63,
+            { y: 0, autoAlpha: 1, scale: 1, duration: 0.07 },
+            0.66,
           )
-          .fromTo('.feature-row', { autoAlpha: 0, x: 18 }, { autoAlpha: 1, x: 0, stagger: 0.01, duration: 0.05 }, 0.65);
+          .fromTo(
+            '.feature-row',
+            { autoAlpha: 0, x: 18 },
+            { autoAlpha: 1, x: 0, stagger: 0.008, duration: 0.04 },
+            0.68,
+          )
+          .set({}, {}, 1);
       }
     }, root);
 

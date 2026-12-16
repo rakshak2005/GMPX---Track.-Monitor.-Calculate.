@@ -1,9 +1,10 @@
 /**
  * Shared scroll positions for the cinematic landing story.
  *
- * The GSAP timeline holds each stage around these progress values. Keeping the
- * numbers in one place means the "Features" / "New to IPOs" links, the hero
- * hint and the ScrollTrigger snap points always agree with each other.
+ * Positions are timeline progress values (0 → 1) chosen inside each stage's
+ * hold window where all of its content is fully visible. Keeping the numbers
+ * in one place means the "Features" / "New to IPOs" links, the hero hint and
+ * the ScrollTrigger story timeline always agree with each other.
  */
 export interface StoryStops {
   hero: number;
@@ -17,12 +18,12 @@ export function storyStops(): StoryStops {
     typeof window !== 'undefined' && window.matchMedia('(max-width: 820px)').matches;
 
   if (mobile) {
-    // Mobile renders Hero → Features → New to IPOs. The dashboard is a
-    // standalone section that follows the story.
-    return { hero: 0, features: 0.3, guide: 0.72, dashboard: 1 };
+    // Mobile renders Hero → Features → New to IPOs in the story. The dashboard
+    // is a standalone section that follows it.
+    return { hero: 0, features: 0.34, guide: 0.78, dashboard: 1 };
   }
 
-  return { hero: 0, features: 0.28, guide: 0.5, dashboard: 0.8 };
+  return { hero: 0, features: 0.29, guide: 0.55, dashboard: 0.86 };
 }
 
 /**
