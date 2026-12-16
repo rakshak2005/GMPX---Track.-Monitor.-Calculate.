@@ -4,6 +4,7 @@ import {
   Award,
   Bot,
   Briefcase,
+  CheckCircle2,
   Code2,
   ExternalLink,
   FileText,
@@ -18,8 +19,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { PageHero } from '../components/PageHero';
-import { SectionHeading } from '../components/SectionHeading';
+import { Chip } from '../components/Brand';
 import { Reveal } from '../components/Reveal';
 import { Button } from '../components/Button';
 import { FinalCTA } from '../sections/FinalCTA';
@@ -45,6 +45,31 @@ const STACK = [
   'OpenAI / Gemini API',
 ];
 
+const STATS = [
+  { value: '20', label: 'Shipped projects' },
+  { value: '12', label: 'Core technologies' },
+  { value: '4', label: 'Certifications' },
+  { value: '2', label: 'Industry roles' },
+];
+
+const PILLARS = [
+  {
+    icon: Layers3,
+    title: 'Full-stack delivery',
+    body: 'From database schemas and APIs to accessible, responsive interfaces — shipped end to end.',
+  },
+  {
+    icon: Sparkles,
+    title: 'AI-native products',
+    body: 'LLM workflows, automation and data-driven features that solve real problems.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Production mindset',
+    body: 'Clean architecture, performance budgets and interfaces that stay easy to use.',
+  },
+];
+
 const CATEGORIES = ['All', 'AI Platform', 'SaaS Tool', 'Web App', 'Mobile App', 'Blockchain'] as const;
 type Category = (typeof CATEGORIES)[number];
 
@@ -56,6 +81,14 @@ interface Project {
   demoLink: string;
   githubLink: string;
 }
+
+const CATEGORY_SLUG: Record<Exclude<Category, 'All'>, string> = {
+  'AI Platform': 'ai',
+  'SaaS Tool': 'saas',
+  'Web App': 'web',
+  'Mobile App': 'mobile',
+  Blockchain: 'chain',
+};
 
 const PROJECTS: Project[] = [
   {
@@ -283,161 +316,251 @@ const CERTIFICATIONS = [
   { title: 'Azure Fundamentals', issuer: 'Microsoft', year: '2022' },
 ];
 
+const FACTS = [
+  { icon: MapPin, label: 'Location', value: 'Bangalore, India' },
+  { icon: GraduationCap, label: 'Education', value: 'AMC Engineering College · CSE' },
+  { icon: Briefcase, label: 'Experience', value: 'AMILO AI · Project Developer' },
+  { icon: Sparkles, label: 'Availability', value: 'Full-time · Internship · Freelance · Remote' },
+];
+
+function monogram(title: string) {
+  const words = title
+    .replace(/[^a-zA-Z0-9 ]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
 export function DeveloperPage() {
   const [category, setCategory] = useState<Category>('All');
   const filteredProjects =
     category === 'All' ? PROJECTS : PROJECTS.filter((project) => project.category === category);
 
   return (
-    <>
-      <PageHero
-        eyebrow="Developer · Rakshak Patel"
-        title={
-          <>
-            Full-stack developer.
-            <br />
-            Building GMPX end to end.
-          </>
-        }
-        description="I'm Rakshak Patel, a full-stack web and app developer from Bangalore specializing in AI, scalable systems and modern web applications. I design and build GMPX from the IPO data layer to this landing page."
-        actions={
-          <>
-            <Button to="/admin" variant="ink" arrow>
-              Admin login
-            </Button>
-            <Button href={RESUME_URL} variant="ghost">
-              Résumé
-            </Button>
-            <Button href={GITHUB_URL} variant="ghost">
-              GitHub
-            </Button>
-          </>
-        }
-        aside={
-          <div className="dev-profile-card dark-card">
-            <div className="dev-profile-photo">
-              <img
-                src="/developer-rakshak.jpg"
-                alt="Rakshak Patel, full-stack developer and creator of GMPX"
-                loading="eager"
-              />
-              <span className="dev-profile-fade" aria-hidden="true" />
-              <span className="dev-profile-status">
-                <i aria-hidden="true" />
-                Open to opportunities
-              </span>
-              <div className="dev-profile-name">
-                <span>Developer · GMPX</span>
-                <strong>Rakshak Patel</strong>
-                <small>Full-stack Web &amp; App Developer</small>
-              </div>
-            </div>
-            <div className="dev-profile-foot">
-              <div className="dev-profile-facts">
-                <div>
-                  <span>
-                    <MapPin size={10} aria-hidden="true" /> Based in
-                  </span>
-                  <strong>Bangalore, India</strong>
-                </div>
-                <div>
-                  <span>
-                    <Briefcase size={10} aria-hidden="true" /> Currently
-                  </span>
-                  <strong>AMILO AI · Project Developer</strong>
-                </div>
-              </div>
-              <div className="dev-profile-actions">
-                <Button to="/admin" variant="lime" size="sm" arrow>
-                  Open admin login
+    <div className="dev-page">
+      {/* ------------------------------ Hero ------------------------------ */}
+      <section className="dev-hero" aria-label="Rakshak Patel, full-stack developer">
+        <div className="dev-hero-grid fin-grid" aria-hidden="true" />
+        <div className="dev-hero-glow dev-hero-glow--lime" aria-hidden="true" />
+        <div className="dev-hero-glow dev-hero-glow--blue" aria-hidden="true" />
+
+        <div className="gmp-container dev-hero-inner">
+          <div className="dev-hero-copy">
+            <Reveal>
+              <Chip>Developer · Rakshak Patel</Chip>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <h1 className="dev-title">
+                Full-stack developer.
+                <br />
+                Building GMPX <span className="dev-title-hl">end to end.</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <p className="dev-lead">
+                I&apos;m Rakshak Patel, a full-stack web and app developer from Bangalore specializing
+                in AI, scalable systems and modern web applications. I design and build GMPX from the
+                IPO data layer to this landing page.
+              </p>
+            </Reveal>
+            <Reveal delay={0.18}>
+              <div className="dev-hero-actions">
+                <Button to="/admin" variant="ink" arrow>
+                  Admin login
                 </Button>
-                <span className="dev-profile-lock">
-                  <LockKeyhole size={10} aria-hidden="true" />
-                  Password protected
-                </span>
+                <Button href={RESUME_URL} variant="ghost" icon={<FileText size={14} aria-hidden="true" />}>
+                  Résumé
+                </Button>
+                <Button href={GITHUB_URL} variant="ghost" icon={<Github size={14} aria-hidden="true" />}>
+                  GitHub
+                </Button>
               </div>
-            </div>
+            </Reveal>
+            <Reveal delay={0.24}>
+              <div className="dev-stats" aria-label="Developer highlights">
+                {STATS.map((stat) => (
+                  <div className="dev-stat" key={stat.label}>
+                    <strong>{stat.value}</strong>
+                    <span>{stat.label}</span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
           </div>
-        }
-      />
 
-      <section className="page-section" id="projects" aria-label="Projects by Rakshak Patel">
+          <Reveal delay={0.14} className="dev-hero-aside">
+            <aside className="dev-hero-card">
+              <div className="dev-hero-photo">
+                <img
+                  src="/developer-rakshak.jpg"
+                  alt="Rakshak Patel, full-stack developer and creator of GMPX"
+                  loading="eager"
+                />
+                <span className="dev-hero-shade" aria-hidden="true" />
+                <div className="dev-hero-badges">
+                  <span className="dev-status">
+                    <i aria-hidden="true" />
+                    Open to opportunities
+                  </span>
+                  <span className="dev-hero-tag">GMPX · CREATOR</span>
+                </div>
+                <div className="dev-hero-id">
+                  <span>Developer · GMPX</span>
+                  <strong>Rakshak Patel</strong>
+                  <small>Full-stack Web &amp; App Developer</small>
+                </div>
+              </div>
+              <div className="dev-hero-body">
+                <div className="dev-hero-facts">
+                  <div className="dev-hero-fact">
+                    <span>
+                      <MapPin size={11} aria-hidden="true" />
+                      Based in
+                    </span>
+                    <strong>Bangalore, India</strong>
+                  </div>
+                  <div className="dev-hero-fact">
+                    <span>
+                      <Briefcase size={11} aria-hidden="true" />
+                      Currently
+                    </span>
+                    <strong>AMILO AI · Project Developer</strong>
+                  </div>
+                </div>
+                <div className="dev-hero-foot">
+                  <Button to="/admin" variant="lime" size="sm" arrow>
+                    Open admin login
+                  </Button>
+                  <span className="dev-hero-lock">
+                    <LockKeyhole size={11} aria-hidden="true" />
+                    Password protected
+                  </span>
+                </div>
+              </div>
+            </aside>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ----------------------------- Projects ----------------------------- */}
+      <section className="dev-section" id="projects" aria-label="Projects by Rakshak Patel">
         <div className="gmp-container">
-          <SectionHeading
-            kicker="Selected work · 20 projects"
-            title="Things I've designed, built and shipped."
-            sub="From my portfolio: AI platforms, SaaS tools, mobile apps and web experiences — each one live and open to explore."
-          />
+          <div className="dev-section-head">
+            <div>
+              <Reveal>
+                <span className="dev-kicker">Selected work · {PROJECTS.length} projects</span>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h2 className="dev-heading">Things I&apos;ve designed, built and shipped.</h2>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <p className="dev-sub">
+                  From my portfolio: AI platforms, SaaS tools, mobile apps and web experiences — each
+                  one live and open to explore.
+                </p>
+              </Reveal>
+            </div>
+            <Reveal delay={0.12} className="dev-section-head-side">
+              <Button href={PORTFOLIO_URL} variant="ghost" size="sm" arrow>
+                Visit portfolio
+              </Button>
+            </Reveal>
+          </div>
 
-          <div className="dev-filter-row" role="tablist" aria-label="Filter projects by category">
-            {CATEGORIES.map((item) => {
-              const count = item === 'All' ? PROJECTS.length : PROJECTS.filter((p) => p.category === item).length;
+          <Reveal delay={0.08}>
+            <div className="dev-filter-bar">
+              <div className="dev-filters" role="tablist" aria-label="Filter projects by category">
+                {CATEGORIES.map((item) => {
+                  const count =
+                    item === 'All'
+                      ? PROJECTS.length
+                      : PROJECTS.filter((project) => project.category === item).length;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      role="tab"
+                      aria-selected={category === item}
+                      className={`dev-filter-pill ${category === item ? 'is-active' : ''}`}
+                      onClick={() => setCategory(item)}
+                    >
+                      {item}
+                      <span className="dev-filter-count">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="dev-filter-showing">
+                Showing <strong>{filteredProjects.length}</strong> of {PROJECTS.length}
+              </span>
+            </div>
+          </Reveal>
+
+          <div className="dev-grid" id="dev-projects-grid" role="tabpanel" aria-live="polite">
+            {filteredProjects.map((project, index) => {
+              const order = PROJECTS.findIndex((item) => item.title === project.title) + 1;
               return (
-                <button
-                  key={item}
-                  type="button"
-                  role="tab"
-                  aria-selected={category === item}
-                  className={`dev-filter-pill ${category === item ? 'is-active' : ''}`}
-                  onClick={() => setCategory(item)}
-                >
-                  {item}
-                  <span>{count}</span>
-                </button>
+                <Reveal key={project.title} delay={(index % 3) * 0.045} className="dev-card-cell">
+                  <article
+                    className="dev-card"
+                    data-cat={CATEGORY_SLUG[project.category]}
+                  >
+                    <div className="dev-card-cover">
+                      <div className="dev-card-top">
+                        <span className="dev-card-cat">{project.category}</span>
+                        <span className="dev-card-idx">
+                          {String(order).padStart(2, '0')} / {PROJECTS.length}
+                        </span>
+                      </div>
+                      <span className="dev-card-mono" aria-hidden="true">
+                        {monogram(project.title)}
+                      </span>
+                    </div>
+                    <div className="dev-card-body">
+                      <h3 className="dev-card-title">{project.title}</h3>
+                      <p className="dev-card-desc">{project.description}</p>
+                      <div className="dev-card-tech">
+                        {project.technologies.slice(0, 4).map((tech) => (
+                          <span key={tech}>{tech}</span>
+                        ))}
+                        {project.technologies.length > 4 && (
+                          <span>+{project.technologies.length - 4}</span>
+                        )}
+                      </div>
+                      <div className="dev-card-foot">
+                        <a
+                          href={project.demoLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="dev-card-demo"
+                        >
+                          Visit live app
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                        <a
+                          href={project.githubLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="dev-card-repo"
+                          aria-label={`${project.title} source code on GitHub`}
+                        >
+                          <Github size={15} aria-hidden="true" />
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
               );
             })}
           </div>
 
-          <div className="dev-project-grid">
-            {filteredProjects.map((project, index) => (
-              <Reveal key={project.title} delay={(index % 3) * 0.04} className="h-full">
-                <article className="light-card dev-project-card">
-                  <div className="dev-project-top">
-                    <span className="dev-project-category">{project.category}</span>
-                    <span className="dev-project-num">{String(index + 1).padStart(2, '0')}</span>
-                  </div>
-                  <h3 className="dev-project-title">{project.title}</h3>
-                  <p className="dev-project-desc">{project.description}</p>
-                  <div className="dev-project-tech">
-                    {project.technologies.slice(0, 4).map((tech) => (
-                      <span key={tech}>{tech}</span>
-                    ))}
-                    {project.technologies.length > 4 && <span>+{project.technologies.length - 4}</span>}
-                  </div>
-                  <div className="dev-project-links">
-                    <a
-                      href={project.demoLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="dev-project-demo"
-                    >
-                      Visit live app
-                      <ArrowUpRight size={12} aria-hidden="true" />
-                    </a>
-                    <a
-                      href={project.githubLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="dev-project-repo"
-                      aria-label={`${project.title} source code on GitHub`}
-                    >
-                      <Github size={13} aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-
           <Reveal delay={0.06}>
-            <div
-              className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-5"
-              style={{ borderColor: 'rgba(11,21,18,.1)' }}
-            >
-              <span className="text-[11.5px]" style={{ color: '#6E7A73' }}>
+            <div className="dev-portfolio-strip">
+              <span className="dev-portfolio-note">
                 Explore the full portfolio, résumé and more experiments online.
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="dev-portfolio-actions">
                 <Button href={PORTFOLIO_URL} variant="ghost" size="sm" arrow>
                   Visit portfolio
                 </Button>
@@ -450,284 +573,301 @@ export function DeveloperPage() {
         </div>
       </section>
 
-      <section className="page-section page-section-alt" id="about" aria-label="About Rakshak Patel">
+      {/* ------------------------------ About ------------------------------ */}
+      <section className="dev-section dev-section--alt" id="about" aria-label="About Rakshak Patel">
         <div className="gmp-container">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)]">
-            <div>
-              <SectionHeading
-                kicker="About Rakshak"
-                title="Logic meets aesthetics."
-                sub="I'm a full-stack web and app developer who likes engineering high-performance digital architectures where clean systems and thoughtful interfaces meet. GMPX is my current focus — an IPO intelligence workspace built end to end."
-              />
-              <div className="mt-6 flex flex-wrap gap-2">
-                {STACK.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full border px-3 py-1.5 font-mono text-[8px] uppercase tracking-[.12em]"
-                    style={{
-                      borderColor: 'rgba(76,122,30,.22)',
-                      background: 'rgba(199,244,100,.16)',
-                      color: '#3F6B13',
-                    }}
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
+          <div className="dev-about-grid">
+            <div className="dev-about-main">
+              <Reveal>
+                <span className="dev-kicker">About Rakshak</span>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h2 className="dev-heading">
+                  Logic meets <span className="dev-title-hl">aesthetics.</span>
+                </h2>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <p className="dev-about-lead">
+                  I&apos;m a full-stack web and app developer who likes engineering high-performance
+                  digital architectures where clean systems and thoughtful interfaces meet. GMPX is my
+                  current focus — an IPO intelligence workspace built end to end.
+                </p>
+              </Reveal>
 
-              <div className="mt-6 grid gap-2 sm:grid-cols-2">
-                {[
-                  { icon: MapPin, label: 'Location', value: 'Bangalore, India' },
-                  { icon: GraduationCap, label: 'Education', value: 'AMC Engineering College · CSE' },
-                  { icon: Briefcase, label: 'Experience', value: 'AMILO AI · Project Developer' },
-                  {
-                    icon: Sparkles,
-                    label: 'Availability',
-                    value: 'Full-time · Internship · Freelance · Remote',
-                  },
-                ].map((fact) => (
-                  <div
-                    key={fact.label}
-                    className="flex items-center gap-3 rounded-[8px] border px-3.5 py-3"
-                    style={{ borderColor: 'rgba(11,21,18,.08)', background: 'rgba(255,255,255,.58)' }}
-                  >
-                    <span
-                      className="grid h-8 w-8 flex-none place-items-center rounded-[7px]"
-                      style={{ background: 'rgba(199,244,100,.26)', color: '#3F6B13' }}
-                    >
-                      <fact.icon size={14} strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span
-                        className="block font-mono text-[7px] uppercase tracking-[.14em]"
-                        style={{ color: '#82909D' }}
-                      >
-                        {fact.label}
+              <div className="dev-pillars">
+                {PILLARS.map((pillar, index) => (
+                  <Reveal key={pillar.title} delay={0.08 + index * 0.05}>
+                    <div className="dev-pillar">
+                      <span className="dev-pillar-icon">
+                        <pillar.icon size={16} strokeWidth={1.8} aria-hidden="true" />
                       </span>
-                      <strong className="mt-0.5 block text-[11px] font-medium leading-snug text-[#0B1512]">
-                        {fact.value}
-                      </strong>
-                    </span>
-                  </div>
+                      <strong>{pillar.title}</strong>
+                      <p>{pillar.body}</p>
+                    </div>
+                  </Reveal>
                 ))}
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-2">
-                <Button href={GITHUB_URL} variant="ghost" size="sm" icon={<Github size={13} aria-hidden="true" />}>
-                  GitHub
-                </Button>
-                <Button href={LINKEDIN_URL} variant="ghost" size="sm" icon={<Linkedin size={13} aria-hidden="true" />}>
-                  LinkedIn
-                </Button>
-                <Button href={RESUME_URL} variant="ghost" size="sm" icon={<FileText size={13} aria-hidden="true" />}>
-                  Résumé
-                </Button>
-                <Button href="mailto:rakshakpatel2005@gmail.com" variant="ghost" size="sm" icon={<Mail size={13} aria-hidden="true" />}>
-                  Email
-                </Button>
-              </div>
+              <Reveal delay={0.14}>
+                <div className="dev-stack-block">
+                  <span className="dev-mini-label">Current toolkit</span>
+                  <div className="dev-stack">
+                    {STACK.map((item) => (
+                      <span key={item} className="dev-stack-chip">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+
+              <Reveal delay={0.18}>
+                <div className="dev-socials">
+                  <Button
+                    href={GITHUB_URL}
+                    variant="ghost"
+                    size="sm"
+                    icon={<Github size={13} aria-hidden="true" />}
+                  >
+                    GitHub
+                  </Button>
+                  <Button
+                    href={LINKEDIN_URL}
+                    variant="ghost"
+                    size="sm"
+                    icon={<Linkedin size={13} aria-hidden="true" />}
+                  >
+                    LinkedIn
+                  </Button>
+                  <Button
+                    href={RESUME_URL}
+                    variant="ghost"
+                    size="sm"
+                    icon={<FileText size={13} aria-hidden="true" />}
+                  >
+                    Résumé
+                  </Button>
+                  <Button
+                    href="mailto:rakshakpatel2005@gmail.com"
+                    variant="ghost"
+                    size="sm"
+                    icon={<Mail size={13} aria-hidden="true" />}
+                  >
+                    Email
+                  </Button>
+                </div>
+              </Reveal>
             </div>
 
-            <Reveal delay={0.06}>
-              <div className="light-card p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="eyebrow" style={{ fontSize: 7.5 }}>
-                    GMPX admin console
-                  </span>
-                  <ShieldCheck size={16} style={{ color: '#4C7A1E' }} aria-hidden="true" />
-                </div>
-                <h3 className="mt-5 text-[26px] font-medium leading-[1.05] tracking-[-.04em]">
-                  Looking for the admin login?
-                </h3>
-                <p className="mt-3 text-[12px] leading-relaxed" style={{ color: '#6E7A73' }}>
-                  The GMPX admin console lives behind a password-protected login. It tracks sign-ins, user
-                  activity and the mail tools used to run the platform.
-                </p>
-                <div
-                  className="mt-5 grid gap-2 rounded-[8px] border p-3 text-[10.5px]"
-                  style={{
-                    borderColor: 'rgba(11,21,18,.08)',
-                    background: 'rgba(255,255,255,.55)',
-                    color: '#4A5750',
-                  }}
-                >
-                  <div className="flex items-center gap-2">
-                    <LockKeyhole size={12} style={{ color: '#4C7A1E' }} aria-hidden="true" />
-                    Protected admin API with JWT session
+            <div className="dev-about-side">
+              <Reveal delay={0.08}>
+                <div className="dev-facts-card">
+                  <div className="dev-facts-head">
+                    <span className="dev-panel-label dev-panel-label--dark">
+                      <i className="dev-pulse" aria-hidden="true" />
+                      At a glance
+                    </span>
+                    <ShieldCheck size={17} style={{ color: '#c7f464' }} aria-hidden="true" />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Sparkles size={12} style={{ color: '#4C7A1E' }} aria-hidden="true" />
-                    Login history, users, stats and mail tools
+                  <div className="dev-facts-grid">
+                    {FACTS.map((fact) => (
+                      <div className="dev-fact" key={fact.label}>
+                        <span className="dev-fact-icon">
+                          <fact.icon size={14} strokeWidth={1.8} aria-hidden="true" />
+                        </span>
+                        <div>
+                          <span className="dev-fact-label">{fact.label}</span>
+                          <strong>{fact.value}</strong>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Bot size={12} style={{ color: '#4C7A1E' }} aria-hidden="true" />
-                    Separate from the investor dashboard
+                  <div className="dev-facts-foot">
+                    <span className="dev-avail">
+                      <i aria-hidden="true" />
+                      Open to opportunities
+                    </span>
+                    <span>Bangalore · IST</span>
                   </div>
                 </div>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Button to="/admin" variant="ink" arrow>
-                    Admin login
-                  </Button>
-                  <span
-                    className="inline-flex items-center gap-1.5 font-mono text-[8px] uppercase tracking-[.12em]"
-                    style={{ color: '#6E7A73' }}
-                  >
-                    <Layers3 size={11} aria-hidden="true" />
-                    Restricted access
-                  </span>
+              </Reveal>
+
+              <Reveal delay={0.14}>
+                <div className="dev-admin-card">
+                  <div className="dev-panel-head">
+                    <span className="dev-panel-icon">
+                      <LockKeyhole size={15} strokeWidth={1.9} aria-hidden="true" />
+                    </span>
+                    <span className="dev-panel-label">GMPX admin console</span>
+                  </div>
+                  <h3>Looking for the admin login?</h3>
+                  <p>
+                    The GMPX admin console lives behind a password-protected login. It tracks
+                    sign-ins, user activity and the mail tools used to run the platform.
+                  </p>
+                  <ul className="dev-admin-list">
+                    <li>
+                      <CheckCircle2 size={13} aria-hidden="true" />
+                      Protected admin API with JWT session
+                    </li>
+                    <li>
+                      <Sparkles size={13} aria-hidden="true" />
+                      Login history, users, stats and mail tools
+                    </li>
+                    <li>
+                      <Bot size={13} aria-hidden="true" />
+                      Separate from the investor dashboard
+                    </li>
+                  </ul>
+                  <div className="dev-admin-foot">
+                    <Button to="/admin" variant="ink" arrow>
+                      Admin login
+                    </Button>
+                    <span className="dev-admin-lock">
+                      <Layers3 size={12} aria-hidden="true" />
+                      Restricted access
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </Reveal>
+              </Reveal>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="page-section" aria-label="Experience and education">
+      {/* ----------------------- Experience & education ----------------------- */}
+      <section className="dev-section" aria-label="Experience and education">
         <div className="gmp-container">
-          <SectionHeading
-            kicker="Experience & education"
-            title="Learning by shipping."
-            sub="Industry projects, technical training and a computer science degree — all pointed at building real, usable software."
-          />
+          <div className="dev-section-head">
+            <div>
+              <Reveal>
+                <span className="dev-kicker">Experience &amp; education</span>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h2 className="dev-heading">Learning by shipping.</h2>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <p className="dev-sub">
+                  Industry projects, technical training and a computer science degree — all pointed at
+                  building real, usable software.
+                </p>
+              </Reveal>
+            </div>
+            <Reveal delay={0.12} className="dev-section-head-side">
+              <span className="dev-head-badge">
+                <GraduationCap size={14} aria-hidden="true" />
+                B.E. CSE · Class of 2027
+              </span>
+            </Reveal>
+          </div>
 
-          <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <Reveal className="light-card p-6">
-              <div className="flex items-center gap-2">
-                <Briefcase size={14} style={{ color: '#4C7A1E' }} aria-hidden="true" />
-                <span className="eyebrow" style={{ fontSize: 7.5 }}>
-                  Experience
-                </span>
-              </div>
-              <div className="mt-5 space-y-5">
-                {EXPERIENCE.map((item, index) => (
-                  <div
-                    key={item.company}
-                    className={index > 0 ? 'border-t pt-5' : ''}
-                    style={index > 0 ? { borderColor: 'rgba(11,21,18,.09)' } : undefined}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-[17px] font-medium tracking-[-.025em]">{item.company}</h3>
-                      <span
-                        className="rounded-full border px-2.5 py-1 font-mono text-[7px] uppercase tracking-[.12em]"
-                        style={{
-                          borderColor: 'rgba(76,122,30,.22)',
-                          background: 'rgba(199,244,100,.16)',
-                          color: '#3F6B13',
-                        }}
-                      >
-                        {item.badge}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-[11px] font-medium" style={{ color: '#4C7A1E' }}>
-                      {item.role}
-                    </div>
-                    <p className="mt-2 text-[11.5px] leading-relaxed" style={{ color: '#6E7A73' }}>
-                      {item.description}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {item.highlights.map((highlight) => (
-                        <span
-                          key={highlight}
-                          className="rounded-full border px-2.5 py-1 font-mono text-[7px] uppercase tracking-[.08em]"
-                          style={{ borderColor: 'rgba(11,21,18,.09)', color: '#4A5750' }}
-                        >
-                          {highlight}
-                        </span>
-                      ))}
-                    </div>
+          <div className="dev-resume-grid">
+            <Reveal className="dev-exp-reveal">
+              <div className="dev-exp-card">
+                <div className="dev-panel-head">
+                  <span className="dev-panel-icon">
+                    <Briefcase size={15} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <span className="dev-panel-label">Experience</span>
+                    <h3>Where I&apos;ve built</h3>
                   </div>
-                ))}
+                </div>
+
+                <div className="dev-exp-list">
+                  {EXPERIENCE.map((item, index) => (
+                    <article className="dev-exp-item" key={item.company}>
+                      <span className="dev-exp-num">{String(index + 1).padStart(2, '0')}</span>
+                      <div className="dev-exp-body">
+                        <div className="dev-exp-top">
+                          <div>
+                            <h4>{item.company}</h4>
+                            <span className="dev-exp-role">{item.role}</span>
+                          </div>
+                          <span className="dev-exp-badge">{item.badge}</span>
+                        </div>
+                        <p>{item.description}</p>
+                        <div className="dev-chips dev-chips--dark">
+                          {item.highlights.map((highlight) => (
+                            <span key={highlight}>{highlight}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
             </Reveal>
 
-            <div className="flex flex-col gap-4">
-              <Reveal delay={0.05} className="light-card p-6">
-                <div className="flex items-center gap-2">
-                  <GraduationCap size={15} style={{ color: '#4C7A1E' }} aria-hidden="true" />
-                  <span className="eyebrow" style={{ fontSize: 7.5 }}>
-                    Education
-                  </span>
-                </div>
-                <div className="mt-4 flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-[18px] font-medium leading-tight tracking-[-.025em]">
-                      {EDUCATION.degree}
-                    </h3>
-                    <div className="mt-1 text-[11px]" style={{ color: '#4C7A1E' }}>
-                      {EDUCATION.institution} · {EDUCATION.period}
-                    </div>
-                  </div>
-                  <span
-                    className="rounded-full border px-2.5 py-1 font-mono text-[7px] uppercase tracking-[.12em]"
-                    style={{
-                      borderColor: 'rgba(76,122,30,.22)',
-                      background: 'rgba(199,244,100,.16)',
-                      color: '#3F6B13',
-                    }}
-                  >
-                    {EDUCATION.score}
-                  </span>
-                </div>
-                <p className="mt-2.5 text-[11.5px] leading-relaxed" style={{ color: '#6E7A73' }}>
-                  {EDUCATION.description}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {EDUCATION.courses.map((course) => (
-                    <span
-                      key={course}
-                      className="rounded-full border px-2.5 py-1 font-mono text-[7px] uppercase tracking-[.08em]"
-                      style={{ borderColor: 'rgba(11,21,18,.09)', color: '#4A5750' }}
-                    >
-                      {course}
+            <div className="dev-resume-side">
+              <Reveal delay={0.06}>
+                <div className="dev-panel dev-edu-card">
+                  <div className="dev-panel-head">
+                    <span className="dev-panel-icon">
+                      <GraduationCap size={15} strokeWidth={1.9} aria-hidden="true" />
                     </span>
-                  ))}
+                    <span className="dev-panel-label">Education</span>
+                    <span className="dev-score">{EDUCATION.score}</span>
+                  </div>
+                  <h3>{EDUCATION.degree}</h3>
+                  <div className="dev-edu-meta">
+                    {EDUCATION.institution} · {EDUCATION.period}
+                  </div>
+                  <p>{EDUCATION.description}</p>
+                  <div className="dev-chips">
+                    {EDUCATION.courses.map((course) => (
+                      <span key={course}>{course}</span>
+                    ))}
+                  </div>
                 </div>
               </Reveal>
 
-              <Reveal delay={0.1} className="light-card p-6">
-                <div className="flex items-center gap-2">
-                  <Award size={15} style={{ color: '#4C7A1E' }} aria-hidden="true" />
-                  <span className="eyebrow" style={{ fontSize: 7.5 }}>
-                    Certifications
-                  </span>
-                </div>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {CERTIFICATIONS.map((cert) => (
-                    <div
-                      key={cert.title}
-                      className="flex items-center justify-between gap-2 rounded-[7px] border px-3 py-2.5"
-                      style={{ borderColor: 'rgba(11,21,18,.08)', background: 'rgba(255,255,255,.5)' }}
-                    >
-                      <div>
-                        <div className="text-[11px] font-medium text-[#0B1512]">{cert.title}</div>
-                        <div className="mt-0.5 text-[9px]" style={{ color: '#6E7A73' }}>
-                          {cert.issuer}
+              <Reveal delay={0.1}>
+                <div className="dev-panel dev-cert-card">
+                  <div className="dev-panel-head">
+                    <span className="dev-panel-icon">
+                      <Award size={15} strokeWidth={1.9} aria-hidden="true" />
+                    </span>
+                    <span className="dev-panel-label">Certifications</span>
+                    <span className="dev-panel-count">{CERTIFICATIONS.length}</span>
+                  </div>
+                  <div className="dev-cert-grid">
+                    {CERTIFICATIONS.map((cert) => (
+                      <div className="dev-cert" key={cert.title}>
+                        <div>
+                          <strong>{cert.title}</strong>
+                          <span>{cert.issuer}</span>
                         </div>
+                        <em>{cert.year}</em>
                       </div>
-                      <span className="font-mono text-[8px]" style={{ color: '#4C7A1E' }}>
-                        {cert.year}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </Reveal>
             </div>
           </div>
 
           <Reveal delay={0.08}>
-            <div
-              className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-5"
-              style={{ borderColor: 'rgba(11,21,18,.1)' }}
-            >
-              <span className="inline-flex items-center gap-2 text-[11.5px]" style={{ color: '#6E7A73' }}>
-                <Code2 size={13} style={{ color: '#4C7A1E' }} aria-hidden="true" />
+            <div className="dev-contact-strip">
+              <span className="dev-contact-note">
+                <Code2 size={15} aria-hidden="true" />
                 Open to full-time roles, internships and freelance builds.
               </span>
-              <div className="flex flex-wrap gap-2">
-                <Button href={PORTFOLIO_URL} variant="ghost" size="sm" icon={<Globe size={13} aria-hidden="true" />}>
+              <div className="dev-contact-actions">
+                <Button
+                  href={PORTFOLIO_URL}
+                  variant="ghost"
+                  size="sm"
+                  icon={<Globe size={13} aria-hidden="true" />}
+                >
                   Full portfolio
                 </Button>
-                <Button href={`mailto:rakshakpatel2005@gmail.com`} variant="ghost" size="sm" icon={<ExternalLink size={13} aria-hidden="true" />}>
+                <Button
+                  href="mailto:rakshakpatel2005@gmail.com"
+                  variant="ink"
+                  size="sm"
+                  icon={<ExternalLink size={13} aria-hidden="true" />}
+                >
                   Get in touch
                 </Button>
               </div>
@@ -745,6 +885,6 @@ export function DeveloperPage() {
         secondaryLabel="See the features"
         secondaryTo="/#features"
       />
-    </>
+    </div>
   );
 }
