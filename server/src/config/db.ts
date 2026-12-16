@@ -64,7 +64,7 @@ async function initSchema(): Promise<void> {
     CREATE TABLE IF NOT EXISTS users (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       email VARCHAR(255) UNIQUE NOT NULL,
-      password_hash VARCHAR(255) NOT NULL,
+      password_hash VARCHAR(255),
       name VARCHAR(255) DEFAULT '',
       preferences JSONB DEFAULT '{"marketFilter": "Open", "categoryFilter": "All"}'::jsonb,
       login_count INTEGER DEFAULT 0,
@@ -76,6 +76,13 @@ async function initSchema(): Promise<void> {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS login_count INTEGER DEFAULT 0;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
 
+    -- Google (Firebase) sign-in support. Password sign-in is legacy only.
+    ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS firebase_uid VARCHAR(128) UNIQUE;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(30) DEFAULT 'password';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN DEFAULT FALSE;
+
     -- One row per successful sign-in / registration for the admin console.
     CREATE TABLE IF NOT EXISTS login_events (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -83,8 +90,10 @@ async function initSchema(): Promise<void> {
       email VARCHAR(255) NOT NULL,
       ip VARCHAR(100) DEFAULT '',
       user_agent TEXT DEFAULT '',
+      provider VARCHAR(30) DEFAULT 'password',
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+    ALTER TABLE login_events ADD COLUMN IF NOT EXISTS provider VARCHAR(30) DEFAULT 'password';
 
     CREATE TABLE IF NOT EXISTS ipos (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

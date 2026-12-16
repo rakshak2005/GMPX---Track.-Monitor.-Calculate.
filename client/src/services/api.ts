@@ -27,6 +27,7 @@ export interface AdminStats {
   active24h: number;
   new7d: number;
   loginsToday: number;
+  welcomeSent: number;
   registeredRecipients: number;
   emailConfigured: boolean;
   adminEmail: string;
@@ -40,6 +41,10 @@ export interface AdminUser {
   loginCount: number;
   lastLoginAt: string | null;
   alertEmail: string | null;
+  authProvider?: string;
+  avatarUrl?: string;
+  emailVerified?: boolean;
+  welcomeEmailSent?: boolean;
 }
 
 export interface AdminLoginEvent {
@@ -47,6 +52,7 @@ export interface AdminLoginEvent {
   email: string;
   ip: string;
   userAgent: string;
+  provider?: string;
   createdAt: string;
 }
 
@@ -115,10 +121,12 @@ async function req<T>(path: string, init?: RequestInit, tokenOverride?: string |
 
 export const api = {
   health: () => req<{ provider: string; demoMode: boolean; refreshIntervalSec: number }>('/api/health'),
-  register: (payload: { email: string; password: string; name?: string }) =>
-    req<{ user: any; token: string }>('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
-  login: (payload: { email: string; password: string }) =>
-    req<{ user: any; token: string }>('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  googleLogin: (payload: { idToken: string }) =>
+    req<{ user: any; token: string; isNew?: boolean }>(
+      '/api/auth/google',
+      { method: 'POST', body: JSON.stringify(payload) },
+      null,
+    ),
   me: () => req<any>('/api/auth/me'),
   updatePreferences: (preferences: Record<string, unknown>) =>
     req<any>('/api/auth/preferences', { method: 'PUT', body: JSON.stringify({ preferences }) }),

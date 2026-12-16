@@ -286,6 +286,7 @@ export function AdminPage() {
     { label: 'Logins today', value: stats?.loginsToday ?? 0, icon: RefreshCw, color: 'text-emerald-300' },
     { label: 'Active last 24h', value: stats?.active24h ?? 0, icon: ShieldCheck, color: 'text-sky-300' },
     { label: 'Mail recipients', value: stats?.registeredRecipients ?? 0, icon: Mail, color: 'text-amber-300' },
+    { label: 'Welcome mails sent', value: stats?.welcomeSent ?? 0, icon: Send, color: 'text-[#c7f464]' },
   ];
 
   return (
@@ -363,7 +364,7 @@ export function AdminPage() {
           </div>
         )}
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="Admin stats">
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Admin stats">
           {statCards.map((card) => (
             <div key={card.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 shadow-xl">
               <div className="flex items-center justify-between gap-2">
@@ -391,6 +392,7 @@ export function AdminPage() {
                   <h2 className="text-sm font-semibold text-white">Mail tools</h2>
                   <p className="text-[11px] text-slate-500">
                     {stats?.emailConfigured ? 'Email transport is configured.' : 'Email transport is not configured.'}
+                    {' '}Google sign-ups get the welcome mail automatically.
                   </p>
                 </div>
               </div>
@@ -491,6 +493,7 @@ export function AdminPage() {
                   <h3 className="text-sm font-semibold text-white">Welcome email to all accounts</h3>
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     Sends the plain-text GMPX welcome email to every registered address.
+                    {stats ? ` ${stats.welcomeSent} welcome ${stats.welcomeSent === 1 ? 'mail' : 'mails'} sent so far.` : ''}
                   </p>
                 </div>
                 <button type="button" className={secondaryBtn} onClick={() => void sendWelcomeAll()} disabled={bulkBusy}>
@@ -534,6 +537,7 @@ export function AdminPage() {
                 <thead className="sticky top-0 bg-[#0a1120] text-[9px] uppercase tracking-[0.12em] text-slate-500">
                   <tr>
                     <th className="px-3 py-2.5 font-bold">Email</th>
+                    <th className="px-3 py-2.5 font-bold">Via</th>
                     <th className="px-3 py-2.5 font-bold">When</th>
                     <th className="px-3 py-2.5 font-bold">IP</th>
                   </tr>
@@ -541,7 +545,7 @@ export function AdminPage() {
                 <tbody>
                   {logins.length === 0 && (
                     <tr>
-                      <td colSpan={3} className="px-3 py-8 text-center text-slate-500">
+                      <td colSpan={4} className="px-3 py-8 text-center text-slate-500">
                         {loading ? 'Loading logins…' : 'No login events recorded yet.'}
                       </td>
                     </tr>
@@ -550,6 +554,17 @@ export function AdminPage() {
                     <tr key={event.id} className="border-t border-white/[0.06] hover:bg-white/[0.03]">
                       <td className="max-w-[170px] truncate px-3 py-2.5 text-slate-200" title={event.email}>
                         {event.email}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${
+                            event.provider === 'google'
+                              ? 'border-[#c7f464]/30 bg-[#c7f464]/10 text-[#c7f464]'
+                              : 'border-white/10 bg-white/[0.04] text-slate-400'
+                          }`}
+                        >
+                          {event.provider === 'google' ? 'Google' : event.provider || 'Password'}
+                        </span>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-slate-400">{formatDate(event.createdAt)}</td>
                       <td className="px-3 py-2.5 font-mono text-[10px] text-slate-500" title={event.userAgent || undefined}>
@@ -589,10 +604,10 @@ export function AdminPage() {
                 <tr>
                   <th className="px-3 py-2.5 font-bold">Email</th>
                   <th className="px-3 py-2.5 font-bold">Name</th>
+                  <th className="px-3 py-2.5 font-bold">Sign-in</th>
                   <th className="px-3 py-2.5 text-right font-bold">Logins</th>
                   <th className="px-3 py-2.5 font-bold">Last login</th>
-                  <th className="px-3 py-2.5 font-bold">Joined</th>
-                  <th className="px-3 py-2.5 font-bold">Alert email</th>
+                  <th className="px-3 py-2.5 font-bold">Welcome mail</th>
                 </tr>
               </thead>
               <tbody>
@@ -605,14 +620,55 @@ export function AdminPage() {
                 )}
                 {users.map((user) => (
                   <tr key={user.id} className="border-t border-white/[0.06] hover:bg-white/[0.03]">
-                    <td className="px-3 py-2.5 font-medium text-slate-200">{user.email}</td>
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2">
+                        {user.avatarUrl ? (
+                          <img
+                            src={user.avatarUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="h-6 w-6 rounded-full border border-white/10 object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] font-mono text-[9px] text-slate-300">
+                            {(user.name || user.email).slice(0, 1).toUpperCase()}
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-slate-200">{user.email}</div>
+                          <div className="text-[9px] text-slate-500">
+                            Joined {formatShortDate(user.createdAt)}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
                     <td className="px-3 py-2.5 text-slate-400">{user.name || '—'}</td>
+                    <td className="px-3 py-2.5">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${
+                          user.authProvider === 'google'
+                            ? 'border-[#c7f464]/30 bg-[#c7f464]/10 text-[#c7f464]'
+                            : 'border-white/10 bg-white/[0.04] text-slate-400'
+                        }`}
+                      >
+                        {user.authProvider === 'google' ? 'Google' : user.authProvider || 'Password'}
+                      </span>
+                    </td>
                     <td className="px-3 py-2.5 text-right font-mono text-[11px] tabular-nums text-[#c7f464]">
                       {user.loginCount}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-slate-400">{formatDate(user.lastLoginAt)}</td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-slate-400">{formatShortDate(user.createdAt)}</td>
-                    <td className="px-3 py-2.5 text-slate-400">{user.alertEmail || '—'}</td>
+                    <td className="px-3 py-2.5">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${
+                          user.welcomeEmailSent
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                            : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+                        }`}
+                      >
+                        {user.welcomeEmailSent ? 'Sent' : 'Pending'}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

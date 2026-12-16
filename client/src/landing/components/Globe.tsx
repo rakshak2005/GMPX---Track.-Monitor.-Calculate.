@@ -3,7 +3,7 @@ import { MiniChart } from './MiniChart';
 
 const PIN_CLASSES = ['pin-nasdaq', 'pin-sp', 'pin-dow', 'pin-nifty', 'pin-sensex', 'pin-ftse'];
 
-export function Globe() {
+export function Globe({ showPins = true }: { showPins?: boolean } = {}) {
   return (
     <div className="hero-globe" aria-hidden="true">
       <div className="globe-halo" />
@@ -179,22 +179,23 @@ export function Globe() {
         })}
       </svg>
 
-      {globePins.map((pin, index) => (
-        <div key={pin.id} className={`globe-pin ${pin.up ? 'up' : 'down'} ${PIN_CLASSES[index]}`}>
-          <div>
-            <div className="pin-id">{pin.id}</div>
-            <div className="pin-val">{pin.value}</div>
+      {showPins &&
+        globePins.map((pin, index) => (
+          <div key={pin.id} className={`globe-pin ${pin.up ? 'up' : 'down'} ${PIN_CLASSES[index]}`}>
+            <div>
+              <div className="pin-id">{pin.id}</div>
+              <div className="pin-val">{pin.value}</div>
+            </div>
+            <MiniChart
+              points={pin.points}
+              width={42}
+              height={16}
+              color={pin.up ? '#5F8F14' : '#C23B41'}
+              className="pin-chart"
+              strokeWidth={1.2}
+            />
           </div>
-          <MiniChart
-            points={pin.points}
-            width={42}
-            height={16}
-            color={pin.up ? '#5F8F14' : '#C23B41'}
-            className="pin-chart"
-            strokeWidth={1.2}
-          />
-        </div>
-      ))}
+        ))}
     </div>
   );
 }

@@ -87,6 +87,7 @@ adminRouter.get(
     let active24h = 0;
     let new7d = 0;
     let loginsToday = 0;
+    let welcomeSent = 0;
 
     if (database) {
       try {
@@ -110,6 +111,11 @@ adminRouter.get(
              FROM login_events
             WHERE created_at >= date_trunc('day', NOW())`,
         );
+        const welcomes = await query<{ welcome_sent: number }>(
+          `SELECT COUNT(*)::int AS welcome_sent
+             FROM notification_log
+            WHERE event_key LIKE 'welcome:%'`,
+        );
         const row = summary.rows[0];
         totalUsers = row?.total_users ?? 0;
         totalLogins = row?.total_logins ?? 0;
@@ -117,6 +123,7 @@ adminRouter.get(
         active24h = row?.active_24h ?? 0;
         new7d = row?.new_7d ?? 0;
         loginsToday = today.rows[0]?.logins_today ?? 0;
+        welcomeSent = welcomes.rows[0]?.welcome_sent ?? 0;
       } catch (err) {
         database = false;
         dbError = (err as Error).message;
@@ -135,6 +142,7 @@ adminRouter.get(
         active24h,
         new7d,
         loginsToday,
+        welcomeSent,
         registeredRecipients: recipients.length,
         emailConfigured: isEmailConfigured(),
         adminEmail: env.ADMIN_EMAIL,
@@ -161,16 +169,27 @@ adminRouter.get(
       loginCount: number;
       lastLoginAt: Date | null;
       alertEmail: string | null;
+      authProvider: string;
+      avatarUrl: string;
+      emailVerified: boolean;
+      welcomeEmailSent: boolean;
     }>(
-      `SELECT id,
-              email,
-              COALESCE(name, '') AS name,
-              created_at AS "createdAt",
-              COALESCE(login_count, 0) AS "loginCount",
-              last_login_at AS "lastLoginAt",
-              preferences->>'alertEmail' AS "alertEmail"
-         FROM users
-        ORDER BY COALESCE(last_login_at, created_at) DESC
+      `SELECT u.id,
+              u.email,
+              COALESCE(u.name, '') AS name,
+              u.created_at AS "createdAt",
+              COALESCE(u.login_count, 0) AS "loginCount",
+              u.last_login_at AS "lastLoginAt",
+              u.preferences->>'alertEmail' AS "alertEmail",
+              COALESCE(u.auth_provider, 'password') AS "authProvider",
+              COALESCE(u.avatar_url, '') AS "avatarUrl",
+              COALESCE(u.email_verified, FALSE) AS "emailVerified",
+              EXISTS (
+                SELECT 1 FROM notification_log n
+                 WHERE n.event_key = 'welcome:' || lower(u.email)
+              ) AS "welcomeEmailSent"
+         FROM users u
+        ORDER BY COALESCE(u.last_login_at, u.created_at) DESC
         LIMIT 500`,
     );
     res.json({ data: result.rows });
@@ -194,12 +213,14 @@ adminRouter.get(
       email: string;
       ip: string;
       userAgent: string;
+      provider: string;
       createdAt: Date;
     }>(
       `SELECT id,
               email,
               COALESCE(ip, '') AS ip,
               COALESCE(user_agent, '') AS "userAgent",
+              COALESCE(provider, 'password') AS provider,
               created_at AS "createdAt"
          FROM login_events
         ORDER BY created_at DESC

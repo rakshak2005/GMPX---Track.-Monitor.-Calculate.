@@ -9,6 +9,8 @@ import { IntelligencePage } from './landing/pages/IntelligencePage';
 import { PrivacyPage } from './landing/pages/PrivacyPage';
 import { AboutPage } from './landing/pages/AboutPage';
 import { DeveloperPage } from './landing/pages/DeveloperPage';
+import { SignInPage } from './landing/pages/SignInPage';
+import { RequireAuth } from './components/RequireAuth.js';
 import { Dashboard } from './pages/Dashboard.js';
 import { MyIpos } from './pages/MyIpos.js';
 import { GmpTracker, ProfitTracker, SubscriptionPage } from './pages/Sections.js';
@@ -48,8 +50,17 @@ function Shell() {
           <Route path="developer" element={<DeveloperPage />} />
         </Route>
 
-        {/* Existing IPO terminal, now served from /dashboard */}
-        <Route element={<AppLayout onAdd={() => setAddOpen(true)} />}>
+        {/* GMPX website sign-in: Google via Firebase (only public sign-in method) */}
+        <Route path="signin" element={<SignInPage />} />
+
+        {/* Existing IPO terminal, now served from /dashboard — members only */}
+        <Route
+          element={
+            <RequireAuth>
+              <AppLayout onAdd={() => setAddOpen(true)} />
+            </RequireAuth>
+          }
+        >
           <Route path="dashboard" element={<Dashboard onAdd={() => setAddOpen(true)} />} />
           <Route path="ipos" element={<MyIpos />} />
           <Route path="gmp" element={<GmpTracker />} />

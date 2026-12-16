@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { registerUser, loginUser, getUserById, updateUserPreferences } from '../services/authService.js';
+import { registerUser, loginUser, loginWithFirebase, getUserById, updateUserPreferences } from '../services/authService.js';
+import { verifyFirebaseIdToken } from '../services/firebaseService.js';
 import { requireAuth, type AuthRequest } from '../middleware/auth.js';
 
 export const authRouter = Router();
@@ -28,6 +29,30 @@ function sendWelcomeEmailInBackground(email: string, name?: string | null): void
     }
   })();
 }
+
+/**
+ * Primary public sign-in: Google via Firebase Authentication.
+ * The client sends a Firebase ID token, the server verifies it against
+ * Google's published signing certificates, upserts the GMPX account and
+ * returns the regular GMPX session token.
+ */
+authRouter.post('/google', async (req, res, next) => {
+  try {
+    const idToken = String(req.body?.idToken ?? '').trim();
+    const profile = await verifyFirebaseIdToken(idToken);
+    const result = await loginWithFirebase(profile, {
+      ip: req.ip,
+      userAgent: String(req.headers['user-agent'] ?? ''),
+    });
+
+    // Flush the response first; the welcome email is best-effort and
+    // idempotent (the notification log skips addresses already welcomed).
+    res.json({ data: result });
+    sendWelcomeEmailInBackground(result.user.email, result.user.name);
+  } catch (err) {
+    next(err);
+  }
+});
 
 authRouter.post('/register', async (req, res, next) => {
   try {

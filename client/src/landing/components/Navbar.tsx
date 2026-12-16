@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, LogIn, Menu, X } from 'lucide-react';
 import { Logo } from './Brand';
 import { Button } from './Button';
 import { usePrefersReducedMotion } from '../hooks/useEnvironment';
+import { useAuth } from '../../hooks/useAuth';
 
 const NAV_ITEMS = [
   { label: 'Features', to: '/#features' },
@@ -20,7 +21,9 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const reduce = usePrefersReducedMotion();
+  const { user } = useAuth();
   const onHome = location.pathname === '/';
+  const firstName = user ? (user.name || user.email).split(/[\s@]/)[0] : '';
   const isActive = (to: string) => {
     const [path, hash] = to.split('#');
     if (hash) return location.pathname === path && location.hash === `#${hash}`;
@@ -73,11 +76,31 @@ export function Navbar() {
           </nav>
 
           <div className="gmp-nav-actions">
-            <Link to="/dashboard" className="gmp-nav-signin">
-              Sign In
-            </Link>
-            <Button to="/dashboard" variant="lime" size="sm" arrow className="gmp-nav-cta">
-              Get Started
+            {user ? (
+              <Link to="/dashboard" className="gmp-nav-signin gmp-nav-account" aria-label={`Open terminal as ${firstName}`}>
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  <span className="gmp-nav-avatar-fallback" aria-hidden="true">
+                    {firstName.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="gmp-nav-account-name">{firstName || 'Account'}</span>
+              </Link>
+            ) : (
+              <Link to="/signin" className="gmp-nav-signin">
+                <LogIn size={13} aria-hidden="true" />
+                Sign In
+              </Link>
+            )}
+            <Button
+              to={user ? '/dashboard' : '/signin'}
+              variant="lime"
+              size="sm"
+              arrow
+              className="gmp-nav-cta"
+            >
+              {user ? 'Open Terminal' : 'Get Started'}
             </Button>
             <button
               type="button"
@@ -133,12 +156,35 @@ export function Navbar() {
             </nav>
 
             <div className="mobile-menu-foot">
-              <Button to="/dashboard" variant="ink" onClick={() => setOpen(false)} arrow>
-                Open Terminal
-              </Button>
-              <Button to="/dashboard" variant="lime" onClick={() => setOpen(false)} arrow>
-                Get Started
-              </Button>
+              {user ? (
+                <>
+                  <div className="mobile-menu-account">
+                    {user.avatarUrl ? (
+                      <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />
+                    ) : (
+                      <span className="gmp-nav-avatar-fallback" aria-hidden="true">
+                        {firstName.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                    <div>
+                      <strong>{user.name || firstName}</strong>
+                      <span>{user.email}</span>
+                    </div>
+                  </div>
+                  <Button to="/dashboard" variant="lime" onClick={() => setOpen(false)} arrow>
+                    Open Terminal
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button to="/signin" variant="ink" onClick={() => setOpen(false)} arrow>
+                    Sign in with Google
+                  </Button>
+                  <Button to="/signin" variant="lime" onClick={() => setOpen(false)} arrow>
+                    Get Started
+                  </Button>
+                </>
+              )}
               <p className="eyebrow" style={{ marginTop: 8 }}>
                 Track. Monitor. Calculate.
               </p>

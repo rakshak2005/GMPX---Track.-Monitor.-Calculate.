@@ -40,6 +40,8 @@ export const env = {
   GMP_REFRESH_INTERVAL: Math.max(60, num('GMP_REFRESH_INTERVAL', 600)),
   JWT_SECRET: process.env.JWT_SECRET || 'gmpulse_neon_super_secret_jwt_key_2026',
   CLIENT_URL: process.env.CLIENT_URL ?? 'http://localhost:5173',
+  // Firebase project (used to verify Google ID tokens server-side).
+  FIREBASE_PROJECT_ID: (process.env.FIREBASE_PROJECT_ID || 'gmpx-1492c').trim(),
   SEED_DEMO: (process.env.SEED_DEMO ?? 'false').toLowerCase() === 'true',
   isMock: ((process.env.GMP_PROVIDER ?? 'live').toLowerCase() === 'mock'),
   // Gmail SMTP Notifications (100% Free via App Password)

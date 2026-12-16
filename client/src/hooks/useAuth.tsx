@@ -1,11 +1,19 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, getAuthToken, setAuthToken } from '../services/api.js';
+import {
+  GoogleRedirectingError,
+  consumeGoogleRedirectToken,
+  requestGoogleIdToken,
+} from '../services/firebase.js';
 
 export interface User {
   id: string;
   email: string;
   name: string;
+  avatarUrl?: string;
+  authProvider?: string;
+  emailVerified?: boolean;
   preferences: {
     marketFilter?: 'All' | 'Open' | 'Upcoming' | 'Closed';
     sort?: string;
@@ -14,13 +22,10 @@ export interface User {
   };
 }
 
-
-
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, pass: string) => Promise<void>;
-  register: (email: string, pass: string, name?: string) => Promise<void>;
+  signInWithGoogle: () => Promise<{ isNew: boolean }>;
   logout: () => void;
   updatePreferences: (prefs: Partial<User['preferences']>) => Promise<void>;
 }
@@ -32,21 +37,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const qc = useQueryClient();
 
-  useEffect(() => {
-    const token = getAuthToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    api.me()
-      .then((u) => setUser(u))
-      .catch(() => {
-        setAuthToken(null);
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
   const refreshAllQueries = async () => {
     await qc.invalidateQueries();
     await Promise.all([
@@ -55,26 +45,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     ]);
   };
 
-  const login = async (email: string, pass: string) => {
-    const res = await api.login({ email, password: pass });
-    if (!res?.token || !res?.user) {
-      throw new Error('Unexpected response from the server. Please try again.');
-    }
-    setAuthToken(res.token);
-    setUser(res.user);
-    // Refresh data in the background so the auth modal closes immediately.
-    void refreshAllQueries();
-  };
+  useEffect(() => {
+    let cancelled = false;
 
-  const register = async (email: string, pass: string, name?: string) => {
-    const res = await api.register({ email, password: pass, name });
+    const hydrate = async () => {
+      try {
+        // Finish a Google redirect sign-in if the popup had been blocked.
+        const redirectToken = await consumeGoogleRedirectToken().catch(() => null);
+        if (redirectToken) {
+          const res = await api.googleLogin({ idToken: redirectToken });
+          if (!res?.token || !res?.user) throw new Error('Could not finish Google sign-in.');
+          setAuthToken(res.token);
+          if (!cancelled) setUser(res.user);
+          void refreshAllQueries();
+          return;
+        }
+
+        const token = getAuthToken();
+        if (!token) return;
+        const existing = await api.me();
+        if (!cancelled) setUser(existing);
+      } catch {
+        setAuthToken(null);
+        if (!cancelled) setUser(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void hydrate();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const signInWithGoogle = async (): Promise<{ isNew: boolean }> => {
+    const idToken = await requestGoogleIdToken();
+    const res = await api.googleLogin({ idToken });
     if (!res?.token || !res?.user) {
       throw new Error('Unexpected response from the server. Please try again.');
     }
     setAuthToken(res.token);
     setUser(res.user);
-    // Refresh data in the background so the auth modal closes immediately.
     void refreshAllQueries();
+    return { isNew: Boolean(res.isNew) };
   };
 
   const logout = () => {
@@ -90,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updatePreferences }}>
+    <AuthContext.Provider value={{ user, loading, signInWithGoogle, logout, updatePreferences }}>
       {children}
     </AuthContext.Provider>
   );
@@ -101,3 +116,5 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used within an AuthProvider');
   return ctx;
 }
+
+export { GoogleRedirectingError };

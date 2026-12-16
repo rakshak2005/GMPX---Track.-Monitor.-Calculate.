@@ -56,7 +56,7 @@ export function HeroStage() {
         GMPX
       </div>
 
-      <Globe />
+      <Globe showPins={false} />
 
       <div className="hero-copy">
         <motion.div className="hero-status" {...enter(0.02)}>
