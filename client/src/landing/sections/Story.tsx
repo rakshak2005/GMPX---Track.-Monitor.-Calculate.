@@ -65,8 +65,44 @@ export function Story() {
           .fromTo(
             '.features-reveal',
             { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, stagger: 0.02, duration: 0.04 },
+            { autoAlpha: 1, y: 0, stagger: 0.015, duration: 0.04 },
             0.18,
+          )
+          .fromTo(
+            '.stage-features .fs-word',
+            { opacity: 0, yPercent: 55, filter: 'blur(8px)' },
+            { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.012, duration: 0.035 },
+            0.19,
+          )
+          .fromTo(
+            '.stage-features .fs-headline-mark',
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.04 },
+            0.22,
+          )
+          .fromTo(
+            '.stage-features .fs-headline-swoosh path',
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.04 },
+            0.235,
+          )
+          .fromTo(
+            '.stage-features .fs-wire-flow',
+            { autoAlpha: 0 },
+            { autoAlpha: 1, stagger: 0.004, duration: 0.03 },
+            0.21,
+          )
+          .fromTo(
+            '.stage-features .fs-node-chip',
+            { autoAlpha: 0, scale: 0.82 },
+            { autoAlpha: 1, scale: 1, stagger: 0.006, duration: 0.03 },
+            0.21,
+          )
+          .fromTo(
+            '.stage-features .fs-core-inner',
+            { autoAlpha: 0, scale: 0.6 },
+            { autoAlpha: 1, scale: 1, duration: 0.04 },
+            0.21,
           )
           .to('.stage-features', { autoAlpha: 0, duration: 0.03 }, 0.42)
 
@@ -100,8 +136,44 @@ export function Story() {
           .fromTo(
             '.features-reveal',
             { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, stagger: 0.02, duration: 0.04 },
+            { autoAlpha: 1, y: 0, stagger: 0.012, duration: 0.04 },
             0.16,
+          )
+          .fromTo(
+            '.stage-features .fs-word',
+            { opacity: 0, yPercent: 55, filter: 'blur(8px)' },
+            { opacity: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.01, duration: 0.035 },
+            0.17,
+          )
+          .fromTo(
+            '.stage-features .fs-headline-mark',
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.04 },
+            0.20,
+          )
+          .fromTo(
+            '.stage-features .fs-headline-swoosh path',
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.04 },
+            0.21,
+          )
+          .fromTo(
+            '.stage-features .fs-wire-flow',
+            { autoAlpha: 0 },
+            { autoAlpha: 1, stagger: 0.004, duration: 0.03 },
+            0.19,
+          )
+          .fromTo(
+            '.stage-features .fs-node-chip',
+            { autoAlpha: 0, scale: 0.82 },
+            { autoAlpha: 1, scale: 1, stagger: 0.005, duration: 0.03 },
+            0.19,
+          )
+          .fromTo(
+            '.stage-features .fs-core-inner',
+            { autoAlpha: 0, scale: 0.6 },
+            { autoAlpha: 1, scale: 1, duration: 0.04 },
+            0.19,
           )
           .to('.stage-features', { autoAlpha: 0, duration: 0.03 }, 0.35)
 
