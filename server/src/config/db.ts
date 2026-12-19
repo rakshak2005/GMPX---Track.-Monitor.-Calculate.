@@ -66,7 +66,7 @@ async function initSchema(): Promise<void> {
       email VARCHAR(255) UNIQUE NOT NULL,
       password_hash VARCHAR(255),
       name VARCHAR(255) DEFAULT '',
-      preferences JSONB DEFAULT '{"marketFilter": "Open", "categoryFilter": "All"}'::jsonb,
+      preferences JSONB DEFAULT '{"marketFilter": "Open", "categoryFilter": "All", "tourCompleted": false}'::jsonb,
       login_count INTEGER DEFAULT 0,
       last_login_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ DEFAULT NOW(),

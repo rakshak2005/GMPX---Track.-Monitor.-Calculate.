@@ -19,6 +19,7 @@ export interface User {
     sort?: string;
     pan?: string;
     alertEmail?: string;
+    tourCompleted?: boolean;
   };
 }
 

@@ -14,9 +14,39 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import './guided-tour.css';
+import { useAuth } from '../hooks/useAuth.js';
 
 export const TOUR_START_EVENT = 'gmpx-start-tour';
 const STORAGE_KEY = 'gmpx_tour_v1';
+
+function userStorageKey(userId: string): string {
+  return `${STORAGE_KEY}:${userId}`;
+}
+
+function safeReadLegacyDone(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function safeReadUserDone(userId: string): boolean {
+  try {
+    return localStorage.getItem(userStorageKey(userId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markLocalDone(userId: string): void {
+  try {
+    localStorage.setItem(userStorageKey(userId), '1');
+    localStorage.setItem(STORAGE_KEY, '1');
+  } catch {
+    /* ignore storage failures */
+  }
+}
 
 interface TourStep {
   id: string;
@@ -111,35 +141,63 @@ interface SpotRect {
   height: number;
 }
 
-function safeReadDone(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 export function GuidedTour() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, updatePreferences } = useAuth();
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<SpotRect | null>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
+  const autoHandledUser = useRef<string | null>(null);
+  const currentUserRef = useRef(user);
+  const updatePreferencesRef = useRef(updatePreferences);
+  currentUserRef.current = user;
+  updatePreferencesRef.current = updatePreferences;
 
   const step = STEPS[index];
   const isLast = index === STEPS.length - 1;
   const centered = !step.target;
 
-  /* Auto-start once per browser after the member enters the terminal. */
+  const markTourDone = useCallback(() => {
+    const currentUser = currentUserRef.current;
+    if (!currentUser) return;
+    markLocalDone(currentUser.id);
+    if (currentUser.preferences?.tourCompleted !== true) {
+      void updatePreferencesRef.current({ tourCompleted: true }).catch(() => {
+        /* local per-account flag still prevents repeats on this browser */
+      });
+    }
+  }, []);
+
+  /* Auto-start only once per account, after first registration / sign-in. */
   useEffect(() => {
-    if (safeReadDone()) return;
+    const currentUser = currentUserRef.current;
+    if (!currentUser || autoHandledUser.current === currentUser.id) return;
+    autoHandledUser.current = currentUser.id;
+
+    const pref = currentUser.preferences?.tourCompleted;
+    const localDone =
+      safeReadUserDone(currentUser.id) || (pref === undefined && safeReadLegacyDone());
+    const alreadyDone = pref === true || localDone;
+
+    if (alreadyDone) {
+      if (pref !== true) {
+        markLocalDone(currentUser.id);
+        void updatePreferencesRef.current({ tourCompleted: true }).catch(() => {});
+      }
+      return;
+    }
+
     const t = window.setTimeout(() => {
+      markLocalDone(currentUser.id);
+      void updatePreferencesRef.current({ tourCompleted: true }).catch(() => {});
       setIndex(0);
       setOpen(true);
     }, 1100);
     return () => window.clearTimeout(t);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   /* Hide the PAN nudge while the walkthrough overlay is on screen. */
   useEffect(() => {
@@ -166,14 +224,10 @@ export function GuidedTour() {
   }, [open, step.route, location.pathname, navigate]);
 
   const finish = useCallback(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, '1');
-    } catch {
-      /* ignore storage failures */
-    }
+    markTourDone();
     setOpen(false);
     setRect(null);
-  }, []);
+  }, [markTourDone]);
 
   const goNext = useCallback(() => {
     if (index >= STEPS.length - 1) {
@@ -202,8 +256,9 @@ export function GuidedTour() {
       }
       if (!scrolled) {
         scrolled = true;
-        const tall = el.getBoundingClientRect().height > window.innerHeight * 0.28;
-        el.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
+        /* Park the target near the top (scroll-margin-top keeps it clear of the
+           mobile header) so the coach card at the bottom never covers it. */
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       const r = el.getBoundingClientRect();
       setRect((prev) => {
@@ -259,6 +314,11 @@ export function GuidedTour() {
   if (!open) return null;
 
   const Icon = step.icon;
+  /* If the spotlight sits low on a page that cannot scroll further, float the
+     card above it so it never covers the feature being explained. */
+  const rectBottom = rect ? rect.top + rect.height : 0;
+  const cardOnTop =
+    !centered && rect !== null && rect.top > 340 && rectBottom > window.innerHeight - 340;
 
   return (
     <div className="gt-root" role="dialog" aria-modal="true" aria-labelledby="gt-title">
@@ -276,7 +336,9 @@ export function GuidedTour() {
         />
       )}
 
-      <section className={`gt-card${centered ? ' gt-card--center' : ''}`}>
+      <section
+        className={`gt-card${centered ? ' gt-card--center' : ''}${cardOnTop ? ' gt-card--top' : ''}`}
+      >
         <div className="gt-top">
           <div className="gt-icon">
             <Icon size={17} />

@@ -73,6 +73,11 @@
   transform: translate(-50%, -50%);
 }
 
+.gt-card--top {
+  top: max(16px, env(safe-area-inset-top));
+  bottom: auto;
+}
+
 @keyframes gtCardIn {
   from {
     opacity: 0;

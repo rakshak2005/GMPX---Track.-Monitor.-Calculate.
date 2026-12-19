@@ -16,6 +16,7 @@ export interface User {
     sort?: string;
     pan?: string;
     alertEmail?: string;
+    tourCompleted?: boolean;
   };
   createdAt: string;
 }
@@ -94,7 +95,7 @@ export async function registerUser(
   const salt = await bcrypt.genSalt(10);
   const hash = await bcrypt.hash(password, salt);
 
-  const defaultPref = { marketFilter: 'Open', categoryFilter: 'All', sort: '' };
+  const defaultPref = { marketFilter: 'Open', categoryFilter: 'All', sort: '', tourCompleted: false };
   const res = await query<UserRow>(
     `INSERT INTO users (email, password_hash, name, preferences, login_count, last_login_at)
      VALUES ($1, $2, $3, $4, 1, NOW())
@@ -175,7 +176,7 @@ export async function loginWithFirebase(
     throw Object.assign(new Error('Google account details are incomplete.'), { status: 400 });
   }
 
-  const defaultPref = { marketFilter: 'Open', categoryFilter: 'All', sort: '' };
+  const defaultPref = { marketFilter: 'Open', categoryFilter: 'All', sort: '', tourCompleted: false };
   let isNew = false;
   let userId: string | null = null;
 
