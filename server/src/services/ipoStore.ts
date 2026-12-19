@@ -19,6 +19,8 @@ export interface IpoLean {
   listingDate?: string | null;
   status: string;
   isApplied?: boolean;
+  isWatchlisted?: boolean;
+  watchlistedAt?: string | null;
   category?: string;
   marketStatus?: string;
   currentGmp?: number | null;
@@ -44,6 +46,7 @@ export interface SubPoint {
 const mem = {
   ipos: new Map<string, IpoLean>(),
   userIpos: new Map<string, Map<string, { lotsApplied: number; status: string; issuePrice?: number }>>(),
+  watchlist: new Map<string, Set<string>>(),
   gmp: new Map<string, GmpPoint[]>(),
   sub: new Map<string, SubPoint[]>(),
 };
@@ -66,17 +69,26 @@ export async function cleanupExpiredIpos(force = false): Promise<number> {
   let deletedCount = 0;
   if (isNeonConnected()) {
     // 1. Direct SQL deletion:
-    // Retain IPOs for at least 8 days after listing_date has passed (or 12 days after close_date)
+    // Retain IPOs for at least 8 days after listing_date has passed (or 12 days after close_date).
+    // IPOs that someone applied to or watchlisted are kept as personal history.
     const res = await query(
-      `DELETE FROM ipos 
-       WHERE (listing_date IS NOT NULL AND listing_date < CURRENT_DATE - INTERVAL '8 days')
-          OR (listing_date IS NULL AND close_date IS NOT NULL AND close_date < CURRENT_DATE - INTERVAL '12 days')`
+      `DELETE FROM ipos i
+       WHERE (
+           (i.listing_date IS NOT NULL AND i.listing_date < CURRENT_DATE - INTERVAL '8 days')
+           OR (i.listing_date IS NULL AND i.close_date IS NOT NULL AND i.close_date < CURRENT_DATE - INTERVAL '12 days')
+         )
+         AND NOT EXISTS (SELECT 1 FROM user_ipos ui WHERE ui.ipo_id = i.id)
+         AND NOT EXISTS (SELECT 1 FROM user_watchlist uw WHERE uw.ipo_id = i.id)`
     );
     deletedCount = res.rowCount || 0;
 
     // 2. Also check rows where dates are only in notes (using 12 days expiry)
     const remaining = await query(
-      `SELECT id, name, close_date, listing_date, notes FROM ipos WHERE notes IS NOT NULL`
+      `SELECT i.id, i.name, i.close_date, i.listing_date, i.notes
+       FROM ipos i
+       WHERE i.notes IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM user_ipos ui WHERE ui.ipo_id = i.id)
+         AND NOT EXISTS (SELECT 1 FROM user_watchlist uw WHERE uw.ipo_id = i.id)`
     );
     const expiredIds: string[] = [];
     for (const row of remaining.rows) {
@@ -105,6 +117,10 @@ export async function cleanupExpiredIpos(force = false): Promise<number> {
     `).catch(() => {});
   } else {
     for (const [id, ipo] of mem.ipos.entries()) {
+      const trackedByUser =
+        Array.from(mem.userIpos.values()).some((m) => m.has(id)) ||
+        Array.from(mem.watchlist.values()).some((s) => s.has(id));
+      if (trackedByUser) continue;
       const expiredByClose = isClosedExpired(ipo.closeDate, ipo.notes, 12);
       const expiredByListing = Boolean(
         ipo.listingDate &&
@@ -166,11 +182,19 @@ export async function listIpos(userId?: string): Promise<IpoLean[]> {
         COALESCE(ui.lots_applied, 0) as "lotsApplied",
         COALESCE(ui.status, 'Available') as status,
         CASE WHEN ui.id IS NOT NULL THEN true ELSE false END as "isApplied",
+        CASE WHEN uw.user_id IS NOT NULL THEN true ELSE false END as "isWatchlisted",
+        uw.created_at as "watchlistedAt",
         ui.allotted_lots as "allottedLots",
         ui.actual_listing_price as "actualListingPrice"
       FROM ipos i
       LEFT JOIN user_ipos ui ON i.id = ui.ipo_id AND ui.user_id = $1
-      WHERE (i.listing_date IS NULL OR i.listing_date >= CURRENT_DATE - INTERVAL '8 days')
+      LEFT JOIN user_watchlist uw ON i.id = uw.ipo_id AND uw.user_id = $1
+      WHERE (
+          i.listing_date IS NULL
+          OR i.listing_date >= CURRENT_DATE - INTERVAL '8 days'
+          OR EXISTS (SELECT 1 FROM user_ipos ui_keep WHERE ui_keep.ipo_id = i.id AND ui_keep.user_id = $1)
+          OR EXISTS (SELECT 1 FROM user_watchlist uw_keep WHERE uw_keep.ipo_id = i.id AND uw_keep.user_id = $1)
+        )
       ORDER BY i.created_at DESC
     `;
     const res = await query(sql, [userId || '00000000-0000-0000-0000-000000000000']);
@@ -192,6 +216,8 @@ export async function listIpos(userId?: string): Promise<IpoLean[]> {
         listingDate: r.listingDate ? new Date(r.listingDate).toISOString() : null,
         status: r.status || 'Available',
         isApplied: Boolean(r.isApplied),
+        isWatchlisted: Boolean(r.isWatchlisted),
+        watchlistedAt: r.watchlistedAt ? new Date(r.watchlistedAt).toISOString() : null,
         category: r.category || 'Mainboard',
         marketStatus: resolvedMarketStatus,
         currentGmp: r.currentGmp !== null ? Number(r.currentGmp) : null,
@@ -214,6 +240,7 @@ export async function listIpos(userId?: string): Promise<IpoLean[]> {
 
   const list: IpoLean[] = [];
   const userMap = userId ? mem.userIpos.get(userId) : null;
+  const watchSet = userId ? mem.watchlist.get(userId) : null;
   for (const i of mem.ipos.values()) {
     const userBid = userMap?.get(i.id);
     list.push({
@@ -222,6 +249,7 @@ export async function listIpos(userId?: string): Promise<IpoLean[]> {
       lotsApplied: userBid ? userBid.lotsApplied : 0,
       status: userBid ? userBid.status : 'Available',
       isApplied: Boolean(userBid),
+      isWatchlisted: Boolean(watchSet?.has(i.id)),
     });
   }
   const sorted = list.sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')));
@@ -485,6 +513,36 @@ export async function setUserIpoApplication(
   } else {
     userMap.delete(ipoId);
   }
+}
+
+export async function setUserWatchlist(
+  userId: string,
+  ipoId: string,
+  watchlisted: boolean
+): Promise<void> {
+  invalidateIpoCache(userId);
+  invalidateIpoCache('public');
+  if (isNeonConnected()) {
+    if (watchlisted) {
+      await query(
+        `INSERT INTO user_watchlist (user_id, ipo_id)
+         VALUES ($1, $2)
+         ON CONFLICT (user_id, ipo_id) DO NOTHING`,
+        [userId, ipoId]
+      );
+    } else {
+      await query(`DELETE FROM user_watchlist WHERE user_id = $1 AND ipo_id = $2`, [userId, ipoId]);
+    }
+    return;
+  }
+
+  let set = mem.watchlist.get(userId);
+  if (!set) {
+    set = new Set();
+    mem.watchlist.set(userId, set);
+  }
+  if (watchlisted) set.add(ipoId);
+  else set.delete(ipoId);
 }
 
 export async function updateIpoStatus(

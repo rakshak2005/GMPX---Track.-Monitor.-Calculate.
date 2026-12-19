@@ -145,6 +145,14 @@ async function initSchema(): Promise<void> {
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
 
+    -- Watchlist entries are independent from applications.
+    CREATE TABLE IF NOT EXISTS user_watchlist (
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      ipo_id UUID NOT NULL REFERENCES ipos(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      PRIMARY KEY (user_id, ipo_id)
+    );
+
     -- Idempotency log so the same email event is never sent twice
     CREATE TABLE IF NOT EXISTS notification_log (
       event_key VARCHAR(255) PRIMARY KEY,
@@ -157,6 +165,8 @@ async function initSchema(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_ipos_listing_date ON ipos(listing_date);
     CREATE INDEX IF NOT EXISTS idx_user_ipos_user_id ON user_ipos(user_id);
     CREATE INDEX IF NOT EXISTS idx_user_ipos_ipo_id ON user_ipos(ipo_id);
+    CREATE INDEX IF NOT EXISTS idx_user_watchlist_user_id ON user_watchlist(user_id);
+    CREATE INDEX IF NOT EXISTS idx_user_watchlist_ipo_id ON user_watchlist(ipo_id);
     CREATE INDEX IF NOT EXISTS idx_gmp_history_ipo_id ON gmp_history(ipo_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_login_events_created_at ON login_events(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_login_events_email ON login_events(email);

@@ -151,6 +151,7 @@ export function AllotmentDeskPage() {
     if (user) {
       await updatePreferences({ pan: p });
     }
+    window.dispatchEvent(new Event('gmpx-pan-updated'));
   };
 
   const handleCheckAllotment = async (ipo: Ipo) => {
@@ -214,7 +215,7 @@ export function AllotmentDeskPage() {
       </div>
 
       {/* PAN Credential & Auto-Poller Status Strip */}
-      <div className="terminal-panel p-4 sm:p-5 space-y-3">
+      <div className="terminal-panel p-4 sm:p-5 space-y-3" data-tour="allotment-pan">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400">

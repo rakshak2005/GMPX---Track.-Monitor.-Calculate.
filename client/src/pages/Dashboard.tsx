@@ -1,16 +1,29 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, RefreshCw, CheckCircle2, BookmarkPlus, Sparkles, TrendingUp, TrendingDown, Clock, Calendar, ArrowUp, ArrowDown, ExternalLink, Activity } from 'lucide-react';
+import { Plus, RefreshCw, CheckCircle2, Bookmark, BookmarkPlus, Sparkles, TrendingUp, TrendingDown, Clock, Calendar, ArrowUp, ArrowDown, ExternalLink, Activity } from 'lucide-react';
 
 import { useIpos, useSummary, useIpoMutations } from '../hooks/useIpos.js';
 import { useGmpAlerts, pushToast } from '../hooks/useAlerts.js';
 import { LiveIndicator } from '../components/LiveIndicator.js';
 import { Sparkline } from '../components/Sparkline.js';
-import { SummaryCard, SkeletonCard } from '../components/SummaryCard.js';
-import { IpoTable, MobileIpoCard, MobileAvailableIpoCard } from '../components/IpoTable.js';
-import { inr, money, pct, timeAgo } from '../utils/format.js';
-import { determineMarketStatus, isClosedExpired } from '../utils/calculations.js';
+import { MobileAvailableIpoCard } from '../components/IpoTable.js';
+import { BookBreakdown } from '../components/BookBreakdown.js';
+import { ActiveIpoBox, IpoSortToggle } from '../components/PersonalIpoBox.js';
+import { inr, money, pct } from '../utils/format.js';
+import { determineMarketStatus } from '../utils/calculations.js';
+import {
+  estimatedGainPerLot,
+  isAppliedIpo,
+  isHiddenFromMarket,
+  isWatchlistedIpo,
+  rowProfit,
+  sortIposByMode,
+  type IpoSortMode,
+} from '../utils/ipoBook.js';
 import type { Ipo } from '../types/ipo.js';
+
+type MarketFilter = 'All' | 'Applied' | 'Watchlist' | 'Open' | 'Upcoming' | 'Closed';
+const MARKET_FILTERS: MarketFilter[] = ['All', 'Applied', 'Watchlist', 'Open', 'Upcoming', 'Closed'];
 
 export function EmptyState() {
   return (
@@ -129,23 +142,24 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
   const { user, updatePreferences } = useAuth();
   const summary = useSummary();
   const ipos = useIpos();
-  const { apply, syncLive } = useIpoMutations();
+  const { apply, watchlist, syncLive } = useIpoMutations();
   useGmpAlerts(ipos.data);
 
   const [flashes, setFlashes] = useState<Record<string, 'up' | 'down'>>({});
-  const [filterMarket, setFilterMarketState] = useState<'All' | 'Open' | 'Upcoming' | 'Closed'>(() => {
+  const [filterMarket, setFilterMarketState] = useState<MarketFilter>(() => {
     const saved = localStorage.getItem('gmpulse_market_filter');
-    return (saved as 'All' | 'Open' | 'Upcoming' | 'Closed') || 'Open';
+    return MARKET_FILTERS.includes(saved as MarketFilter) ? (saved as MarketFilter) : 'Open';
   });
 
   // Sync preference if user is logged in
   useEffect(() => {
-    if (user?.preferences?.marketFilter) {
-      setFilterMarketState(user.preferences.marketFilter as 'All' | 'Open' | 'Upcoming' | 'Closed');
+    const saved = user?.preferences?.marketFilter as MarketFilter | undefined;
+    if (saved && MARKET_FILTERS.includes(saved)) {
+      setFilterMarketState(saved);
     }
   }, [user]);
 
-  const setFilterMarket = (m: 'All' | 'Open' | 'Upcoming' | 'Closed') => {
+  const setFilterMarket = (m: MarketFilter) => {
     setFilterMarketState(m);
     localStorage.setItem('gmpulse_market_filter', m);
     if (user) {
@@ -155,6 +169,9 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
 
   const [filterCategory, setFilterCategory] = useState<'All' | 'Mainboard' | 'SME'>('All');
   const [selectedIpoToApply, setSelectedIpoToApply] = useState<Ipo | null>(null);
+  const [appliedSort, setAppliedSort] = useState<IpoSortMode>('time');
+  const [watchlistSort, setWatchlistSort] = useState<IpoSortMode>('time');
+  const [marketSort, setMarketSort] = useState<IpoSortMode>('time');
   const prevGmp = useRef(new Map<string, number>());
 
   const rows = useMemo(() => ipos.data ?? [], [ipos.data]);
@@ -174,23 +191,44 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
     }
   }, [rows]);
 
-  const appliedRows = useMemo(
-    () => rows.filter((r) => r.isApplied === true || (r.status !== 'Available' && (r.lotsApplied ?? 0) > 0)),
-    [rows],
-  );
-
   const availableRows = useMemo(() => {
-    return rows.filter((r) => {
-      // Automatically hide and purge any IPO where closed date + 4 days has elapsed
-      if (isClosedExpired(r.closeDate, r.notes, 4)) {
+    const filtered = rows.filter((r) => {
+      // Keep applied/watchlisted IPOs in the live market through their listing date.
+      // Once the listing date has passed they move to the My IPO Book page.
+      if (isHiddenFromMarket(r)) {
         return false;
       }
-      const actualMarketStatus = determineMarketStatus(null, r.notes, r.marketStatus);
-      const matchStatus = filterMarket === 'All' || actualMarketStatus === filterMarket;
       const matchCat = filterCategory === 'All' || (r.category || 'Mainboard') === filterCategory;
-      return matchStatus && matchCat;
+      if (!matchCat) return false;
+      if (filterMarket === 'All') return true;
+      if (filterMarket === 'Applied') return isAppliedIpo(r);
+      if (filterMarket === 'Watchlist') return isWatchlistedIpo(r);
+      return determineMarketStatus(null, r.notes, r.marketStatus) === filterMarket;
     });
-  }, [rows, filterMarket, filterCategory]);
+    return sortIposByMode(filtered, marketSort, estimatedGainPerLot);
+  }, [rows, filterMarket, filterCategory, marketSort]);
+
+  const liveRows = useMemo(() => rows.filter((r) => !isHiddenFromMarket(r)), [rows]);
+
+  const activeAppliedRows = useMemo(
+    () =>
+      sortIposByMode(
+        rows.filter((r) => !isHiddenFromMarket(r) && isAppliedIpo(r)),
+        appliedSort,
+        rowProfit,
+      ),
+    [rows, appliedSort],
+  );
+
+  const activeWatchlistRows = useMemo(
+    () =>
+      sortIposByMode(
+        rows.filter((r) => !isHiddenFromMarket(r) && isWatchlistedIpo(r)),
+        watchlistSort,
+        estimatedGainPerLot,
+      ),
+    [rows, watchlistSort],
+  );
 
   const s = summary.data;
   const loading = summary.isLoading || ipos.isLoading;
@@ -225,6 +263,17 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
       {
         onSuccess: () => pushToast('Removed from My IPOs', `${ipo.name} removed from your portfolio`),
         onError: (err) => pushToast('Could not update IPO', err.message),
+      },
+    );
+  };
+
+  const handleWatchlistToggle = (ipo: Ipo) => {
+    const next = !isWatchlistedIpo(ipo);
+    watchlist.mutate(
+      { id: ipo.id, watchlisted: next },
+      {
+        onSuccess: () => pushToast(next ? 'Added to Watchlist' : 'Removed from Watchlist', ipo.name),
+        onError: (err) => pushToast('Could not update watchlist', err.message),
       },
     );
   };
@@ -279,26 +328,26 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
             </div>
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 pt-1">
               <div>
-                <span className="num text-2xl sm:text-3xl font-black text-white">{rows.length}</span>
+                <span className="num text-2xl sm:text-3xl font-black text-white">{liveRows.length}</span>
                 <span className="ml-1.5 text-xs text-slate-400 font-medium">Live IPOs</span>
               </div>
               <div className="flex items-center gap-1 text-emerald-400">
                 <TrendingUp size={16} className="stroke-[2.5]" />
                 <span className="num text-lg sm:text-xl font-bold">
-                  {rows.filter((r) => r.gmpTrend === 'up' || (r.prevGmp != null && (r.currentGmp ?? 0) > r.prevGmp)).length || Math.max(1, Math.round(rows.length * 0.6))}
+                  {liveRows.filter((r) => r.gmpTrend === 'up' || (r.prevGmp != null && (r.currentGmp ?? 0) > r.prevGmp)).length || Math.max(1, Math.round(liveRows.length * 0.6))}
                 </span>
                 <span className="text-xs text-slate-400 font-medium ml-0.5">GMP rising</span>
               </div>
               <div className="flex items-center gap-1 text-red-400">
                 <TrendingDown size={16} className="stroke-[2.5]" />
                 <span className="num text-lg sm:text-xl font-bold">
-                  {rows.filter((r) => r.gmpTrend === 'down' || (r.prevGmp != null && (r.currentGmp ?? 0) < r.prevGmp)).length}
+                  {liveRows.filter((r) => r.gmpTrend === 'down' || (r.prevGmp != null && (r.currentGmp ?? 0) < r.prevGmp)).length}
                 </span>
                 <span className="text-xs text-slate-400 font-medium ml-0.5">GMP falling</span>
               </div>
               <div className="text-xs text-slate-400 font-medium">
                 <span className="num font-bold text-slate-200">
-                  {rows.filter((r) => !r.gmpTrend || r.gmpTrend === 'neutral').length}
+                  {liveRows.filter((r) => !r.gmpTrend || r.gmpTrend === 'neutral').length}
                 </span>{' '}
                 Stable
               </div>
@@ -315,77 +364,42 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
         </div>
       </div>
 
-      {/* PERSONAL PORTFOLIO / MY IPO BOOK COCKPIT */}
-      <div className="terminal-panel p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-white/[0.06] pb-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-white">MY IPO BOOK</h2>
-            <span className="rounded bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-[10px] font-bold text-blue-300">
-              {appliedRows.length} APPLICATIONS
-            </span>
-          </div>
-          {appliedRows.length > 0 && (
-            <Link
-              to="/ipos"
-              className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition inline-flex items-center gap-1"
-            >
-              Manage Book →
-            </Link>
-          )}
-        </div>
+      {/* APPLIED / ALLOTTED / NOT ALLOTTED BREAKDOWN */}
+      <BookBreakdown rows={rows} />
 
-        {/* Portfolio metrics row */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="terminal-subpanel p-3 shadow-inner hover:border-cyan-500/30 transition">
-            <div className="card-label">APPLICATIONS</div>
-            <div className="num text-2xl font-black text-white mt-1">{s?.active ?? appliedRows.length}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Active issues applied</div>
-          </div>
-          <div className="terminal-subpanel p-3 shadow-inner hover:border-blue-500/30 transition">
-            <div className="card-label">CAPITAL BLOCKED</div>
-            <div className="num text-2xl font-black text-slate-100 mt-1">{inr(s?.capital ?? 0)}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Total funds committed</div>
-          </div>
-          <div className="terminal-subpanel p-3 shadow-inner hover:border-emerald-500/30 transition">
-            <div className="card-label">POTENTIAL LISTING GAIN</div>
-            <div className={`num text-2xl font-black mt-1 ${(s?.estProfit ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-              {money(s?.estProfit ?? 0)}
-            </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Est. return based on GMP</div>
-          </div>
-          <div className="terminal-subpanel p-3 shadow-inner hover:border-amber-500/30 transition">
-            <div className="card-label">AWAITING ALLOTMENT</div>
-            <div className="num text-2xl font-black text-amber-300 mt-1">
-              {appliedRows.filter((r) => r.status === 'Applied' || r.status === 'Allotment Pending').length}
-            </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Pending allotment draw</div>
-          </div>
-        </div>
-
-        {/* Applied rows list preview */}
-        {appliedRows.length === 0 ? (
-          <div className="terminal-subpanel border border-dashed border-white/15 p-6 text-center">
-            <div className="text-xs font-semibold text-slate-300">No active applications in your IPO Book</div>
-            <p className="text-[11px] text-slate-400 mt-1 max-w-sm mx-auto">
-              Select an IPO from the Live IPO Market below and click &quot;+ Mark Applied&quot; to track your blocked capital and potential listing gains.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2 pt-1">
-            <div className="hidden md:block">
-              <IpoTable ipos={appliedRows} flashes={flashes} />
-            </div>
-            <div className="grid gap-2 md:hidden">
-              {appliedRows.map((r) => (
-                <MobileIpoCard key={r.id} ipo={r} />
-              ))}
-            </div>
-          </div>
-        )}
+      {/* PERSONAL ACTIVE BOXES ABOVE LIVE MARKET */}
+      <div className="grid gap-3 lg:grid-cols-2" data-tour="personal-boxes">
+        <ActiveIpoBox
+          title="APPLIED IPOS"
+          tone="applied"
+          rows={activeAppliedRows}
+          emptyText="No applied IPOs yet. Mark an IPO as Applied from the live market below."
+          sort={appliedSort}
+          onSortChange={setAppliedSort}
+          getGain={rowProfit}
+          gainLabel="EST. GAIN"
+          onRemove={handleUnapply}
+          removeLabel="Remove application"
+        />
+        <ActiveIpoBox
+          title="WATCHLIST"
+          tone="watchlist"
+          rows={activeWatchlistRows}
+          emptyText="No watchlist IPOs yet. Bookmark an IPO from the live market below."
+          sort={watchlistSort}
+          onSortChange={setWatchlistSort}
+          getGain={estimatedGainPerLot}
+          gainLabel="EST. GAIN / LOT"
+          onRemove={(ipo, e) => {
+            e.stopPropagation();
+            handleWatchlistToggle(ipo);
+          }}
+          removeLabel="Remove from watchlist"
+        />
       </div>
 
       {/* SECTION 3: LIVE IPO MARKET TERMINAL */}
-      <div className="space-y-3 pt-2">
+      <div className="space-y-3 pt-2" data-tour="ipo-market">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -401,7 +415,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
           {/* Terminal Tabs Filter */}
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap pb-0.5">
             <div className="inline-flex rounded-lg bg-black/30 p-0.5 border border-white/[0.08] backdrop-blur-sm max-w-full overflow-x-auto no-scrollbar">
-              {(['All', 'Open', 'Upcoming', 'Closed'] as const).map((m) => (
+              {MARKET_FILTERS.map((m) => (
                 <button
                   key={m}
                   onClick={() => setFilterMarket(m)}
@@ -415,6 +429,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                 </button>
               ))}
             </div>
+            <IpoSortToggle value={marketSort} onChange={setMarketSort} />
             <span className="shrink-0 inline-flex items-center rounded-md bg-cyan-500/10 border border-cyan-500/25 px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase text-cyan-300 shadow-sm">
               MAINBOARD
             </span>
@@ -441,12 +456,13 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
               {availableRows.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="p-8 text-center text-xs text-slate-400">
-                    No active IPOs match the selected filter. Switch between Open / Upcoming.
+                    No active IPOs match the selected filter. Switch between Open / Upcoming / Applied / Watchlist.
                   </td>
                 </tr>
               ) : (
                 availableRows.map((ipo) => {
-                  const isApplied = ipo.isApplied || (ipo.status !== 'Available' && (ipo.lotsApplied ?? 0) > 0);
+                  const isApplied = isAppliedIpo(ipo);
+                  const isWatchlisted = isWatchlistedIpo(ipo);
                   const gmpPos = (ipo.currentGmp ?? 0) >= 0;
                   const currentMarketStatus = determineMarketStatus(null, ipo.notes, ipo.marketStatus);
                   const estimatedLotProfit = ipo.currentGmp != null ? ipo.currentGmp * (ipo.lotSize || 15) : null;
@@ -521,26 +537,39 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                         {ipo.notes ? ipo.notes.replace(/^Bidding:\s*/i, '') : 'Dates TBA'}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {isApplied ? (
-                          <div className="inline-flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-[10px] font-bold text-blue-300">
-                              <CheckCircle2 size={11} /> Applied ({ipo.lotsApplied}L)
-                            </span>
+                        <div className="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                          {isApplied ? (
+                            <div className="inline-flex items-center gap-1">
+                              <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/15 border border-blue-500/30 px-2 py-1 text-[10px] font-bold text-blue-300">
+                                <CheckCircle2 size={11} /> Applied ({ipo.lotsApplied}L)
+                              </span>
+                              <button
+                                onClick={(e) => handleUnapply(ipo, e)}
+                                className="text-[10px] text-slate-400 hover:text-red-400 transition px-1"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          ) : (
                             <button
-                              onClick={(e) => handleUnapply(ipo, e)}
-                              className="text-[10px] text-slate-400 hover:text-red-400 transition"
+                              onClick={() => setSelectedIpoToApply(ipo)}
+                              className="inline-flex items-center gap-1 rounded-md bg-blue-600/20 border border-blue-500/30 px-2.5 py-1 text-xs font-semibold text-blue-300 hover:bg-blue-600/30 transition"
                             >
-                              Remove
+                              <BookmarkPlus size={12} /> Applied
                             </button>
-                          </div>
-                        ) : (
+                          )}
                           <button
-                            onClick={() => setSelectedIpoToApply(ipo)}
-                            className="inline-flex items-center gap-1 rounded-md bg-blue-600/20 border border-blue-500/30 px-2.5 py-1 text-xs font-semibold text-blue-300 hover:bg-blue-600/30 transition"
+                            onClick={() => handleWatchlistToggle(ipo)}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
+                              isWatchlisted
+                                ? 'bg-amber-500/20 border-amber-400/40 text-amber-200 hover:bg-amber-500/30'
+                                : 'bg-[#101521] border-white/10 text-slate-300 hover:text-white hover:border-amber-400/30'
+                            }`}
                           >
-                            <BookmarkPlus size={12} /> Mark Applied
+                            <Bookmark size={12} className={isWatchlisted ? 'fill-amber-300 text-amber-300' : ''} />
+                            {isWatchlisted ? 'Watchlisted' : 'Watchlist'}
                           </button>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -554,7 +583,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
         <div className="grid gap-3 md:hidden">
           {availableRows.length === 0 ? (
             <div className="glass p-6 text-center text-sm text-slate-400">
-              No IPOs match the selected filter. Try switching between Open / Upcoming.
+              No IPOs match the selected filter. Try Open / Upcoming / Applied / Watchlist.
             </div>
           ) : (
             availableRows.map((ipo) => (
@@ -563,6 +592,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                 ipo={ipo}
                 onApply={(selected) => setSelectedIpoToApply(selected)}
                 onUnapply={handleUnapply}
+                onWatchlist={handleWatchlistToggle}
               />
             ))
           )}

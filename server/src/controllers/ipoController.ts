@@ -119,6 +119,22 @@ export const applyIpoHandler = wrap(async (req: any, res) => {
   res.json({ data: { ...updated!, ...derived(updated as unknown as Record<string, unknown>) } });
 });
 
+export const watchlistIpoHandler = wrap(async (req: any, res) => {
+  const { watchlisted = true } = req.body ?? {};
+  const ipo = await getIpo(req.params.id, req.userId);
+  if (!ipo) return res.status(404).json({ error: 'IPO not found.' });
+
+  const userId = req.userId || '00000000-0000-0000-0000-000000000000';
+  const { setUserWatchlist } = await import('../services/ipoStore.js');
+  await setUserWatchlist(userId, req.params.id, Boolean(watchlisted));
+
+  const { broadcastUpdate } = await import('../services/sseService.js');
+  broadcastUpdate('all');
+
+  const updated = await getIpo(req.params.id, req.userId);
+  res.json({ data: { ...updated!, ...derived(updated as unknown as Record<string, unknown>) } });
+});
+
 export const syncLiveHandler = wrap(async (_req, res) => {
   const { syncLiveIpos } = await import('../services/scraperService.js');
   const result = await syncLiveIpos();
@@ -158,13 +174,26 @@ export const deleteIpoHandler = wrap(async (req, res) => {
   res.json({ ok: true });
 });
 
-export const updateStatusHandler = wrap(async (req, res) => {
-  const { status } = req.body ?? {};
+export const updateStatusHandler = wrap(async (req: any, res) => {
+  const { status, allottedLots } = req.body ?? {};
   const allowed = ['Applied', 'Allotment Pending', 'Allotted', 'Not Allotted', 'Refund Pending', 'Listed', 'Sold'];
   if (!allowed.includes(status)) return res.status(400).json({ error: `Status must be one of: ${allowed.join(', ')}` });
-  const updated = await updateIpo(req.params.id, { status });
-  if (!updated) return res.status(404).json({ error: 'IPO not found.' });
-  res.json({ data: { ...updated, ...derived(updated as unknown as Record<string, unknown>) } });
+  const ipo = await getIpo(req.params.id, req.userId);
+  if (!ipo) return res.status(404).json({ error: 'IPO not found.' });
+
+  const lots =
+    allottedLots !== undefined
+      ? Math.max(0, Number(allottedLots) || 0)
+      : status === 'Allotted'
+      ? Math.max(1, ipo.allottedLots || ipo.lotsApplied || 1)
+      : 0;
+  await updateIpoStatus(req.params.id, status, req.userId, lots);
+
+  const { broadcastUpdate } = await import('../services/sseService.js');
+  broadcastUpdate('all');
+
+  const updated = await getIpo(req.params.id, req.userId);
+  res.json({ data: { ...updated!, ...derived(updated as unknown as Record<string, unknown>) } });
 });
 
 export const updateSubscriptionHandler = wrap(async (req, res) => {

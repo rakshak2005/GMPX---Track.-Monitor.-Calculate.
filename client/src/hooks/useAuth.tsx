@@ -15,7 +15,7 @@ export interface User {
   authProvider?: string;
   emailVerified?: boolean;
   preferences: {
-    marketFilter?: 'All' | 'Open' | 'Upcoming' | 'Closed';
+    marketFilter?: 'All' | 'Applied' | 'Watchlist' | 'Open' | 'Upcoming' | 'Closed';
     sort?: string;
     pan?: string;
     alertEmail?: string;

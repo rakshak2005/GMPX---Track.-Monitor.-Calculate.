@@ -1,0 +1,158 @@
+/* Bottom-left reminder to save a PAN for live allotment alerts */
+
+.pan-nudge {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 45;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(330px, calc(100vw - 24px));
+  padding: 12px 28px 12px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(11, 21, 18, 0.12);
+  background: #ffffff;
+  color: #0b1512;
+  box-shadow:
+    0 24px 52px -26px rgba(11, 21, 18, 0.55),
+    0 2px 8px rgba(11, 21, 18, 0.06);
+  animation: panNudgeIn 0.3s ease both;
+}
+
+@keyframes panNudgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Desktop terminal has a 240px sidebar — sit just past it. */
+@media (min-width: 768px) {
+  .pan-nudge {
+    left: 256px;
+    bottom: 18px;
+  }
+}
+
+/* Mobile: clear the fixed bottom navigation bar. */
+@media (max-width: 767px) {
+  .pan-nudge {
+    left: 10px;
+    right: 10px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+}
+
+.pan-nudge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(199, 244, 100, 0.42);
+  border: 1px solid rgba(63, 107, 19, 0.22);
+  color: #3f6b13;
+}
+
+.pan-nudge-copy {
+  min-width: 0;
+}
+
+.pan-nudge-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: #0b1512;
+}
+
+.pan-nudge-text {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #5c6a62;
+}
+
+.pan-nudge-actions {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pan-nudge-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(11, 21, 18, 0.12);
+  background: #c7f464;
+  color: #0b1512;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+.pan-nudge-cta:hover {
+  filter: brightness(0.96);
+}
+.pan-nudge-cta:active {
+  transform: scale(0.97);
+}
+.pan-nudge-cta:focus-visible {
+  outline: 2px solid #3f6b13;
+  outline-offset: 2px;
+}
+
+.pan-nudge-later {
+  border: 0;
+  background: transparent;
+  padding: 5px 6px;
+  border-radius: 6px;
+  color: #5c6a62;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pan-nudge-later:hover {
+  background: rgba(11, 21, 18, 0.06);
+  color: #0b1512;
+}
+
+.pan-nudge-close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #87948d;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pan-nudge-close:hover {
+  background: rgba(11, 21, 18, 0.06);
+  color: #0b1512;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pan-nudge {
+    animation: none !important;
+  }
+}

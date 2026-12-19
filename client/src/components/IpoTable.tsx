@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { TrendingDown, TrendingUp, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Bookmark, BookmarkPlus, CheckCircle2, Minus } from 'lucide-react';
 import type { Ipo } from '../types/ipo.js';
 import { inr, money, pct, timeAgo } from '../utils/format.js';
 import { StatusBadge } from './StatusBadge.js';
@@ -209,12 +209,15 @@ export function MobileAvailableIpoCard({
   ipo,
   onApply,
   onUnapply,
+  onWatchlist,
 }: {
   ipo: Ipo;
   onApply: (ipo: Ipo) => void;
   onUnapply: (ipo: Ipo, e: React.MouseEvent) => void;
+  onWatchlist: (ipo: Ipo) => void;
 }) {
   const isApplied = ipo.isApplied || (ipo.status !== 'Available' && (ipo.lotsApplied ?? 0) > 0);
+  const isWatchlisted = ipo.isWatchlisted === true;
   const gmpPos = (ipo.currentGmp ?? 0) >= 0;
   const currentMarketStatus = ipo.marketStatus || 'Upcoming';
   const estimatedLotProfit = ipo.currentGmp != null ? ipo.currentGmp * (ipo.lotSize || 15) : null;
@@ -298,32 +301,45 @@ export function MobileAvailableIpoCard({
         </div>
       </div>
 
-      {/* Footer Row: Bidding Dates & Action Button */}
+      {/* Footer Row: Bidding Dates & Action Buttons */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/[0.04]">
         <div className="text-[11px] text-slate-400 min-w-0 flex-1">
           {ipo.notes ? ipo.notes.replace(/^Bidding:\s*/i, '') : 'Dates TBA'}
         </div>
         <div className="shrink-0">
-          {isApplied ? (
-            <div className="inline-flex items-center gap-2">
-              <span className="rounded bg-blue-500/20 border border-blue-500/35 px-2.5 py-1 text-[11px] font-bold text-blue-300">
-                Applied ({ipo.lotsApplied}L)
-              </span>
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {isApplied ? (
+              <div className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1 rounded bg-blue-500/20 border border-blue-500/35 px-2 py-1 text-[11px] font-bold text-blue-300">
+                  <CheckCircle2 size={11} /> Applied ({ipo.lotsApplied}L)
+                </span>
+                <button
+                  onClick={(e) => onUnapply(ipo, e)}
+                  className="text-[11px] text-slate-400 hover:text-red-400 active:scale-95 transition px-1.5 py-1.5"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={(e) => onUnapply(ipo, e)}
-                className="text-xs text-slate-400 hover:text-red-400 active:scale-95 transition px-2 py-1.5"
+                onClick={() => onApply(ipo)}
+                className="inline-flex items-center gap-1 rounded-lg bg-blue-600/25 border border-blue-500/40 px-2.5 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-600/35 active:scale-95 transition shadow-sm"
               >
-                Remove
+                <BookmarkPlus size={12} /> Applied
               </button>
-            </div>
-          ) : (
+            )}
             <button
-              onClick={() => onApply(ipo)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600/25 border border-blue-500/40 px-3 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-600/35 active:scale-95 transition shadow-sm"
+              onClick={() => onWatchlist(ipo)}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold active:scale-95 transition shadow-sm ${
+                isWatchlisted
+                  ? 'bg-amber-500/20 border-amber-400/45 text-amber-200 hover:bg-amber-500/30'
+                  : 'bg-[#101521] border-white/10 text-slate-300 hover:text-white hover:border-amber-400/30'
+              }`}
             >
-              + Mark Applied
+              <Bookmark size={12} className={isWatchlisted ? 'fill-amber-300 text-amber-300' : ''} />
+              {isWatchlisted ? 'Watchlisted' : 'Watchlist'}
             </button>
-          )}
+          </div>
         </div>
       </div>
     </div>

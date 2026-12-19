@@ -103,13 +103,8 @@
 
 .fs-intro {
   flex: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
-  align-items: end;
-  gap: clamp(24px, 3.6vw, 56px);
-}
-
-.fs-intro-main {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -143,11 +138,11 @@
 }
 
 .fs-headline {
-  margin: clamp(8px, 1.3vh, 14px) 0 0;
-  font-size: clamp(38px, 4.1vw, 62px);
+  margin: clamp(8px, 1.2vh, 14px) 0 0;
+  font-size: clamp(40px, 5.4vw, 78px);
   font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.058em;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
   color: var(--ink);
 }
 
@@ -207,160 +202,6 @@
   stroke-dashoffset: 0;
 }
 
-.fs-intro-side {
-  min-width: 0;
-}
-
-.fs-sub {
-  margin: 0;
-  max-width: 500px;
-  font-size: clamp(12.5px, 0.98vw, 14.5px);
-  line-height: 1.55;
-  letter-spacing: -0.005em;
-  color: var(--ink-soft);
-}
-
-.fs-intro-row {
-  display: flex;
-  align-items: flex-start;
-  gap: clamp(14px, 1.6vw, 24px);
-  margin-top: clamp(10px, 1.5vh, 16px);
-}
-
-.fs-plain {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-left: 12px;
-  border-left: 2px solid var(--fs-lime-deep);
-}
-
-.fs-plain-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fs-green-text);
-}
-
-.fs-plain p {
-  margin: 5px 0 0;
-  font-size: 11.5px;
-  line-height: 1.48;
-  color: #33453c;
-}
-
-.fs-actions {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.fs-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  height: 44px;
-  padding: 0 5px 0 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(11, 21, 18, 0.9);
-  background: var(--ink);
-  color: #f5f7f3;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  box-shadow: 0 16px 30px -20px rgba(11, 21, 18, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: background 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.28s ease,
-    box-shadow 0.28s ease;
-}
-
-.fs-cta-arrow {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--fs-lime);
-  color: var(--ink);
-  transition: background 0.28s ease, color 0.28s ease, transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.fs-cta:hover {
-  background: var(--fs-lime);
-  border-color: var(--fs-lime);
-  color: var(--ink);
-  box-shadow: 0 18px 34px -18px rgba(143, 216, 60, 0.65);
-  transform: translateY(-1px);
-}
-
-.fs-cta:hover .fs-cta-arrow {
-  background: var(--ink);
-  color: var(--fs-lime);
-  transform: translateX(2px);
-}
-
-.fs-cta:hover .fs-cta-arrow svg {
-  animation: fsArrowNudge 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) infinite alternate;
-}
-
-.fs-cta:active {
-  transform: translateY(0) scale(0.985);
-}
-
-.fs-dev-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding-left: 2px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #55635b;
-  text-decoration: none;
-  transition: color 0.25s ease;
-}
-
-.fs-dev-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  display: inline-grid;
-  place-items: center;
-  background: var(--ink);
-  color: #d3fa8c;
-  font-size: 7.5px;
-  letter-spacing: 0.03em;
-  flex: none;
-}
-
-.fs-dev-text {
-  white-space: nowrap;
-}
-
-.fs-dev-text i {
-  font-style: normal;
-  opacity: 0.55;
-}
-
-.fs-dev-link svg {
-  transition: transform 0.25s ease;
-}
-
-.fs-dev-link:hover {
-  color: var(--fs-green-text);
-}
-
-.fs-dev-link:hover svg {
-  transform: translate(2px, -2px);
-}
-
 /* ----------------------------- shared bits ----------------------------- */
 
 .fs-system {
@@ -368,7 +209,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.56fr) minmax(0, 0.98fr);
   gap: clamp(10px, 0.95vw, 14px);
-  height: clamp(300px, 41.5vh, 420px);
+  height: clamp(300px, 43vh, 480px);
   min-height: 0;
 }
 
@@ -1267,7 +1108,7 @@
   display: grid;
   grid-template-columns: minmax(240px, 290px) minmax(0, 1fr);
   gap: clamp(10px, 0.8vw, 14px);
-  height: clamp(222px, 28.5vh, 296px);
+  height: clamp(240px, 30vh, 340px);
   min-height: 0;
 }
 
@@ -1456,62 +1297,27 @@
   border-radius: inherit;
 }
 
-.fs-ws-panel-head {
-  flex: none;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.fs-ws-panel-copy {
-  min-width: 0;
-}
-
-.fs-ws-panel-kicker {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 7.5px;
-  font-weight: 500;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--fs-green-text);
-}
-
-.fs-ws-panel-head h4 {
-  margin: 3px 0 0;
-  font-size: clamp(16px, 1.35vw, 20px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  color: var(--ink);
-}
-
-.fs-ws-panel-head p {
-  margin: 3px 0 0;
-  font-size: clamp(10.5px, 0.85vw, 12px);
-  line-height: 1.35;
-  color: #5c6b63;
-}
-
-.fs-ws-panel-actions {
+.fs-ws-foot {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-top: 2px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: clamp(7px, 1vh, 10px);
+  padding-top: clamp(6px, 0.9vh, 9px);
+  border-top: 1px solid rgba(11, 21, 18, 0.07);
 }
 
 .fs-ws-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px 0 14px;
+  height: 30px;
+  padding: 0 11px 0 13px;
   border-radius: 999px;
   background: var(--ink);
   color: #f4f8f5;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   letter-spacing: -0.005em;
   text-decoration: none;
@@ -1540,7 +1346,6 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: clamp(7px, 1vh, 10px);
   display: flex;
   align-items: stretch;
 }
@@ -2583,12 +2388,6 @@
   }
 }
 
-@keyframes fsArrowNudge {
-  to {
-    transform: translateX(2.5px);
-  }
-}
-
 /* ----------------------------- tablet landscape / small desktop ----------------------------- */
 
 @media (min-width: 821px) and (max-width: 1120px) {
@@ -2598,40 +2397,7 @@
   }
 
   .fs-headline {
-    font-size: clamp(36px, 4.2vw, 46px);
-  }
-
-  .fs-intro {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: 24px;
-  }
-
-  .fs-sub {
-    font-size: 12px;
-  }
-
-  .fs-intro-row {
-    gap: 12px;
-  }
-
-  .fs-plain p {
-    font-size: 10.5px;
-  }
-
-  .fs-cta {
-    height: 40px;
-    padding-left: 14px;
-    gap: 8px;
-    font-size: 11.5px;
-  }
-
-  .fs-cta-arrow {
-    width: 30px;
-    height: 30px;
-  }
-
-  .fs-dev-link {
-    font-size: 8px;
+    font-size: clamp(34px, 4.2vw, 48px);
   }
 
   .fs-system {
@@ -2832,18 +2598,6 @@
     padding: 9px 12px;
   }
 
-  .fs-ws-panel-head h4 {
-    font-size: 15px;
-  }
-
-  .fs-ws-panel-head p {
-    font-size: 10px;
-  }
-
-  .fs-ws-panel-actions {
-    gap: 6px;
-  }
-
   .fs-ws-link {
     height: 28px;
     padding: 0 9px 0 11px;
@@ -2870,46 +2624,12 @@
     font-size: clamp(30px, 3.3vw, 44px);
   }
 
-  .fs-sub {
-    font-size: 12px;
-  }
-
-  .fs-intro-row {
-    margin-top: 8px;
-  }
-
-  .fs-plain p {
-    font-size: 10.5px;
-    line-height: 1.4;
-  }
-
-  .fs-cta {
-    height: 38px;
-    padding-left: 14px;
-    font-size: 11.5px;
-  }
-
-  .fs-cta-arrow {
-    width: 28px;
-    height: 28px;
-  }
-
-  .fs-dev-link {
-    font-size: 8px;
-  }
-
-  .fs-dev-avatar {
-    width: 21px;
-    height: 21px;
-    font-size: 7px;
-  }
-
   .fs-system {
-    height: clamp(268px, 40vh, 340px);
+    height: clamp(280px, 42vh, 360px);
   }
 
   .fs-workspace {
-    height: clamp(206px, 27vh, 250px);
+    height: clamp(220px, 30vh, 270px);
   }
 
   .fs-core {
@@ -3001,14 +2721,6 @@
     padding: 9px 14px;
   }
 
-  .fs-ws-panel-head h4 {
-    font-size: 15px;
-  }
-
-  .fs-ws-panel-head p {
-    font-size: 10px;
-  }
-
   .fs-ws-link {
     height: 28px;
     font-size: 10px;
@@ -3039,12 +2751,6 @@
     top: -140px;
   }
 
-  .fs-intro {
-    grid-template-columns: 1fr;
-    align-items: start;
-    gap: 12px;
-  }
-
   .fs-kicker {
     font-size: 8.5px;
     letter-spacing: 0.15em;
@@ -3056,63 +2762,12 @@
 
   .fs-headline {
     margin-top: 8px;
-    font-size: clamp(32px, 10.2vw, 44px);
-    line-height: 0.92;
+    font-size: clamp(30px, 9.6vw, 46px);
+    line-height: 0.94;
   }
 
-  .fs-sub {
-    max-width: none;
-    font-size: 12.5px;
-    line-height: 1.5;
-  }
-
-  .fs-intro-row {
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 10px;
-  }
-
-  .fs-plain {
-    width: 100%;
-    padding-left: 11px;
-  }
-
-  .fs-plain p {
-    font-size: 11.5px;
-    line-height: 1.5;
-  }
-
-  .fs-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 8px 10px;
-  }
-
-  .fs-cta {
-    height: 42px;
-    padding: 0 5px 0 16px;
-    gap: 9px;
-    font-size: 12px;
-  }
-
-  .fs-cta-arrow {
-    width: 32px;
-    height: 32px;
-  }
-
-  .fs-dev-link {
-    gap: 6px;
-    font-size: 8.5px;
-  }
-
-  .fs-dev-avatar {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    font-size: 7px;
+  .fs-headline-line {
+    white-space: normal;
   }
 
   .fs-system {
@@ -3426,46 +3081,27 @@
 
   .fs-ws-panel {
     height: auto;
-    padding: 14px;
-  }
-
-  .fs-ws-panel-head {
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .fs-ws-panel-head h4 {
-    margin-top: 4px;
-    font-size: 19px;
-  }
-
-  .fs-ws-panel-head p {
-    margin-top: 4px;
-    font-size: 11.5px;
-  }
-
-  .fs-ws-panel-actions {
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    padding-top: 0;
-    width: 100%;
-    gap: 8px;
-  }
-
-  .fs-ws-panel-actions .fs-demo-tag {
-    font-size: 7px;
-  }
-
-  .fs-ws-link {
-    height: 36px;
-    padding: 0 14px;
-    font-size: 11.5px;
+    padding: 12px;
   }
 
   .fs-ws-preview {
     flex: none;
-    height: 188px;
-    margin-top: 12px;
+    height: 200px;
+  }
+
+  .fs-ws-foot {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .fs-ws-foot .fs-demo-tag {
+    font-size: 7.5px;
+  }
+
+  .fs-ws-link {
+    height: 34px;
+    padding: 0 13px 0 15px;
+    font-size: 11.5px;
   }
 
   .fsp-mini-head {
@@ -3548,11 +3184,7 @@
   }
 
   .fs-headline {
-    font-size: 31px;
-  }
-
-  .fs-dev-text i {
-    display: none;
+    font-size: 30px;
   }
 
   .fs-node-chip {

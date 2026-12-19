@@ -160,6 +160,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ applied, lotsApplied, issuePrice }),
     }),
+  watchlist: (id: string, watchlisted: boolean) =>
+    req<import('../types/ipo.js').Ipo>(`/api/ipos/${id}/watchlist`, {
+      method: 'POST',
+      body: JSON.stringify({ watchlisted }),
+    }),
   syncLive: () => req<{ totalScraped: number; created: number; updated: number; errors: string[] }>('/api/ipos/sync', { method: 'POST' }),
   checkAllotment: (id: string, pan: string) =>
     req<{

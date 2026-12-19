@@ -34,6 +34,7 @@ export function SettingsPage() {
     if (user) {
       await updatePreferences({ pan: p });
     }
+    window.dispatchEvent(new Event('gmpx-pan-updated'));
     setPanSaved(true);
     setTimeout(() => setPanSaved(false), 3500);
   };

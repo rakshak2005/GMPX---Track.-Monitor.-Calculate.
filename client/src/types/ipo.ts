@@ -22,6 +22,8 @@ export interface Ipo {
   listingDate?: string | null;
   status: string;
   isApplied?: boolean;
+  isWatchlisted?: boolean;
+  watchlistedAt?: string | null;
   category?: string;
   marketStatus?: string;
   currentGmp?: number | null;

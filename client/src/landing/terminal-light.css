@@ -369,3 +369,44 @@
   border-color: rgba(63, 107, 19, 0.6) !important;
   box-shadow: 0 0 0 3px rgba(199, 244, 100, 0.28);
 }
+
+/* ---------- form controls on the light canvas ---------- */
+/* The base rule in index.css was written for the old dark terminal and forces
+   near-white text with a transparent fill. On the light theme that made typed
+   values (and select options) invisible. Restore ink-on-white controls. */
+.terminal-app input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.terminal-app select,
+.terminal-app textarea {
+  color: var(--t-ink) !important;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(11, 21, 18, 0.14) !important;
+  border-radius: 8px;
+  caret-color: var(--t-ink);
+  padding: 0.5rem 0.7rem;
+}
+.terminal-app input::placeholder,
+.terminal-app textarea::placeholder {
+  color: #7c8881 !important;
+  opacity: 1;
+}
+.terminal-app input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
+.terminal-app select:focus,
+.terminal-app textarea:focus {
+  border-color: rgba(63, 107, 19, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(199, 244, 100, 0.28);
+  outline: none;
+}
+.terminal-app select option {
+  background: #ffffff;
+  color: var(--t-ink);
+}
+.terminal-app input[type='checkbox'],
+.terminal-app input[type='radio'] {
+  padding: 0;
+  accent-color: var(--t-green);
+}
+/* The base rule's `.terminal-app input` selector out-specifies Tailwind's
+   `pl-8`, so search fields with a leading icon need an explicit padding fix. */
+.terminal-app input.pl-8 {
+  padding-left: 2rem !important;
+}

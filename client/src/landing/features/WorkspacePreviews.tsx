@@ -312,7 +312,7 @@ export function IpoBookPreview() {
       </div>
       <div className="fsp-book-rows">
         {BOOK_ROWS.map((row, index) => (
-          <motion.div key={row.name} className="fsp-book-row" {...rise(reduce, index)}>
+          <motion.div key={`${row.name}-${row.category}`} className="fsp-book-row" {...rise(reduce, index)}>
             <span className="fsp-book-name">
               <i className={`fsp-dot is-${row.tone}`} />
               {row.name}

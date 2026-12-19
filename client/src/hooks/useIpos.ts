@@ -119,9 +119,13 @@ export function useIpoMutations() {
       api.apply(id, applied, lotsApplied, issuePrice),
     onSuccess: (_d, v) => { qc.invalidateQueries({ queryKey: ['ipo', v.id] }); invalidate(); },
   });
+  const watchlist = useMutation({
+    mutationFn: ({ id, watchlisted }: { id: string; watchlisted: boolean }) => api.watchlist(id, watchlisted),
+    onSuccess: (_d, v) => { qc.invalidateQueries({ queryKey: ['ipo', v.id] }); invalidate(); },
+  });
   const syncLive = useMutation({
     mutationFn: api.syncLive,
     onSuccess: invalidate,
   });
-  return { create, update, remove, setStatus, apply, syncLive };
+  return { create, update, remove, setStatus, apply, watchlist, syncLive };
 }

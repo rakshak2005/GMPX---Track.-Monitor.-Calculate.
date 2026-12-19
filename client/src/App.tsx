@@ -17,12 +17,12 @@ import { IntelligencePage } from './landing/pages/IntelligencePage';
 import { PrivacyPage } from './landing/pages/PrivacyPage';
 import { AboutPage } from './landing/pages/AboutPage';
 import { DeveloperPage } from './landing/pages/DeveloperPage';
-import { RequireAuth } from './components/RequireAuth.js';
+import { RequireAuth, AuthLoadingScreen } from './components/RequireAuth.js';
 import { AuthProvider, useAuth } from './hooks/useAuth.js';
 import { SignInModalProvider, useSignInModal } from './hooks/useSignInModal.js';
 import { Dashboard } from './pages/Dashboard.js';
 import { MyIpos } from './pages/MyIpos.js';
-import { GmpTracker, ProfitTracker, SubscriptionPage } from './pages/Sections.js';
+import { GmpTracker, SubscriptionPage } from './pages/Sections.js';
 import { CalendarPage } from './pages/CalendarPage.js';
 import { IpoDetail } from './pages/IpoDetail.js';
 import { SettingsPage } from './pages/SettingsPage.js';
@@ -32,6 +32,7 @@ import { AdminPage } from './pages/AdminPage.js';
 import { AddIpoModal } from './components/IpoModals.js';
 import { useIpoMutations, useRealtimeSync } from './hooks/useIpos.js';
 import { pushToast } from './hooks/useAlerts.js';
+import { getAuthToken } from './services/api.js';
 
 const qc = new QueryClient({
   defaultOptions: {
@@ -46,6 +47,25 @@ function SignInRedirect() {
   const [params] = useSearchParams();
   const next = params.get('next');
   return <Navigate to={`/?auth=1${next ? `&next=${encodeURIComponent(next)}` : ''}`} replace />;
+}
+
+/**
+ * Home route: signed-in visitors skip the marketing page and land on their
+ * dashboard. Guests see the landing page; an `?auth=1` request still opens the
+ * sign-in popup (handled by Shell) and signed-in visitors honour `next`.
+ */
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  const [params] = useSearchParams();
+  const rawNext = params.get('next') || '/dashboard';
+  const next =
+    rawNext.startsWith('/') && !rawNext.startsWith('//') && rawNext !== '/' ? rawNext : '/dashboard';
+
+  /* Only hold the page for guests when a stored session still has to be
+     verified; otherwise show the landing page immediately (no loader flash). */
+  if (loading && getAuthToken()) return <AuthLoadingScreen />;
+  if (user) return <Navigate to={params.get('auth') === '1' ? next : '/dashboard'} replace />;
+  return <Landing />;
 }
 
 function Shell() {
@@ -80,7 +100,7 @@ function Shell() {
       <Routes>
         {/* Marketing site */}
         <Route element={<MarketingLayout />}>
-          <Route index element={<Landing />} />
+          <Route index element={<HomeRoute />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="intelligence" element={<IntelligencePage />} />
           <Route path="privacy" element={<PrivacyPage />} />
@@ -104,7 +124,8 @@ function Shell() {
           <Route path="gmp" element={<GmpTracker />} />
           <Route path="subscription" element={<SubscriptionPage />} />
           <Route path="retail-allotment" element={<RetailAllotmentPage />} />
-          <Route path="profit" element={<ProfitTracker />} />
+          {/* Retired Profit Tracker page: keep old links working by opening My IPO Book. */}
+          <Route path="profit" element={<Navigate to="/ipos" replace />} />
           <Route path="allotment" element={<AllotmentDeskPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="ipo/:id" element={<IpoDetail />} />

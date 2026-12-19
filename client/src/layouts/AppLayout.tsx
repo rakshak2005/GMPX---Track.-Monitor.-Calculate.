@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import {
-  Radio, TrendingUp, BarChart3, BriefcaseBusiness, WalletCards, CalendarDays, Settings2, Menu, X, User, LogIn, LogOut, CheckCircle2, ShieldCheck, ExternalLink, Activity, Users, Globe2, type LucideIcon
+  Radio, TrendingUp, BarChart3, BriefcaseBusiness, CalendarDays, Settings2, Menu, X, User, LogIn, LogOut, CheckCircle2, ShieldCheck, ExternalLink, Activity, Users, Globe2, Compass, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useSignInModal } from '../hooks/useSignInModal.js';
 import { Logo } from '../landing/components/Brand';
+import { GuidedTour, TOUR_START_EVENT } from '../components/GuidedTour.js';
+import { PanNudge } from '../components/PanNudge.js';
 
 interface NavSection {
   title: string;
@@ -17,6 +19,19 @@ const NAV_SECTIONS: NavSection[] = [
     title: 'MARKET',
     items: [
       { to: '/dashboard', label: 'Live IPOs', icon: Radio, end: true },
+    ],
+  },
+  {
+    title: 'MY ACTIVITY',
+    items: [
+      { to: '/ipos', label: 'My IPO Book', icon: BriefcaseBusiness },
+      { to: '/allotment', label: 'Allotment Desk', icon: ShieldCheck, badge: 'IMPORTANT' },
+      { to: '/calendar', label: 'IPO Calendar', icon: CalendarDays },
+    ],
+  },
+  {
+    title: 'MARKET INTELLIGENCE',
+    items: [
       { to: '/gmp', label: 'GMP Pulse', icon: TrendingUp },
       { to: '/subscription', label: 'Subscription', icon: BarChart3 },
       { to: '/retail-allotment', label: 'Retail Chances', icon: Users, badge: 'NEW' },
@@ -27,15 +42,6 @@ const NAV_SECTIONS: NavSection[] = [
         isExternal: true,
         badge: 'LIVE',
       },
-    ],
-  },
-  {
-    title: 'MY ACTIVITY',
-    items: [
-      { to: '/ipos', label: 'My IPO Book', icon: BriefcaseBusiness },
-      { to: '/profit', label: 'Profit Tracker', icon: WalletCards },
-      { to: '/allotment', label: 'Allotment Desk', icon: ShieldCheck },
-      { to: '/calendar', label: 'IPO Calendar', icon: CalendarDays },
     ],
   },
   {
@@ -167,7 +173,7 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
                       to={n.to}
                       end={n.end}
                       className={({ isActive }) =>
-                        `group relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
+                        `group relative flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
                           isActive
                             ? 'bg-gradient-to-r from-blue-600/25 via-blue-500/15 to-transparent text-white font-semibold border border-blue-500/30 shadow-[0_0_15px_rgba(37,99,235,0.2)]'
                             : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
@@ -180,13 +186,26 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
                           {isActive && (
                             <span className="absolute -left-4 top-1.5 bottom-1.5 w-[3.5px] rounded-r bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
                           )}
-                          <n.icon
-                            size={15}
-                            className={`shrink-0 transition-colors ${
-                              isActive ? 'text-cyan-400' : 'text-slate-500 group-hover:text-slate-300'
-                            }`}
-                          />
-                          <span className="truncate">{n.label}</span>
+                          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                            <n.icon
+                              size={15}
+                              className={`shrink-0 transition-colors ${
+                                isActive ? 'text-cyan-400' : 'text-slate-500 group-hover:text-slate-300'
+                              }`}
+                            />
+                            <span className="truncate">{n.label}</span>
+                          </span>
+                          {n.badge && (
+                            <span
+                              className={`shrink-0 rounded border px-1.5 py-0.2 text-[8px] font-bold font-mono ${
+                                n.badge === 'IMPORTANT'
+                                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                                  : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                              }`}
+                            >
+                              {n.badge}
+                            </span>
+                          )}
                         </>
                       )}
                     </NavLink>
@@ -200,6 +219,13 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
 
         {/* Compact User / Status Terminal Area */}
         <div className="mt-auto pt-3 border-t border-white/[0.08]">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(TOUR_START_EVENT))}
+            className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
+          >
+            <Compass size={13} /> Take the tour
+          </button>
           {user ? (
             <div className="terminal-subpanel p-2.5 shadow-md">
               <div className="flex items-center justify-between">
@@ -292,15 +318,15 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
         </NavLink>
 
         <NavLink
-          to="/gmp"
+          to="/allotment"
           className={({ isActive }) =>
             `flex flex-col items-center gap-0.5 rounded-lg px-2.5 py-1 text-[10px] min-w-[50px] transition ${
               isActive ? 'text-blue-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
             }`
           }
         >
-          <TrendingUp size={18} />
-          <span>Pulse</span>
+          <ShieldCheck size={18} />
+          <span>Allotment</span>
         </NavLink>
 
         <NavLink
@@ -384,15 +410,28 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
                           end={n.end}
                           onClick={() => setMobileMenuOpen(false)}
                           className={({ isActive }) =>
-                            `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                            `flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
                               isActive
                                 ? 'bg-blue-500/20 text-blue-300 font-semibold border-l-2 border-blue-500'
                                 : 'text-slate-300 hover:bg-white/5'
                             }`
                           }
                         >
-                          <n.icon size={15} />
-                          <span>{n.label}</span>
+                          <span className="flex items-center gap-2.5">
+                            <n.icon size={15} />
+                            <span>{n.label}</span>
+                          </span>
+                          {n.badge && (
+                            <span
+                              className={`shrink-0 rounded border px-1.5 py-0.2 text-[8px] font-bold font-mono ${
+                                n.badge === 'IMPORTANT'
+                                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                                  : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                              }`}
+                            >
+                              {n.badge}
+                            </span>
+                          )}
                         </NavLink>
                       )
                     )}
@@ -403,6 +442,16 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
             </nav>
 
             <div className="mt-auto border-t border-white/[0.08] pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  window.dispatchEvent(new Event(TOUR_START_EVENT));
+                }}
+                className="mb-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
+              >
+                <Compass size={14} /> Take the tour
+              </button>
               {user ? (
                 <div className="rounded-lg bg-[#101521] border border-white/[0.08] p-2.5">
                   <div className="flex items-center justify-between">
@@ -440,6 +489,8 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
         </div>
       )}
 
+      <PanNudge />
+      <GuidedTour />
       <Toasts />
     </div>
   );

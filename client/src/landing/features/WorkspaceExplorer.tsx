@@ -120,26 +120,16 @@ export function WorkspaceExplorer() {
             exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }}
             transition={{ duration: reduce ? 0 : 0.26, ease: EASE }}
           >
-            <div className="fs-ws-panel-head">
-              <div className="fs-ws-panel-copy">
-                <span className="fs-ws-panel-kicker">
-                  Module {String(active + 1).padStart(2, '0')} · {feature.group}
-                </span>
-                <h4>{feature.title}</h4>
-                <p>{feature.note}</p>
-              </div>
-
-              <div className="fs-ws-panel-actions">
-                <span className="fs-demo-tag is-light">Illustrative preview</span>
-                <Link to={feature.to} className="fs-ws-link">
-                  {feature.cta}
-                  <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
             <div className="fs-ws-preview" aria-hidden="true">
               <Preview />
+            </div>
+
+            <div className="fs-ws-foot">
+              <span className="fs-demo-tag is-light">Illustrative preview</span>
+              <Link to={feature.to} className="fs-ws-link">
+                {feature.cta}
+                <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden="true" />
+              </Link>
             </div>
           </motion.div>
         </AnimatePresence>
