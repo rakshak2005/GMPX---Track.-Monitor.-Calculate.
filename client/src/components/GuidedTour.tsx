@@ -141,6 +141,12 @@ export function GuidedTour() {
     return () => window.clearTimeout(t);
   }, []);
 
+  /* Hide the PAN nudge while the walkthrough overlay is on screen. */
+  useEffect(() => {
+    document.documentElement.classList.toggle('gt-open', open);
+    return () => document.documentElement.classList.remove('gt-open');
+  }, [open]);
+
   /* Allow replaying the tour from the sidebar / mobile menu. */
   useEffect(() => {
     const start = () => {
@@ -196,7 +202,8 @@ export function GuidedTour() {
       }
       if (!scrolled) {
         scrolled = true;
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const tall = el.getBoundingClientRect().height > window.innerHeight * 0.28;
+        el.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
       }
       const r = el.getBoundingClientRect();
       setRect((prev) => {

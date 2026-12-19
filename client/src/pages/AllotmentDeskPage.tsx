@@ -275,7 +275,7 @@ export function AllotmentDeskPage() {
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 transition text-xs font-semibold"
           >
             <Mail size={13} className="text-amber-400" />
-            <span>{gmailAddress ? '✉️ Gmail Alerts: Configured' : '✉️ Configure Gmail Allotment Alerts'}</span>
+            <span>{gmailAddress ? 'Gmail Alerts: Configured' : 'Configure Gmail Allotment Alerts'}</span>
           </button>
         </div>
 

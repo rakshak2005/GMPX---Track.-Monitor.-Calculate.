@@ -7,6 +7,16 @@
   pointer-events: none;
 }
 
+/* Keep the tour target clear of the mobile top bar when scrolled to start. */
+[data-tour] {
+  scroll-margin-top: 84px;
+}
+
+/* The PAN nudge is hidden while the walkthrough is open. */
+.gt-open .pan-nudge {
+  visibility: hidden;
+}
+
 .gt-blocker {
   position: fixed;
   inset: 0;
