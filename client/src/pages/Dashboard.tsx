@@ -22,8 +22,8 @@ import {
 } from '../utils/ipoBook.js';
 import type { Ipo } from '../types/ipo.js';
 
-type MarketFilter = 'All' | 'Applied' | 'Watchlist' | 'Open' | 'Upcoming' | 'Closed';
-const MARKET_FILTERS: MarketFilter[] = ['All', 'Applied', 'Watchlist', 'Open', 'Upcoming', 'Closed'];
+type MarketFilter = 'All' | 'Open' | 'Upcoming' | 'Closed';
+const MARKET_FILTERS: MarketFilter[] = ['All', 'Open', 'Upcoming', 'Closed'];
 
 export function EmptyState() {
   return (
@@ -169,9 +169,9 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
 
   const [filterCategory, setFilterCategory] = useState<'All' | 'Mainboard' | 'SME'>('All');
   const [selectedIpoToApply, setSelectedIpoToApply] = useState<Ipo | null>(null);
-  const [appliedSort, setAppliedSort] = useState<IpoSortMode>('time');
-  const [watchlistSort, setWatchlistSort] = useState<IpoSortMode>('time');
-  const [marketSort, setMarketSort] = useState<IpoSortMode>('time');
+  const [appliedSort, setAppliedSort] = useState<IpoSortMode>('gain');
+  const [watchlistSort, setWatchlistSort] = useState<IpoSortMode>('gain');
+  const [marketSort, setMarketSort] = useState<IpoSortMode>('gain');
   const prevGmp = useRef(new Map<string, number>());
 
   const rows = useMemo(() => ipos.data ?? [], [ipos.data]);
@@ -201,8 +201,6 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
       const matchCat = filterCategory === 'All' || (r.category || 'Mainboard') === filterCategory;
       if (!matchCat) return false;
       if (filterMarket === 'All') return true;
-      if (filterMarket === 'Applied') return isAppliedIpo(r);
-      if (filterMarket === 'Watchlist') return isWatchlistedIpo(r);
       return determineMarketStatus(null, r.notes, r.marketStatus) === filterMarket;
     });
     return sortIposByMode(filtered, marketSort, estimatedGainPerLot);
@@ -456,7 +454,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
               {availableRows.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="p-8 text-center text-xs text-slate-400">
-                    No active IPOs match the selected filter. Switch between Open / Upcoming / Applied / Watchlist.
+                    No active IPOs match the selected filter. Switch between All / Open / Upcoming / Closed.
                   </td>
                 </tr>
               ) : (
@@ -583,7 +581,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
         <div className="grid gap-3 md:hidden">
           {availableRows.length === 0 ? (
             <div className="glass p-6 text-center text-sm text-slate-400">
-              No IPOs match the selected filter. Try Open / Upcoming / Applied / Watchlist.
+              No IPOs match the selected filter. Try All / Open / Upcoming / Closed.
             </div>
           ) : (
             availableRows.map((ipo) => (

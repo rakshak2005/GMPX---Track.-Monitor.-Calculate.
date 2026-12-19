@@ -3,7 +3,7 @@
 .gt-root {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 200;
   pointer-events: none;
 }
 
@@ -265,6 +265,25 @@
 }
 .gt-btn--ghost:hover {
   background: rgba(11, 21, 18, 0.05);
+}
+
+@media (max-width: 767px) {
+  /* Clear the fixed mobile bottom navigation and browser chrome on real phones. */
+  .gt-card {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 96px);
+  }
+  .gt-card--top {
+    top: max(12px, env(safe-area-inset-top, 0px));
+    bottom: auto;
+    max-height: calc(100dvh - 92px);
+  }
+  .gt-card--center {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    max-height: calc(100dvh - 32px);
+  }
 }
 
 @media (max-width: 560px) {

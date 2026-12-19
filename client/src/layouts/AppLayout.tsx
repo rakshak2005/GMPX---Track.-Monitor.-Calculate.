@@ -357,7 +357,7 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
         <div className="fixed inset-0 z-50 flex md:hidden" onClick={() => setMobileMenuOpen(false)}>
           <div className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity" />
           <div
-            className="relative ml-auto flex h-full w-4/5 max-w-xs flex-col bg-[#0b1020] border-l border-white/10 p-5 shadow-2xl"
+            className="relative ml-auto flex h-[100dvh] max-h-[100dvh] w-4/5 max-w-xs flex-col bg-[#0b1020] border-l border-white/10 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
@@ -373,7 +373,7 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
               </button>
             </div>
 
-            <nav className="mt-4 flex-1 space-y-3.5 overflow-y-auto no-scrollbar">
+            <nav className="mt-4 min-h-0 flex-1 space-y-3.5 overflow-y-auto no-scrollbar">
               {NAV_SECTIONS.map((section) => (
                 <div key={section.title}>
                   <div className="px-2 pb-1 text-[9px] font-bold tracking-widest text-slate-500 uppercase">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -103,7 +104,7 @@ const STEPS: TourStep[] = [
     title: 'Track the live marketplace',
     body: 'This is the live IPO marketplace — active and upcoming issues with live GMP, subscription demand, estimated listing price and profit per lot.',
     points: [
-      'Switch between Open, Upcoming, Applied and Watchlist views',
+      'Switch between All, Open, Upcoming and Closed views',
       'Sort by GMP, gain per lot or closing date',
       'Open any IPO to see its full detail page',
     ],
@@ -149,7 +150,6 @@ export function GuidedTour() {
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<SpotRect | null>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
-  const autoHandledUser = useRef<string | null>(null);
   const currentUserRef = useRef(user);
   const updatePreferencesRef = useRef(updatePreferences);
   currentUserRef.current = user;
@@ -170,11 +170,12 @@ export function GuidedTour() {
     }
   }, []);
 
-  /* Auto-start only once per account, after first registration / sign-in. */
+  /* Auto-start only once per account, after first registration / sign-in.
+     (No ref guard here: React StrictMode runs effects twice in dev, and a ref
+     set before the timer fires would cancel the tour on the second run.) */
   useEffect(() => {
     const currentUser = currentUserRef.current;
-    if (!currentUser || autoHandledUser.current === currentUser.id) return;
-    autoHandledUser.current = currentUser.id;
+    if (!currentUser) return;
 
     const pref = currentUser.preferences?.tourCompleted;
     const localDone =
@@ -190,8 +191,6 @@ export function GuidedTour() {
     }
 
     const t = window.setTimeout(() => {
-      markLocalDone(currentUser.id);
-      void updatePreferencesRef.current({ tourCompleted: true }).catch(() => {});
       setIndex(0);
       setOpen(true);
     }, 1100);
@@ -314,13 +313,15 @@ export function GuidedTour() {
   if (!open) return null;
 
   const Icon = step.icon;
+  /* Visible viewport height (mobile browser bars shrink visualViewport). */
+  const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
   /* If the spotlight sits low on a page that cannot scroll further, float the
      card above it so it never covers the feature being explained. */
   const rectBottom = rect ? rect.top + rect.height : 0;
   const cardOnTop =
-    !centered && rect !== null && rect.top > 340 && rectBottom > window.innerHeight - 340;
+    !centered && rect !== null && rect.top > 300 && rectBottom > viewportHeight - 340;
 
-  return (
+  return createPortal(
     <div className="gt-root" role="dialog" aria-modal="true" aria-labelledby="gt-title">
       <div className={centered ? 'gt-blocker gt-blocker--dim' : 'gt-blocker'} aria-hidden="true" />
       {!centered && rect && (
@@ -399,6 +400,7 @@ export function GuidedTour() {
           </div>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
