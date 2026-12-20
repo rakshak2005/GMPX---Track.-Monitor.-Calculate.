@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { didGmpCrossThreshold } from '../src/services/notificationService.js';
-import { formatEmailGmpAlert, formatEmailAllotmentReleasedAlert, formatEmailWelcome } from '../src/services/emailService.js';
+import { formatEmailGmpAlert, formatEmailAllotmentAlert, formatEmailAllotmentReleasedAlert, formatEmailWelcome } from '../src/services/emailService.js';
 
 test('GMP alert fires only when crossing ₹2,500', () => {
   assert.equal(didGmpCrossThreshold(null, 2600), true);
@@ -37,9 +37,30 @@ test('allotment release email is addressed to all users', () => {
     'https://ipo.bigshareonline.com/IPO_Status.html',
   );
 
-  assert.match(mail.subject, /ALLOTMENT RELEASED/);
+  assert.match(mail.subject, /Allotment result declared/);
   assert.match(mail.text, /Bigshare Services/);
-  assert.match(mail.html, /Check Allotment Status/);
+  assert.match(mail.text, /ALLOTTED/);
+  assert.match(mail.text, /NOT ALLOTTED/);
+  assert.doesNotMatch(mail.html, /<!DOCTYPE html>/i);
+});
+
+test('allotment received email is plain text and states ALLOTTED', () => {
+  const mail = formatEmailAllotmentAlert('Test IPO Ltd', 'ALLOTTED', 30, 'Link Intime');
+  assert.match(mail.subject, /Allotment received: Test IPO Ltd/);
+  assert.match(mail.text, /ALLOTTED/);
+  assert.match(mail.text, /allotment received/i);
+  assert.match(mail.text, /Shares allotted: 30/);
+  assert.doesNotMatch(mail.html, /<!DOCTYPE html>/i);
+  assert.doesNotMatch(mail.subject, /🎉/);
+});
+
+test('allotment not received email is plain text and states NOT ALLOTTED', () => {
+  const mail = formatEmailAllotmentAlert('Test IPO Ltd', 'NOT_ALLOTTED', 0, 'Link Intime');
+  assert.match(mail.subject, /Allotment not received: Test IPO Ltd/);
+  assert.match(mail.text, /NOT ALLOTTED/);
+  assert.match(mail.text, /allotment not received/i);
+  assert.match(mail.text, /Shares allotted: 0/);
+  assert.doesNotMatch(mail.html, /<!DOCTYPE html>/i);
 });
 
 test('welcome email contains onboarding details', () => {

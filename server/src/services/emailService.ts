@@ -473,7 +473,8 @@ function renderEmailShell(opts: EmailShellOptions): string {
 // ---------------------------------------------------------------------------
 
 /**
- * Format email HTML and text for allotment alert
+ * Plain-text allotment result email (same simple format as the welcome mail).
+ * States clearly whether the allotment was received or not.
  */
 export function formatEmailAllotmentAlert(
   ipoName: string,
@@ -482,36 +483,39 @@ export function formatEmailAllotmentAlert(
   registrar?: string,
 ): { subject: string; text: string; html: string } {
   const isAllotted = status === 'ALLOTTED';
+  const allottedShares = Number(shares) > 0 ? Number(shares) : undefined;
+  const registrarLine = registrar ? `Registrar: ${registrar}\n` : '';
+
   const subject = isAllotted
-    ? `🎉 [ALLOTTED] ${ipoName} - Official Allotment Confirmed!`
-    : `📢 [UPDATE] ${ipoName} - Allotment Result Declared (Not Allotted)`;
+    ? `Allotment received: ${ipoName}`
+    : `Allotment not received: ${ipoName}`;
 
   const text = isAllotted
-    ? `Congratulations!\n\nYou have been ALLOTTED shares for ${ipoName}.\n\nStatus: ALLOTTED\nShares Allotted: ${shares || 'Standard Lot'}\nRegistrar: ${registrar || 'Official Registrar'}\nMandate/Demat: Shares will be credited to your demat account prior to listing day.\n\nTrack listing gain and live GMP on GMPX Terminal.`
-    : `Allotment Update for ${ipoName}\n\nStatus: NOT ALLOTTED\nShares: 0\nRegistrar: ${registrar || 'Official Registrar'}\nMandate/Lien: UPI mandate bank lien hold will be released automatically within 24-48 hours.\n\nTrack upcoming IPO opportunities on GMPX Terminal.`;
+    ? `Hi,
 
-  const html = renderEmailShell({
-    subject,
-    badge: isAllotted ? '🎉 ALLOTMENT SUCCESS' : '📢 ALLOTMENT NOTICE',
-    badgeColor: isAllotted ? 'green' : 'rose',
-    title: ipoName,
-    subtitle: isAllotted
-      ? 'Your application has been chosen in the registrar lottery draw.'
-      : 'Allotment lottery completed by the issue registrar.',
-    rows: [
-      { label: 'Allotment Status', value: isAllotted ? 'ALLOTTED' : 'NOT ALLOTTED', color: isAllotted ? '#34d399' : '#fb7185' },
-      { label: 'Shares Allotted', value: isAllotted ? `${shares || 'Standard Lot'} Shares` : '0 Shares' },
-      { label: 'Registrar', value: registrar || 'Official Registrar', color: '#38bdf8' },
-      {
-        label: 'Bank / Mandate Action',
-        value: isAllotted ? 'Funds debited • Demat credit pre-listing' : 'Lien unblocked in 24-48 hrs',
-        color: '#cbd5e1',
-      },
-    ],
-    ctaLabel: 'Open Allotment Desk & GMP Terminal',
-    ctaPath: '/allotment',
-    footer: 'This automated alert was dispatched by your Automated Allotment Poller Pipeline.',
-  });
+Your allotment status from the registrar website for ${ipoName} is: ALLOTTED (allotment received).
+
+Shares allotted: ${allottedShares ?? 'Standard lot'}
+${registrarLine}
+The allotted shares will be credited to your demat account before the listing date.
+You can track the live grey market premium and listing details on GMPX.
+
+- GMPX`
+    : `Hi,
+
+Your allotment status from the registrar website for ${ipoName} is: NOT ALLOTTED (allotment not received).
+
+Shares allotted: 0
+${registrarLine}
+No shares were allotted in this issue. Any UPI mandate / bank lien will be released automatically within 24-48 hours.
+You can track upcoming IPOs and live grey market premium on GMPX.
+
+- GMPX`;
+
+  const paragraphs = text.split('\n\n');
+  const html = paragraphs
+    .map((para) => `<p>${esc(para).replace(/\n/g, '<br>')}</p>`)
+    .join('\n');
 
   return { subject, text, html };
 }
@@ -519,6 +523,7 @@ export function formatEmailAllotmentAlert(
 /**
  * Notify every registered user that an IPO's allotment result has been
  * declared/released by the registrar (IPO-level event, not per-user).
+ * Plain-text format like the welcome mail.
  */
 export function formatEmailAllotmentReleasedAlert(
   ipoName: string,
@@ -526,30 +531,26 @@ export function formatEmailAllotmentReleasedAlert(
   allotmentDate?: string | null,
   portalUrl?: string,
 ): { subject: string; text: string; html: string } {
-  const subject = `📣 [ALLOTMENT RELEASED] ${ipoName} - Check Your Allotment Status Now`;
-  const text = `Allotment Released for ${ipoName}\n\nThe registrar has declared the allotment result.\n\nIPO: ${ipoName}\nRegistrar: ${registrar || 'Official Registrar'}\nAllotment Date: ${allotmentDate ? new Date(allotmentDate).toLocaleDateString('en-IN') : 'Declared'}\n\nOpen GMPX Allotment Desk to check your PAN status instantly.\n${portalUrl ? `\nOfficial registrar portal: ${portalUrl}` : ''}`;
+  const subject = `Allotment result declared: ${ipoName}`;
+  const dateLine = allotmentDate
+    ? new Date(allotmentDate).toLocaleDateString('en-IN')
+    : 'Declared';
+  const text = `Hi,
 
-  const html = renderEmailShell({
-    subject,
-    badge: '📣 ALLOTMENT RELEASED',
-    badgeColor: 'cyan',
-    title: ipoName,
-    subtitle: 'The registrar has declared the allotment result. Check your status now.',
-    rows: [
-      { label: 'Event', value: 'Allotment Declared / Released', color: '#38bdf8' },
-      { label: 'Registrar', value: registrar || 'Official Registrar', color: '#38bdf8' },
-      {
-        label: 'Allotment Date',
-        value: allotmentDate ? new Date(allotmentDate).toLocaleDateString('en-IN') : 'Declared',
-      },
-      { label: 'Next Step', value: 'Verify PAN on Allotment Desk', color: '#fbbf24' },
-    ],
-    ctaLabel: 'Check Allotment Status Now',
-    ctaPath: '/allotment',
-    footer: portalUrl
-      ? `Official registrar portal: ${portalUrl}`
-      : 'This automated alert was dispatched by your Automated Allotment Poller Pipeline.',
-  });
+The registrar website has declared the allotment result for ${ipoName}.
+
+Registrar: ${registrar || 'Official Registrar'}
+Allotment date: ${dateLine}
+
+Result: ALLOTTED (allotment received) or NOT ALLOTTED (allotment not received).
+Open the GMPX Allotment Desk with your PAN to see your result.
+${portalUrl ? `\nOfficial registrar portal: ${portalUrl}\n` : ''}
+- GMPX`;
+
+  const html = text
+    .split('\n\n')
+    .map((para) => `<p>${esc(para).replace(/\n/g, '<br>')}</p>`)
+    .join('\n');
 
   return { subject, text, html };
 }
