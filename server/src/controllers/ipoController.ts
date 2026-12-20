@@ -217,6 +217,7 @@ export const checkAllotmentHandler = wrap(async (req: any, res) => {
 
   let emailSent = false;
   let emailRecipient: string | undefined;
+  let broadcastRelease: (() => void) | null = null;
 
   if (result.found && (result.status === 'ALLOTTED' || result.status === 'NOT_ALLOTTED')) {
     const newStatus = result.status === 'ALLOTTED' ? 'Allotted' : 'Not Allotted';
@@ -261,7 +262,14 @@ export const checkAllotmentHandler = wrap(async (req: any, res) => {
         emailSent = mailRes.success;
       }
 
-      await notifyAllotmentReleased(notifiableIpo, result.registrar);
+      // Broadcast the IPO-level release notice to every registered user after
+      // the response is flushed: it fans out to all accounts and must never
+      // delay or time out the applicant's allotment check.
+      broadcastRelease = () => {
+        void notifyAllotmentReleased(notifiableIpo, result.registrar).catch((err) => {
+          console.error('[checkAllotmentHandler] Failed to broadcast allotment release email:', err);
+        });
+      };
     } catch (e) {
       console.error('[checkAllotmentHandler] Failed to dispatch email notification:', e);
     }
@@ -274,6 +282,7 @@ export const checkAllotmentHandler = wrap(async (req: any, res) => {
       emailRecipient,
     },
   });
+  broadcastRelease?.();
 });
 
 
