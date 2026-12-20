@@ -579,6 +579,21 @@ export function AllotmentDeskPage() {
                 </div>
               )}
 
+              {(modalResult.status === 'ALLOTTED' || modalResult.status === 'NOT_ALLOTTED') && (
+                <div className="rounded-lg bg-cyan-500/10 border border-cyan-500/25 p-3 text-[11px] text-cyan-200 space-y-2 mt-2">
+                  <div>
+                    Result saved and moved to My IPO Book. It stays in active tracking through listing date, then moves to Listed history.
+                  </div>
+                  <Link
+                    to="/ipos"
+                    onClick={() => setModalResult(null)}
+                    className="inline-flex items-center gap-1 rounded-md bg-cyan-600/25 border border-cyan-500/40 px-2.5 py-1 text-xs font-bold text-cyan-100 hover:bg-cyan-600/40 transition"
+                  >
+                    Open My IPO Book →
+                  </Link>
+                </div>
+              )}
+
               {modalResult.emailSent && modalResult.emailRecipient && (
                 <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-300 mt-2">
                   <Mail size={14} className="shrink-0 text-emerald-400" />

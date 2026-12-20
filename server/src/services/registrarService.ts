@@ -802,12 +802,22 @@ function knownMappingFor(companyOrIpoName: string): RegistrarKind | null {
   return null;
 }
 
-function rememberDetected(name: string, entry: DetectedRegistrar): void {
+function rememberDetected(
+  name: string,
+  entry: { kind: RegistrarKind | null; label: string; clientId?: string; matchedName?: string },
+): void {
+  if (!entry.kind) return;
+  const stored: DetectedRegistrar = {
+    kind: entry.kind,
+    label: entry.label,
+    clientId: entry.clientId,
+    matchedName: entry.matchedName,
+  };
   const key = normalizeIpoName(name);
-  if (key) detectedRegistrarCache.set(key, entry);
+  if (key) detectedRegistrarCache.set(key, stored);
   if (entry.matchedName) {
     const matchedKey = normalizeIpoName(entry.matchedName);
-    if (matchedKey) detectedRegistrarCache.set(matchedKey, entry);
+    if (matchedKey) detectedRegistrarCache.set(matchedKey, stored);
   }
 }
 

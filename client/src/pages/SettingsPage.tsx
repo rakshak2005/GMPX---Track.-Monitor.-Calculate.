@@ -78,7 +78,7 @@ export function SettingsPage() {
           </span>
         </div>
         <p className="text-xs text-slate-300">
-          Save your 10-character Income Tax Permanent Account Number (PAN). On IPO allotment dates, GMPX automatically checks registrar portals (KFintech, Link Intime, Bigshare) starting from 7:00 PM every 1 minute.
+          Save your 10-character Income Tax Permanent Account Number (PAN). On IPO allotment dates, GMPX automatically checks the single registrar handling each IPO (KFintech, MUFG Intime or Bigshare) starting from 7:00 PM every 1 minute.
         </p>
         <div className="max-w-xs">
           <label className="block text-xs text-slate-400 font-semibold mb-1">

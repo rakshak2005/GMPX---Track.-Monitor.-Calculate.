@@ -123,7 +123,7 @@ export function MyIpos() {
           </span>
         </div>
         <p className="text-xs text-slate-400 mt-1">
-          Track applied IPOs, watchlist, allotment draws, capital exposure, and listing gains
+          Track applied IPOs, watchlist, allotment draws, capital exposure, and listing gains. Completed results move here from the Allotment Desk and stay in active tracking through listing date.
         </p>
       </div>
 
