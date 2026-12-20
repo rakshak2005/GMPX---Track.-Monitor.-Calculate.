@@ -8,7 +8,7 @@ const PAN_KEY = 'gmpx_investor_pan';
 
 interface Settings { refreshInterval: number; currency: string; theme: string; notifications: boolean; gmpAbove: string; gmpMove: string; subAbove: string; demoMode: boolean }
 
-const DEFAULTS: Settings = { refreshInterval: 3, currency: 'INR', theme: 'Dark', notifications: true, gmpAbove: '', gmpMove: '', subAbove: '', demoMode: false };
+const DEFAULTS: Settings = { refreshInterval: 5, currency: 'INR', theme: 'Dark', notifications: true, gmpAbove: '', gmpMove: '', subAbove: '', demoMode: false };
 
 function load(): Settings {
   try { const raw = localStorage.getItem(KEY); if (raw) return { ...DEFAULTS, ...JSON.parse(raw) }; } catch { /* ignore */ }
@@ -127,7 +127,7 @@ export function SettingsPage() {
               className="w-full text-xs bg-[#090D17] border border-white/[0.08]"
             />
             <span className="mt-1 block text-[10px] text-slate-500">
-              Frontend polls every 3 min by default. Backend rate-limits at 60s.
+              Frontend polls every minute. Live pulses refresh by default every 5 minutes (min 60s).
             </span>
           </div>
 

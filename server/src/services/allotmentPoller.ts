@@ -1,5 +1,5 @@
 import { listIpos, updateIpoStatus } from './ipoStore.js';
-import { checkIpoAllotment } from './registrarService.js';
+import { checkIpoAllotment, extractRegistrarFromNotes } from './registrarService.js';
 import { notifyAllotmentReleased, notifyAllotmentResult } from './notificationService.js';
 import { query } from '../config/db.js';
 import { env } from '../config/env.js';
@@ -36,6 +36,22 @@ export function isTodayOrPastIst(dateStr: string | null | undefined): boolean {
   const targetDay = targetIst.toISOString().slice(0, 10);
 
   return targetDay <= nowDay;
+}
+
+/**
+ * True once the listing day (IST calendar day) is over. Completed/listed
+ * applications are shown in My IPO Book and no longer need polling.
+ */
+export function isListingDayPassedIst(dateStr: string | null | undefined): boolean {
+  if (!dateStr) return false;
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return false;
+
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const nowDay = new Date(Date.now() + istOffsetMs).toISOString().slice(0, 10);
+  const listingDay = new Date(d.getTime() + istOffsetMs).toISOString().slice(0, 10);
+
+  return listingDay < nowDay;
 }
 
 /**
@@ -85,12 +101,14 @@ export async function runAllotmentPollCycle(): Promise<void> {
         (ipo) =>
           (ipo.isApplied || (ipo.lotsApplied ?? 0) > 0) &&
           (ipo.status === 'Applied' || ipo.status === 'Allotment Pending') &&
+          !isListingDayPassedIst(ipo.listingDate) &&
           (isTodayOrPastIst(ipo.allotmentDate) || !ipo.allotmentDate || (ipo.closeDate && isTodayOrPastIst(ipo.closeDate)) || ipo.marketStatus === 'Closed'),
       );
 
       for (const ipo of candidates) {
         console.log(`[allotment-poller] Checking allotment for ${ipo.name} (user=${userId}, PAN=${target.pan})...`);
-        const result = await checkIpoAllotment(ipo.companyName || ipo.name, target.pan);
+        const knownRegistrar = extractRegistrarFromNotes(ipo.notes);
+        const result = await checkIpoAllotment(ipo.companyName || ipo.name, target.pan, knownRegistrar);
 
         if (result.found && (result.status === 'ALLOTTED' || result.status === 'NOT_ALLOTTED')) {
           const newStatus = result.status === 'ALLOTTED' ? 'Allotted' : 'Not Allotted';

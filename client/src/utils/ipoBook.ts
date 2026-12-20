@@ -12,6 +12,19 @@ export function isWatchlistedIpo(ipo: Ipo): boolean {
   return ipo.isWatchlisted === true;
 }
 
+const ALLOTMENT_QUEUE_STATUSES = new Set(['Applied', 'Allotment Pending']);
+
+/**
+ * Allotment Desk only holds applications still awaiting a result and not yet
+ * past their listing day. Once a result is in (Allotted / Not Allotted) or the
+ * listing day is over, the application lives in My IPO Book instead.
+ */
+export function isAllotmentQueueIpo(ipo: Ipo, now = Date.now()): boolean {
+  if (!isAppliedIpo(ipo)) return false;
+  if (isListingPassed(ipo, now)) return false;
+  return ALLOTMENT_QUEUE_STATUSES.has(ipo.status);
+}
+
 /** True once the listing day (local calendar day) is over. */
 export function isListingPassed(ipo: Pick<Ipo, 'listingDate'>, now = Date.now()): boolean {
   if (!ipo.listingDate) return false;

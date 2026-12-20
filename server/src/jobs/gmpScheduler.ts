@@ -21,7 +21,7 @@ export function startGmpScheduler(): void {
   }, 2000);
 
   timer = setInterval(async () => {
-    console.log(`[scheduler] Running periodic 10-min live IPO sync...`);
+    console.log(`[scheduler] Running periodic ${env.GMP_REFRESH_INTERVAL / 60}-min live IPO sync...`);
     try {
       const { cleanupExpiredIpos } = await import('../services/ipoStore.js');
       await cleanupExpiredIpos(true);

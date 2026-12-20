@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ShieldCheck, Clock, RefreshCw, CheckCircle2, XCircle, Search, AlertCircle, ExternalLink, Copy, Check, MessageSquare, Send, Mail } from 'lucide-react';
+import { ShieldCheck, Clock, RefreshCw, CheckCircle2, XCircle, Search, AlertCircle, ExternalLink, Mail } from 'lucide-react';
 
 import { useIpos } from '../hooks/useIpos.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { api } from '../services/api.js';
 import { inr, fmtDate } from '../utils/format.js';
+import { isAllotmentQueueIpo, isAppliedIpo } from '../utils/ipoBook.js';
 import type { Ipo } from '../types/ipo.js';
+
+type RegistrarIssues = Awaited<ReturnType<typeof api.getRegistrarIssues>>;
 
 interface CheckResultModal {
   ipoName: string;
@@ -28,15 +31,19 @@ interface CheckResultModal {
 function getRegistrarPortal(registrarName?: string | null): { name: string; url: string } {
   const r = (registrarName || '').toLowerCase();
   if (r.includes('kfin')) {
-    return { name: 'KFin Technologies', url: 'https://ipostatus.kfintech.com/' };
+    return { name: 'KFin Technologies (KFintech)', url: 'https://ipostatus.kfintech.com/' };
   }
   if (r.includes('bigshare')) {
     return { name: 'Bigshare Services', url: 'https://ipo.bigshareonline.com/IPO_Status.html' };
   }
   if (r.includes('mufg') || r.includes('link intime') || r.includes('linkintime')) {
-    return { name: 'MUFG Intime India', url: 'https://in.mpms.mufg.com/Initial_Offer/public-issues.html' };
+    return { name: 'MUFG Intime India (Link Intime)', url: 'https://in.mpms.mufg.com/Initial_Offer/public-issues.html' };
   }
-  return { name: registrarName || 'Registrar Portal', url: 'https://in.mpms.mufg.com/Initial_Offer/public-issues.html' };
+  const label = (registrarName || '').trim();
+  if (label && !/tba|unknown/i.test(label) && !label.includes('/')) {
+    return { name: label, url: '' };
+  }
+  return { name: 'Registrar TBA', url: '' };
 }
 
 function normalizeIpoName(name: string): string {
@@ -62,13 +69,25 @@ function isNameMatch(siteName: string, registrarName: string): boolean {
   return matchCount / aTokens.length >= 0.6 || matchCount / bTokens.length >= 0.6;
 }
 
+function resolveDisplayRegistrar(ipo: Ipo, issues?: RegistrarIssues): { name: string; url: string } {
+  const stored = (ipo.registrar || '').trim();
+  const ambiguous = /tba|unknown/i.test(stored) || (stored.includes('/') && !stored.includes('NCD'));
+  let label = stored && !ambiguous ? stored : '';
+  if (!label && issues) {
+    const target = ipo.companyName || ipo.name;
+    if (issues.kfintech?.some((x) => isNameMatch(target, x.name))) label = 'KFin Technologies (KFintech)';
+    else if (issues.mufg?.some((x) => isNameMatch(target, x.name))) label = 'MUFG Intime India (Link Intime)';
+    else if (issues.bigshare?.some((x) => isNameMatch(target, x.name))) label = 'Bigshare Services';
+  }
+  return getRegistrarPortal(label);
+}
+
 export function AllotmentDeskPage() {
   const { user, updatePreferences } = useAuth();
   const qc = useQueryClient();
   const { data: ipos, isLoading } = useIpos('?appliedOnly=true');
 
   const [pan, setPan] = useState(() => user?.preferences?.pan || localStorage.getItem('gmpx_investor_pan') || '');
-  const [copiedPan, setCopiedPan] = useState(false);
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [modalResult, setModalResult] = useState<CheckResultModal | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -136,15 +155,6 @@ export function AllotmentDeskPage() {
   };
 
 
-  const handleCopyPan = (textToCopy?: string) => {
-    const val = textToCopy || pan.trim().toUpperCase();
-    if (val) {
-      navigator.clipboard.writeText(val);
-      setCopiedPan(true);
-      setTimeout(() => setCopiedPan(false), 2500);
-    }
-  };
-
   const handleSavePan = async () => {
     const p = pan.trim().toUpperCase();
     localStorage.setItem('gmpx_investor_pan', p);
@@ -194,7 +204,10 @@ export function AllotmentDeskPage() {
     }
   };
 
-  const appliedList = (ipos || []).filter((i) => i.isApplied || (i.lotsApplied ?? 0) > 0);
+  // Only applications still awaiting allotment stay in the desk queue. Completed
+  // results (and anything past its listing day) live in My IPO Book.
+  const appliedList = (ipos || []).filter((i) => isAllotmentQueueIpo(i));
+  const movedCount = (ipos || []).filter((i) => isAppliedIpo(i) && !isAllotmentQueueIpo(i)).length;
   const filtered = appliedList.filter((i) =>
     i.name.toLowerCase().includes(search.toLowerCase()) || (i.companyName ?? '').toLowerCase().includes(search.toLowerCase()),
   );
@@ -210,7 +223,7 @@ export function AllotmentDeskPage() {
           </span>
         </div>
         <p className="text-xs text-slate-400 mt-1">
-          Automated registrar checking (KFintech, Link Intime, Bigshare) • Polls every 1 min from 7:00 PM on allotment dates
+          One registrar per IPO (KFintech, MUFG Intime, or Bigshare) • Polls every 1 min from 7:00 PM on allotment dates • Completed results move to My IPO Book
         </p>
       </div>
 
@@ -266,7 +279,7 @@ export function AllotmentDeskPage() {
             </span>
             <span className="text-slate-600 hidden sm:inline">•</span>
             <span className="text-slate-400 hidden sm:inline">
-              Supported: KFintech, Link Intime, Bigshare
+              Supported: KFintech, MUFG Intime, Bigshare
             </span>
           </div>
 
@@ -293,7 +306,7 @@ export function AllotmentDeskPage() {
             </div>
 
             <p className="text-[11px] text-slate-300 leading-relaxed">
-              Receive real-time allotment alerts directly to your inbox the moment registrars (KFintech, Link Intime, Bigshare) declare your allotment results.
+              Receive real-time allotment alerts directly to your inbox the moment the registrar handling your IPO (KFintech, MUFG Intime, or Bigshare) declares your allotment result.
             </p>
 
             {/* Gmail Card */}
@@ -358,7 +371,18 @@ export function AllotmentDeskPage() {
       {/* Applied IPO Allotment Feed */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="card-label">APPLICATIONS IN ALLOTMENT QUEUE ({filtered.length})</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="card-label">APPLICATIONS IN ALLOTMENT QUEUE ({filtered.length})</div>
+            {movedCount > 0 && (
+              <Link
+                to="/ipos"
+                className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 transition"
+                title="Allotted, Not Allotted and listed applications move to My IPO Book"
+              >
+                {movedCount} completed / listed in My IPO Book →
+              </Link>
+            )}
+          </div>
           <div className="relative max-w-xs w-full">
             <input
               placeholder="Search active issues..."
@@ -374,11 +398,21 @@ export function AllotmentDeskPage() {
           <div className="terminal-panel p-6"><div className="skeleton h-36 w-full" /></div>
         ) : filtered.length === 0 ? (
           <div className="terminal-panel p-8 text-center text-xs text-slate-400 space-y-2">
-            <div className="font-bold text-slate-200 text-sm">No Active Applications to Verify</div>
+            <div className="font-bold text-slate-200 text-sm">
+              {movedCount > 0 ? 'Allotment Queue Cleared' : 'No Active Applications to Verify'}
+            </div>
             <p className="max-w-md mx-auto text-slate-400">
-              Apply for IPOs from the Live Market to automatically verify allotment status and monitor registrar drops.
+              Apply for IPOs from the Live Market to verify allotment. Completed results move to My IPO Book — tracked there until listing date, then listed as history.
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex items-center justify-center gap-2 flex-wrap">
+              {movedCount > 0 && (
+                <Link
+                  to="/ipos"
+                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600/20 border border-emerald-500/30 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-600/30 transition"
+                >
+                  Open My IPO Book →
+                </Link>
+              )}
               <Link
                 to="/dashboard"
                 className="inline-flex items-center gap-1 rounded-md bg-blue-600/20 border border-blue-500/30 px-3 py-1.5 text-xs font-semibold text-blue-300 hover:bg-blue-600/30 transition"
@@ -393,6 +427,7 @@ export function AllotmentDeskPage() {
               const isAllotted = ipo.status === 'Allotted';
               const isNotAllotted = ipo.status === 'Not Allotted';
               const isChecking = checkingId === ipo.id;
+              const portal = resolveDisplayRegistrar(ipo, regIssues);
 
               return (
                 <div
@@ -427,88 +462,35 @@ export function AllotmentDeskPage() {
 
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
                       <span className="text-slate-400">Registrar:</span>
-                      {(() => {
-                        const portal = getRegistrarPortal(ipo.registrar);
-                        const isBigshareReleased = Boolean(
-                          regIssues?.bigshare?.some((b) => isNameMatch(ipo.companyName || ipo.name, b.name))
-                        );
-
-                        return (
-                          <div className="flex items-center gap-2">
-                            <a
-                              href={portal.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 hover:border-cyan-400/60 hover:text-cyan-200 px-2 py-0.5 rounded text-[11px] transition shadow-sm"
-                              title={`Open official ${portal.name} allotment portal`}
-                            >
-                              <span>🏛️ {ipo.registrar || portal.name}</span>
-                              <ExternalLink size={10} className="opacity-70" />
-                            </a>
-
-                            {isBigshareReleased && (
-                              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.3)] animate-pulse">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                                ALLOTMENT RELEASED ON BIGSHARE
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })()}
+                      {portal.url ? (
+                        <a
+                          href={portal.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 hover:border-cyan-400/60 hover:text-cyan-200 px-2 py-0.5 rounded text-[11px] transition shadow-sm"
+                          title={`Open official ${portal.name} allotment portal`}
+                        >
+                          <span>🏛️ {portal.name}</span>
+                          <ExternalLink size={10} className="opacity-70" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-300 bg-white/[0.04] border border-white/10 px-2 py-0.5 rounded text-[11px]">
+                          <span>🏛️ {portal.name}</span>
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {(() => {
-                      const portal = getRegistrarPortal(ipo.registrar);
-                      const isBigshareOnly = portal.name.includes('Bigshare');
-                      const isBigshareReleased = Boolean(
-                        regIssues?.bigshare?.some((b) => isNameMatch(ipo.companyName || ipo.name, b.name))
-                      );
-
-                      if (isBigshareOnly) {
-                        return (
-                          <div className="flex items-center gap-2 w-full sm:w-auto">
-                            <a
-                              href={portal.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => handleCopyPan()}
-                              className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-bold text-white shadow-md transition active:scale-95 ${
-                                isBigshareReleased
-                                  ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:brightness-110 shadow-[0_0_15px_rgba(16,185,129,0.35)] ring-1 ring-emerald-400'
-                                  : 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500'
-                              }`}
-                              title="Copies your PAN to clipboard and opens official verification server"
-                            >
-                              <ExternalLink size={13} />
-                              <span>
-                                {isBigshareReleased ? '⚡ Allotment Released! Query on Bigshare' : 'Query on Bigshare (Auto-Copies PAN)'}
-                              </span>
-                            </a>
-                            <button
-                              onClick={() => handleCopyPan()}
-                              className="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-cyan-300 bg-white/5 border border-white/10 px-2 py-2 rounded-md transition"
-                              title="Copy PAN to clipboard"
-                            >
-                              {copiedPan ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                              <span>{copiedPan ? 'Copied' : 'Copy PAN'}</span>
-                            </button>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <button
-                          onClick={() => handleCheckAllotment(ipo)}
-                          disabled={isChecking}
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-bold text-white shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-50"
-                        >
-                          <RefreshCw size={13} className={isChecking ? 'animate-spin' : ''} />
-                          {isChecking ? 'Checking Registrar...' : 'Check Allotment Now'}
-                        </button>
-                      );
-                    })()}
+                    <button
+                      onClick={() => handleCheckAllotment(ipo)}
+                      disabled={isChecking}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-bold text-white shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-50"
+                      title={`Check allotment on ${portal.name}`}
+                    >
+                      <RefreshCw size={13} className={isChecking ? 'animate-spin' : ''} />
+                      {isChecking ? 'Checking Registrar...' : 'Check Allotment Now'}
+                    </button>
                   </div>
                 </div>
               );

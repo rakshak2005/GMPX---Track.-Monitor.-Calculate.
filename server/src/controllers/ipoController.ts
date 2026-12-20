@@ -5,7 +5,14 @@ import {
   createIpo, deleteIpo, getIpo, getSubHistory, listIpos, updateIpo, updateIpoStatus,
 } from '../services/ipoStore.js';
 import { refreshGmpForIpo } from '../services/gmpService.js';
-import { checkIpoAllotment, getKfintechIpos, getMufgIpos, getBigshareIpos } from '../services/registrarService.js';
+import {
+  checkIpoAllotment,
+  extractRegistrarFromNotes,
+  getBigshareIpos,
+  getKfintechIpos,
+  getMufgIpos,
+  guessRegistrarName,
+} from '../services/registrarService.js';
 
 const wrap = (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>) =>
   (req: Request, res: Response, next: NextFunction) => fn(req, res, next).catch(next);
@@ -28,27 +35,7 @@ export const registrarActiveIssuesHandler = wrap(async (_req, res) => {
 const ALLOWED_SORT = new Set(['gmp', 'gmpPct', 'profit', 'subscription', 'listingDate', 'investment', 'createdAt', 'name']);
 
 function getRegistrarName(name: string, notes?: string): string {
-  if (notes) {
-    const m = notes.match(/Registrar:\s*([^\n;]+)/i);
-    if (m && m[1].trim()) return m[1].trim();
-  }
-  const norm = (name || '').toLowerCase();
-  if (
-    norm.includes('rentomojo') ||
-    norm.includes('ss retail') ||
-    norm.includes('century') ||
-    norm.includes('lcc') ||
-    norm.includes('steamhouse')
-  ) {
-    return 'KFin Technologies (KFintech)';
-  }
-  if (norm.includes('jindal') || norm.includes('apana') || norm.includes('vinod')) {
-    return 'Bigshare Services';
-  }
-  if (norm.includes('pranav') || norm.includes('prasol') || norm.includes('klm') || norm.includes('kosamattam') || norm.includes('mufg')) {
-    return 'MUFG Intime India (Link Intime)';
-  }
-  return 'KFintech / MUFG Intime';
+  return guessRegistrarName(name, notes) || 'Registrar TBA';
 }
 
 function derived(ipo: Record<string, unknown>) {
@@ -225,7 +212,8 @@ export const checkAllotmentHandler = wrap(async (req: any, res) => {
     return res.status(400).json({ error: 'Valid 10-character PAN is required to check allotment.' });
   }
 
-  const result = await checkIpoAllotment(ipo.companyName || ipo.name, pan);
+  const knownRegistrar = extractRegistrarFromNotes(ipo.notes);
+  const result = await checkIpoAllotment(ipo.companyName || ipo.name, pan, knownRegistrar);
 
   let emailSent = false;
   let emailRecipient: string | undefined;

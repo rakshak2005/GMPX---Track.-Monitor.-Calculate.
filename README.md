@@ -13,12 +13,12 @@ Backend GMP Service (Express + providers)
         ↓
 MongoDB (or in-memory fallback if no URI)
         ↓
-Frontend API (React Query, 3-min polling)
+Frontend API (React Query, 1-min polling)
         ↓
 Dashboard
 ```
 
-- `server/` — Node.js + Express + TypeScript + Mongoose. GMP provider abstraction, 3-minute scheduler, GMP/subscription history, dashboard summary, calendar APIs.
+- `server/` — Node.js + Express + TypeScript + Mongoose. GMP provider abstraction, 5-minute scheduler, GMP/subscription history, dashboard summary, calendar APIs.
 - `client/` — React + Vite + TypeScript + Tailwind + Recharts + TanStack Query + Lucide icons.
 
 ## Prerequisites
@@ -58,7 +58,7 @@ See `.env.example`:
 | `GMP_API_URL` | `` | Primary provider endpoint |
 | `GMP_API_KEY` | `` | Primary provider key (never commit) |
 | `GMP_FALLBACK_URL` | `` | Fallback provider endpoint |
-| `GMP_REFRESH_INTERVAL` | `180` | Seconds between GMP refreshes (min 60) |
+| `GMP_REFRESH_INTERVAL` | `300` | Seconds between GMP refreshes (min 60) |
 | `JWT_SECRET` | `` | Reserved for future auth (optional login) |
 | `CLIENT_URL` | `http://localhost:5173` | CORS origin |
 | `SEED_DEMO` | `true` | Seed `SS Retail — Demo`, `Hero Motors — Demo` when store is empty (dev only) |
@@ -88,7 +88,7 @@ interface GmpProvider {
 - `FallbackGmpProvider` — same shape against `GMP_FALLBACK_URL`.
 - `MockGmpProvider` — deterministic simulated walk (clearly labelled demo). Never used when a real provider is configured.
 
-Backend caches per-IPO (`lastGmpFetchAt`) and only refetches when older than `GMP_REFRESH_INTERVAL`. Frontend polls `/api/ipos` every 3 minutes; no full-page reload.
+Backend caches per-IPO (`lastGmpFetchAt`) and only refetches when older than `GMP_REFRESH_INTERVAL` (5 minutes by default). Frontend polls `/api/ipos` every minute and also listens to live SSE updates; no full-page reload.
 
 If provider fails: previous valid GMP is preserved, response includes `gmpStale: true`, UI shows "Data temporarily unavailable / Last successful update".
 

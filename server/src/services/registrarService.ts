@@ -1,4 +1,5 @@
 import https from 'node:https';
+import http2 from 'node:http2';
 import crypto from 'node:crypto';
 
 export interface AllotmentResult {
@@ -21,10 +22,40 @@ export interface RegistrarIpoOption {
   registrar: string;
 }
 
+export type RegistrarKind = 'kfin' | 'mufg' | 'bigshare';
+
+export const REGISTRAR_LABELS: Record<RegistrarKind, string> = {
+  kfin: 'KFin Technologies (KFintech)',
+  mufg: 'MUFG Intime India (Link Intime)',
+  bigshare: 'Bigshare Services',
+};
+
+export interface ResolvedRegistrar {
+  kind: RegistrarKind | null;
+  label: string;
+  clientId?: string;
+  matchedName?: string;
+  listed: boolean;
+}
+
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
 // In-memory cache of registrar active IPO lists with 2-minute TTL
 let kfinCache: { timestamp: number; ipos: { clientId: string; name: string }[] } | null = null;
 let mufgCache: { timestamp: number; ipos: { clientId: string; name: string }[] } | null = null;
 let bigshareCache: { timestamp: number; ipos: { clientId: string; name: string }[] } | null = null;
+
+interface DetectedRegistrar {
+  kind: RegistrarKind;
+  label: string;
+  clientId?: string;
+  matchedName?: string;
+}
+
+// Remembers the single registrar resolved for an IPO so list rendering can show
+// the same registrar even before the next live sync writes it into notes.
+const detectedRegistrarCache = new Map<string, DetectedRegistrar>();
 
 function postJson(url: string, postData: Record<string, unknown>, extraHeaders: Record<string, string> = {}): Promise<{ statusCode?: number; data?: any; body?: string; headers: any }> {
   return new Promise((resolve, reject) => {
@@ -66,6 +97,152 @@ function postJson(url: string, postData: Record<string, unknown>, extraHeaders: 
   });
 }
 
+/**
+ * Bigshare fronted by AWS ELB rejects HTTP/1.1 POSTs; its own status page talks
+ * to FetchIpodetails over HTTP/2. Use Node's http2 client for the lookup API.
+ */
+function postHttp2Json(
+  url: string,
+  postData: Record<string, unknown>,
+  extraHeaders: Record<string, string> = {},
+  timeoutMs = 8000,
+): Promise<{ statusCode: number; data?: any; body?: string; headers: any }> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const payload = JSON.stringify(postData);
+    const client = http2.connect(u.origin);
+    let settled = false;
+    let statusCode = 0;
+    let headers: any = {};
+    let body = '';
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { client.destroy(); } catch { /* ignore */ }
+      reject(new Error(`Request timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+
+    const finish = (err: Error | null, value?: { statusCode: number; data?: any; body?: string; headers: any }) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { client.close(); } catch { /* ignore */ }
+      if (err) reject(err);
+      else resolve(value!);
+    };
+
+    client.on('error', (err) => finish(err));
+
+    try {
+      const req = client.request({
+        ':method': 'POST',
+        ':path': u.pathname + u.search,
+        'content-type': 'application/json; charset=utf-8',
+        'content-length': Buffer.byteLength(payload),
+        'user-agent': BROWSER_UA,
+        accept: 'application/json, text/javascript, */*; q=0.01',
+        'accept-language': 'en-US,en;q=0.9',
+        ...extraHeaders,
+      });
+      req.on('response', (h) => {
+        statusCode = Number(h[':status'] || 0);
+        headers = h;
+      });
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { body += chunk; });
+      req.on('end', () => {
+        if (!body) {
+          finish(null, { statusCode, data: undefined, body, headers });
+          return;
+        }
+        try {
+          finish(null, { statusCode, data: JSON.parse(body), body, headers });
+        } catch {
+          finish(null, { statusCode, body, headers });
+        }
+      });
+      req.on('error', (err) => finish(err));
+      req.end(payload);
+    } catch (err) {
+      finish(err instanceof Error ? err : new Error(String(err)));
+    }
+  });
+}
+
+function getHttpsText(url: string, timeoutMs = 6000): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      { timeout: timeoutMs, headers: { 'User-Agent': BROWSER_UA } },
+      (res) => {
+        let body = '';
+        res.on('data', (chunk) => (body += chunk));
+        res.on('end', () => resolve(body));
+      },
+    );
+    req.on('timeout', () => req.destroy(new Error(`Request timed out after ${timeoutMs}ms`)));
+    req.on('error', reject);
+  });
+}
+
+function getHttp2Text(url: string, timeoutMs = 6000): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const client = http2.connect(u.origin);
+    let settled = false;
+    const chunks: Buffer[] = [];
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { client.destroy(); } catch { /* ignore */ }
+      reject(new Error(`Request timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+
+    const finish = (err: Error | null, value?: string) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { client.close(); } catch { /* ignore */ }
+      if (err) reject(err);
+      else resolve(value ?? '');
+    };
+
+    client.on('error', (err) => finish(err));
+
+    try {
+      const req = client.request({
+        ':method': 'GET',
+        ':path': u.pathname + u.search,
+        'user-agent': BROWSER_UA,
+        accept: '*/*',
+      });
+      req.on('response', (h) => {
+        const status = Number(h[':status'] || 0);
+        if (status >= 400) finish(new Error(`HTTP ${status}`));
+      });
+      req.on('data', (chunk) => chunks.push(Buffer.from(chunk)));
+      req.on('end', () => finish(null, Buffer.concat(chunks).toString('utf8')));
+      req.on('error', (err) => finish(err));
+      req.end();
+    } catch (err) {
+      finish(err instanceof Error ? err : new Error(String(err)));
+    }
+  });
+}
+
+/** Fetch text over HTTP/2 first (required by some registrar CDNs), then HTTP/1.1. */
+async function fetchText(url: string, timeoutMs = 6000): Promise<string> {
+  try {
+    const text = await getHttp2Text(url, timeoutMs);
+    if (text) return text;
+  } catch {
+    // Fall back to HTTP/1.1 below.
+  }
+  return getHttpsText(url, timeoutMs);
+}
+
 function encryptMufgToken(plainText: string): string {
   const key = Buffer.from('8080808080808080', 'utf8');
   const iv = Buffer.from('8080808080808080', 'utf8');
@@ -84,43 +261,29 @@ export async function getKfintechIpos(): Promise<{ clientId: string; name: strin
     return kfinCache.ipos;
   }
 
-  return new Promise((resolve) => {
-    const req = https.get('https://ipostatus.kfintech.com/', { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 5000 }, (res) => {
-      let html = '';
-      res.on('data', (d) => (html += d));
-      res.on('end', () => {
-        const scriptMatch = html.match(/src="(\.\/static\/js\/main\.[a-f0-9]+\.js)"/);
-        if (!scriptMatch) {
-          resolve(kfinCache?.ipos || []);
-          return;
-        }
+  try {
+    const html = await fetchText('https://ipostatus.kfintech.com/', 6000);
+    const scriptMatch = html.match(/src="(\.\/static\/js\/main\.[a-f0-9]+\.js)"/);
+    if (!scriptMatch) {
+      return kfinCache?.ipos || [];
+    }
 
-        const jsUrl = 'https://ipostatus.kfintech.com/' + scriptMatch[1].replace(/^\.\//, '');
-        const jsReq = https.get(jsUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 5000 }, (jsRes) => {
-          let jsCode = '';
-          jsRes.on('data', (d) => (jsCode += d));
-          jsRes.on('end', () => {
-            const match = jsCode.match(/const\s+rf\s*=\s*JSON\.parse\('(\[.*?\])'\)/);
-            if (match) {
-              try {
-                const list = JSON.parse(match[1]) as { clientId: string; name: string }[];
-                kfinCache = { timestamp: now, ipos: list };
-                resolve(list);
-                return;
-              } catch {
-                // Ignore parse errors
-              }
-            }
-            resolve(kfinCache?.ipos || []);
-          });
-        });
-        jsReq.on('timeout', () => { jsReq.destroy(); resolve(kfinCache?.ipos || []); });
-        jsReq.on('error', () => resolve(kfinCache?.ipos || []));
-      });
-    });
-    req.on('timeout', () => { req.destroy(); resolve(kfinCache?.ipos || []); });
-    req.on('error', () => resolve(kfinCache?.ipos || []));
-  });
+    const jsUrl = 'https://ipostatus.kfintech.com/' + scriptMatch[1].replace(/^\.\//, '');
+    const jsCode = await fetchText(jsUrl, 6000);
+    const match = jsCode.match(/const\s+rf\s*=\s*JSON\.parse\('(\[.*?\])'\)/);
+    if (match) {
+      try {
+        const list = JSON.parse(match[1]) as { clientId: string; name: string }[];
+        kfinCache = { timestamp: now, ipos: list };
+        return list;
+      } catch {
+        // Ignore parse errors
+      }
+    }
+  } catch {
+    // Return cached if available
+  }
+  return kfinCache?.ipos || [];
 }
 
 /**
@@ -152,7 +315,7 @@ export async function checkKfintechAllotment(clientId: string, pan: string, comp
               resolve({
                 found: false,
                 status: 'PENDING',
-                registrar: 'KFintech',
+                registrar: REGISTRAR_LABELS.kfin,
                 companyName,
                 pan: normPan,
                 message: `Registrar returned status ${res.statusCode}. Allotment may not be finalized yet.`,
@@ -166,7 +329,7 @@ export async function checkKfintechAllotment(clientId: string, pan: string, comp
               resolve({
                 found: false,
                 status: 'NOT_FOUND',
-                registrar: 'KFintech',
+                registrar: REGISTRAR_LABELS.kfin,
                 companyName,
                 pan: normPan,
                 message: 'No allotment record found for this PAN.',
@@ -182,7 +345,7 @@ export async function checkKfintechAllotment(clientId: string, pan: string, comp
             resolve({
               found: true,
               status: isAllotted ? 'ALLOTTED' : 'NOT_ALLOTTED',
-              registrar: 'KFin Technologies (KFintech)',
+              registrar: REGISTRAR_LABELS.kfin,
               companyName: companyName || 'IPO',
               pan: normPan,
               applicantName: r.Name || undefined,
@@ -198,7 +361,7 @@ export async function checkKfintechAllotment(clientId: string, pan: string, comp
             resolve({
               found: false,
               status: 'PENDING',
-              registrar: 'KFin Technologies (KFintech)',
+              registrar: REGISTRAR_LABELS.kfin,
               companyName,
               pan: normPan,
               message: 'Failed to parse registrar response. Allotment calculation may still be processing.',
@@ -212,7 +375,7 @@ export async function checkKfintechAllotment(clientId: string, pan: string, comp
       resolve({
         found: false,
         status: 'PENDING',
-        registrar: 'KFin Technologies (KFintech)',
+        registrar: REGISTRAR_LABELS.kfin,
         companyName,
         pan: normPan,
         message: `Network error connecting to registrar: ${err.message}`,
@@ -269,7 +432,7 @@ export async function checkMufgAllotment(clientId: string, pan: string, companyN
       return {
         found: false,
         status: 'PENDING',
-        registrar: 'MUFG Intime India',
+        registrar: REGISTRAR_LABELS.mufg,
         companyName,
         pan: normPan,
         message: 'Could not obtain security session token from MUFG Intime. Allotment may still be uploading.',
@@ -305,7 +468,7 @@ export async function checkMufgAllotment(clientId: string, pan: string, companyN
       return {
         found: false,
         status: 'NOT_FOUND',
-        registrar: 'MUFG Intime India',
+        registrar: REGISTRAR_LABELS.mufg,
         companyName,
         pan: normPan,
         message: msg || 'No allotment record found for this PAN.',
@@ -326,7 +489,7 @@ export async function checkMufgAllotment(clientId: string, pan: string, companyN
       return {
         found: true,
         status: isAllotted ? 'ALLOTTED' : 'NOT_ALLOTTED',
-        registrar: 'MUFG Intime India',
+        registrar: REGISTRAR_LABELS.mufg,
         companyName: companyName || 'IPO',
         pan: normPan,
         applicantName,
@@ -342,7 +505,7 @@ export async function checkMufgAllotment(clientId: string, pan: string, companyN
     return {
       found: false,
       status: 'NOT_FOUND',
-      registrar: 'MUFG Intime India',
+      registrar: REGISTRAR_LABELS.mufg,
       companyName,
       pan: normPan,
       message: 'No allotment record found for this PAN on MUFG Intime.',
@@ -351,7 +514,7 @@ export async function checkMufgAllotment(clientId: string, pan: string, companyN
     return {
       found: false,
       status: 'PENDING',
-      registrar: 'MUFG Intime India',
+      registrar: REGISTRAR_LABELS.mufg,
       companyName,
       pan: normPan,
       message: `Network error connecting to MUFG Intime: ${err.message}`,
@@ -368,41 +531,168 @@ export async function getBigshareIpos(): Promise<{ clientId: string; name: strin
     return bigshareCache.ipos;
   }
 
-  return new Promise((resolve) => {
-    const req = https
-      .get(
-        'https://ipo.bigshareonline.com/IPO_Status.html',
-        {
-          timeout: 5000,
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          },
-        },
-        (res) => {
-          let html = '';
-          res.on('data', (d) => (html += d));
-          res.on('end', () => {
-            const list: { clientId: string; name: string }[] = [];
-            const selectMatch = html.match(/<select\s+id=["']ddlCompany["'][^>]*>([\s\S]*?)<\/select>/i);
-            if (selectMatch) {
-              const optionRegex = /<option\s+value=["']([^"']+)["'][^>]*>([\s\S]*?)<\/option>/gi;
-              let m;
-              while ((m = optionRegex.exec(selectMatch[1])) !== null) {
-                const val = m[1].trim();
-                const text = m[2].trim();
-                if (val && !text.includes('--Select') && val !== '0') {
-                  list.push({ clientId: val, name: text });
-                }
-              }
-            }
-            bigshareCache = { timestamp: now, ipos: list };
-            resolve(list);
-          });
-        },
-      );
-    req.on('timeout', () => { req.destroy(); resolve(bigshareCache?.ipos || []); });
-    req.on('error', () => resolve(bigshareCache?.ipos || []));
-  });
+  try {
+    const html = await getHttpsText('https://ipo.bigshareonline.com/IPO_Status.html', 6000);
+    const list: { clientId: string; name: string }[] = [];
+    // Older companies remain in the markup as HTML comments; ignore them.
+    const cleanHtml = html.replace(/<!--[\s\S]*?-->/g, '');
+    const selectMatch = cleanHtml.match(/<select\s+id=["']ddlCompany["'][^>]*>([\s\S]*?)<\/select>/i);
+    if (selectMatch) {
+      const optionRegex = /<option\s+value=["']([^"']+)["'][^>]*>([\s\S]*?)<\/option>/gi;
+      let m;
+      while ((m = optionRegex.exec(selectMatch[1])) !== null) {
+        const val = m[1].trim();
+        const text = m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        if (val && !text.includes('--Select') && val !== '0') {
+          list.push({ clientId: val, name: text });
+        }
+      }
+    }
+    bigshareCache = { timestamp: now, ipos: list };
+    return list;
+  } catch {
+    return bigshareCache?.ipos || [];
+  }
+}
+
+function parseShareCount(value: unknown): number {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  const digits = String(value ?? '').replace(/[^0-9]/g, '');
+  return digits ? parseInt(digits, 10) : 0;
+}
+
+function cleanField(value: unknown): string {
+  return String(value ?? '').trim();
+}
+
+/**
+ * Query Bigshare's no-captcha IPO status endpoint using the company id + PAN.
+ */
+export async function checkBigshareAllotment(clientId: string, pan: string, companyName = ''): Promise<AllotmentResult> {
+  const normPan = pan.trim().toUpperCase();
+  const label = REGISTRAR_LABELS.bigshare;
+
+  try {
+    const res = await postHttp2Json(
+      'https://ipo.bigshareonline.com/Data.aspx/FetchIpodetails',
+      {
+        Applicationno: '',
+        Company: clientId,
+        SelectionType: 'PN',
+        PanNo: normPan,
+        txtcsdl: '',
+        txtDPID: '',
+        txtClId: '',
+        ddlType: '0',
+        lang: 'en',
+      },
+      {
+        origin: 'https://ipo.bigshareonline.com',
+        referer: 'https://ipo.bigshareonline.com/IPO_Status.html',
+        'x-requested-with': 'XMLHttpRequest',
+      },
+      8000,
+    );
+
+    if (res.statusCode !== 200) {
+      const errBody = res.data as any;
+      const msg = cleanField(errBody?.d?.Message || errBody?.Message) || `Bigshare returned status ${res.statusCode}. Allotment may not be finalized yet.`;
+      return {
+        found: false,
+        status: 'PENDING',
+        registrar: label,
+        companyName,
+        pan: normPan,
+        message: msg,
+      };
+    }
+
+    const comp = (res.data?.d ?? res.data) as Record<string, unknown> | undefined;
+    if (!comp || typeof comp !== 'object') {
+      return {
+        found: false,
+        status: 'PENDING',
+        registrar: label,
+        companyName,
+        pan: normPan,
+        message: 'Bigshare returned an unexpected response. Allotment calculation may still be processing.',
+      };
+    }
+
+    const status = cleanField(comp.Status).toUpperCase();
+    const dpidText = cleanField(comp.DPID);
+
+    if (status === 'NOTFOUND' || (!status && /no data found/i.test(dpidText))) {
+      return {
+        found: false,
+        status: 'NOT_FOUND',
+        registrar: label,
+        companyName,
+        pan: normPan,
+        message: 'No allotment record found for this PAN on Bigshare.',
+      };
+    }
+
+    if (status && status !== 'OK') {
+      return {
+        found: false,
+        status: 'PENDING',
+        registrar: label,
+        companyName,
+        pan: normPan,
+        message: cleanField(comp.Message) || dpidText || 'Bigshare could not process the request yet.',
+      };
+    }
+
+    if (/please enter valid/i.test(dpidText)) {
+      return {
+        found: false,
+        status: 'NOT_FOUND',
+        registrar: label,
+        companyName,
+        pan: normPan,
+        message: dpidText,
+      };
+    }
+
+    let primary: Record<string, unknown> = comp;
+    const records = Array.isArray(comp.Records) ? (comp.Records as Record<string, unknown>[]) : [];
+    if (records.length > 0) {
+      primary = records.find((r) => parseShareCount(r.ALLOTED) > 0) || records[0];
+    }
+
+    const appliedShares = parseShareCount(primary.APPLIED ?? comp.APPLIED);
+    const allottedShares = parseShareCount(primary.ALLOTED ?? comp.ALLOTED);
+    const applicantName = cleanField(primary.Name ?? comp.Name) || undefined;
+    const appNo = cleanField(primary.APPLICATION_NO ?? comp.APPLICATION_NO) || undefined;
+    const dpClid = cleanField(primary.DPID ?? comp.DPID) || undefined;
+    const isAllotted = allottedShares > 0;
+
+    return {
+      found: true,
+      status: isAllotted ? 'ALLOTTED' : 'NOT_ALLOTTED',
+      registrar: label,
+      companyName: companyName || 'IPO',
+      pan: normPan,
+      applicantName,
+      appliedShares,
+      allottedShares,
+      appNo,
+      dpClid,
+      message: isAllotted
+        ? `Congratulations! ${allottedShares} shares allotted to ${applicantName || 'you'}.`
+        : `Not allotted. 0 of ${appliedShares} shares allotted. Refund will be credited to bank mandate.`,
+    };
+  } catch (err: any) {
+    return {
+      found: false,
+      status: 'PENDING',
+      registrar: label,
+      companyName,
+      pan: normPan,
+      message: `Network error connecting to Bigshare: ${err?.message || 'Unknown error'}`,
+    };
+  }
 }
 
 /**
@@ -419,124 +709,333 @@ export function normalizeIpoName(name: string): string {
     .trim();
 }
 
-/**
- * Robust bidirectional and token-overlap fuzzy matcher
- */
-export function isNameMatch(siteName: string, registrarName: string): boolean {
+function nameMatchScore(siteName: string, registrarName: string): number {
   const a = normalizeIpoName(siteName);
   const b = normalizeIpoName(registrarName);
 
-  if (!a || !b) return false;
+  if (!a || !b) return 0;
 
   // 1. Direct equality or substring containment
-  if (a === b || a.includes(b) || b.includes(a)) {
-    return true;
+  if (a === b) return 100;
+  if (a.includes(b) || b.includes(a)) {
+    const minLen = Math.min(a.length, b.length);
+    const maxLen = Math.max(a.length, b.length);
+    return 70 + Math.round((minLen / maxLen) * 20);
   }
 
   // 2. Token overlap (if 60%+ of words match)
   const aTokens = a.split(' ').filter((w) => w.length > 2);
   const bTokens = b.split(' ').filter((w) => w.length > 2);
 
-  if (aTokens.length === 0 || bTokens.length === 0) return false;
+  if (aTokens.length === 0 || bTokens.length === 0) return 0;
 
   const matchCount = aTokens.filter((token) => bTokens.some((bt) => bt.includes(token) || token.includes(bt))).length;
   const ratioA = matchCount / aTokens.length;
   const ratioB = matchCount / bTokens.length;
 
-  return ratioA >= 0.6 || ratioB >= 0.6;
+  if (ratioA >= 0.6 || ratioB >= 0.6) return Math.round(Math.max(ratioA, ratioB) * 50);
+  return 0;
 }
 
 /**
- * Identify the registrar taking care of an IPO issue
+ * Robust bidirectional and token-overlap fuzzy matcher
  */
-export async function identifyRegistrar(companyOrIpoName: string, knownRegistrar?: string | null): Promise<string> {
-  if (knownRegistrar && knownRegistrar.trim() && !knownRegistrar.includes('Unknown')) {
-    return knownRegistrar.trim();
+export function isNameMatch(siteName: string, registrarName: string): boolean {
+  return nameMatchScore(siteName, registrarName) > 0;
+}
+
+/** Map free-form registrar text to exactly one supported platform, or null. */
+export function registrarKindFromText(text?: string | null): RegistrarKind | null {
+  const t = (text || '').toLowerCase();
+  if (!t) return null;
+  const kinds: RegistrarKind[] = [];
+  if (t.includes('kfin')) kinds.push('kfin');
+  if (t.includes('bigshare')) kinds.push('bigshare');
+  if (t.includes('mufg') || /link\s*intime/.test(t)) kinds.push('mufg');
+  return kinds.length === 1 ? kinds[0] : null;
+}
+
+/** Human-readable single-registrar label; null when the text is ambiguous. */
+export function canonicalRegistrarName(text?: string | null): string | null {
+  const trimmed = (text || '').trim();
+  if (!trimmed) return null;
+  const kind = registrarKindFromText(trimmed);
+  if (kind) return REGISTRAR_LABELS[kind];
+  // If it mentions one of the supported platforms but resolved to none, it was ambiguous.
+  if (/kfin|bigshare|mufg|link\s*intime/i.test(trimmed)) return null;
+  return trimmed;
+}
+
+/** Reads `Registrar: ...` from the pipe/newline separated IPO notes string. */
+export function extractRegistrarFromNotes(notes?: string | null): string | null {
+  if (!notes) return null;
+  const m = notes.match(/Registrar\s*:\s*([^|\n;]+)/i);
+  const val = m ? m[1].trim() : '';
+  return val || null;
+}
+
+const KNOWN_REGISTRAR_MAPPINGS: Record<string, RegistrarKind> = {
+  rentomojo: 'kfin',
+  'ss retail': 'kfin',
+  steamhouse: 'kfin',
+  'lcc projects': 'kfin',
+  'century business': 'kfin',
+  'jindal supreme': 'bigshare',
+  jindal: 'bigshare',
+  apana: 'bigshare',
+  'vinod texworld': 'bigshare',
+  vinod: 'bigshare',
+  pranav: 'mufg',
+  prasol: 'mufg',
+  klm: 'mufg',
+  kosamattam: 'mufg',
+};
+
+function knownMappingFor(companyOrIpoName: string): RegistrarKind | null {
+  const norm = normalizeIpoName(companyOrIpoName);
+  if (!norm) return null;
+  for (const [key, kind] of Object.entries(KNOWN_REGISTRAR_MAPPINGS)) {
+    if (norm === key || norm.includes(key) || (norm.length >= 3 && key.includes(norm))) {
+      return kind;
+    }
+  }
+  return null;
+}
+
+function rememberDetected(name: string, entry: DetectedRegistrar): void {
+  const key = normalizeIpoName(name);
+  if (key) detectedRegistrarCache.set(key, entry);
+  if (entry.matchedName) {
+    const matchedKey = normalizeIpoName(entry.matchedName);
+    if (matchedKey) detectedRegistrarCache.set(matchedKey, entry);
+  }
+}
+
+function lookupDetected(name: string): DetectedRegistrar | null {
+  const key = normalizeIpoName(name);
+  if (!key) return null;
+  const exact = detectedRegistrarCache.get(key);
+  if (exact) return exact;
+  for (const [k, v] of detectedRegistrarCache) {
+    if (isNameMatch(k, name)) return v;
+  }
+  return null;
+}
+
+/**
+ * Synchronous registrar guess used for list rendering. Returns one registrar
+ * name or null; never returns a combined "KFintech / MUFG" label.
+ */
+export function guessRegistrarName(
+  companyOrIpoName: string,
+  notes?: string | null,
+  knownRegistrar?: string | null,
+): string | null {
+  const fromNotes = extractRegistrarFromNotes(notes);
+  if (fromNotes) {
+    const canonical = canonicalRegistrarName(fromNotes);
+    if (canonical) return canonical;
   }
 
-  // 1. Check KFintech active dropdown
-  const kfinIpos = await getKfintechIpos();
-  const matchedKfin = kfinIpos.find((item) => isNameMatch(companyOrIpoName, item.name));
-  if (matchedKfin) return 'KFin Technologies (KFintech)';
+  const explicit = (knownRegistrar || '').trim();
+  if (explicit) {
+    const canonical = canonicalRegistrarName(explicit);
+    if (canonical && !/unknown|\btba\b/i.test(canonical)) return canonical;
+  }
 
-  // 2. Check MUFG Intime active dropdown
-  const mufgIpos = await getMufgIpos();
-  const matchedMufg = mufgIpos.find((item) => isNameMatch(companyOrIpoName, item.name));
-  if (matchedMufg) return 'MUFG Intime India (Link Intime)';
+  const cached = lookupDetected(companyOrIpoName);
+  if (cached) return cached.label;
 
-  // 3. Check Bigshare active dropdown
-  const bigshareIpos = await getBigshareIpos();
-  const matchedBigshare = bigshareIpos.find((item) => isNameMatch(companyOrIpoName, item.name));
-  if (matchedBigshare) return 'Bigshare Services';
+  const mappedKind = knownMappingFor(companyOrIpoName);
+  if (mappedKind) return REGISTRAR_LABELS[mappedKind];
 
-  // 4. Known registrar assignments for active mainboard issues
-  const KNOWN_MAPPINGS: Record<string, string> = {
-    rentomojo: 'KFin Technologies (KFintech)',
-    'ss retail': 'KFin Technologies (KFintech)',
-    'jindal supreme': 'Bigshare Services',
-    apana: 'Bigshare Services',
-    pranav: 'MUFG Intime India (Link Intime)',
-    prasol: 'MUFG Intime India (Link Intime)',
-    steamhouse: 'KFin Technologies (KFintech)',
-    'vinod texworld': 'Bigshare Services',
-    'lcc projects': 'KFin Technologies (KFintech)',
-    'century business': 'KFin Technologies (KFintech)',
-  };
+  return null;
+}
 
-  const normQuery = normalizeIpoName(companyOrIpoName);
-  for (const [key, reg] of Object.entries(KNOWN_MAPPINGS)) {
-    if (normQuery.includes(key) || key.includes(normQuery)) {
-      return reg;
+function findBestMatch(
+  list: { clientId: string; name: string }[],
+  name: string,
+): { item: { clientId: string; name: string }; score: number } | null {
+  let best: { item: { clientId: string; name: string }; score: number } | null = null;
+  for (const item of list) {
+    const score = nameMatchScore(name, item.name);
+    if (score > 0 && (!best || score > best.score)) {
+      best = { item, score };
+    }
+  }
+  return best;
+}
+
+async function getRegistrarList(kind: RegistrarKind): Promise<{ clientId: string; name: string }[]> {
+  if (kind === 'kfin') return getKfintechIpos();
+  if (kind === 'mufg') return getMufgIpos();
+  return getBigshareIpos();
+}
+
+/**
+ * Identify and resolve the ONE registrar platform that publishes results for
+ * this IPO. Active dropdown lists are inspected only to find which platform
+ * lists the issue; the allotment query itself is then sent to that platform only.
+ */
+export async function resolveRegistrar(
+  companyOrIpoName: string,
+  knownRegistrar?: string | null,
+): Promise<ResolvedRegistrar | null> {
+  const query = (companyOrIpoName || '').trim();
+  const trimmedKnown = (knownRegistrar || '').trim();
+  const knownKind = registrarKindFromText(trimmedKnown);
+
+  if (trimmedKnown && !knownKind) {
+    const mentionsSupported = /kfin|bigshare|mufg|link\s*intime/i.test(trimmedKnown);
+    if (!mentionsSupported && !/unknown|\btba\b/i.test(trimmedKnown)) {
+      return { kind: null, label: trimmedKnown, listed: false };
     }
   }
 
-  return 'MUFG Intime / KFintech';
+  const cached = lookupDetected(query);
+
+  if (knownKind) {
+    const label = REGISTRAR_LABELS[knownKind];
+    const list = await getRegistrarList(knownKind).catch(() => []);
+    const match = findBestMatch(list, query);
+    if (match) {
+      const resolved: ResolvedRegistrar = {
+        kind: knownKind,
+        label,
+        clientId: match.item.clientId,
+        matchedName: match.item.name,
+        listed: true,
+      };
+      rememberDetected(query, resolved);
+      return resolved;
+    }
+    if (cached && cached.kind === knownKind && cached.clientId) {
+      return {
+        kind: knownKind,
+        label,
+        clientId: cached.clientId,
+        matchedName: cached.matchedName,
+        listed: false,
+      };
+    }
+    return { kind: knownKind, label, listed: false };
+  }
+
+  const [kfin, mufg, bigshare] = await Promise.all([
+    getKfintechIpos().catch(() => []),
+    getMufgIpos().catch(() => []),
+    getBigshareIpos().catch(() => []),
+  ]);
+
+  const candidates: { kind: RegistrarKind; item: { clientId: string; name: string }; score: number }[] = [];
+  const kfinMatch = findBestMatch(kfin, query);
+  if (kfinMatch) candidates.push({ kind: 'kfin', ...kfinMatch });
+  const mufgMatch = findBestMatch(mufg, query);
+  if (mufgMatch) candidates.push({ kind: 'mufg', ...mufgMatch });
+  const bigshareMatch = findBestMatch(bigshare, query);
+  if (bigshareMatch) candidates.push({ kind: 'bigshare', ...bigshareMatch });
+
+  const mappedKind = knownMappingFor(query);
+
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => {
+      if (mappedKind) {
+        if (a.kind === mappedKind && b.kind !== mappedKind) return -1;
+        if (b.kind === mappedKind && a.kind !== mappedKind) return 1;
+      }
+      return b.score - a.score;
+    });
+    const chosen = candidates[0];
+    const label = REGISTRAR_LABELS[chosen.kind];
+    const resolved: ResolvedRegistrar = {
+      kind: chosen.kind,
+      label,
+      clientId: chosen.item.clientId,
+      matchedName: chosen.item.name,
+      listed: true,
+    };
+    rememberDetected(query, resolved);
+    return resolved;
+  }
+
+  if (mappedKind) {
+    const label = REGISTRAR_LABELS[mappedKind];
+    const sameCached = cached && cached.kind === mappedKind ? cached : null;
+    const resolved: ResolvedRegistrar = {
+      kind: mappedKind,
+      label,
+      clientId: sameCached?.clientId,
+      matchedName: sameCached?.matchedName,
+      listed: false,
+    };
+    rememberDetected(query, resolved);
+    return resolved;
+  }
+
+  if (cached) {
+    return { ...cached, listed: false };
+  }
+
+  return null;
 }
 
 /**
- * Universal allotment checker: Identifies match across registrars and executes check
+ * Identify the registrar taking care of an IPO issue (never ambiguous).
+ */
+export async function identifyRegistrar(companyOrIpoName: string, knownRegistrar?: string | null): Promise<string> {
+  const guessed = guessRegistrarName(companyOrIpoName, undefined, knownRegistrar);
+  if (guessed) return guessed;
+  const resolved = await resolveRegistrar(companyOrIpoName, knownRegistrar);
+  return resolved?.label || 'Registrar TBA';
+}
+
+/**
+ * Universal allotment checker: resolves the single registrar for the IPO and
+ * queries only that registrar's allotment API.
  */
 export async function checkIpoAllotment(companyOrIpoName: string, pan: string, knownRegistrar?: string | null): Promise<AllotmentResult> {
-  // 1. Check KFintech first
-  const kfinIpos = await getKfintechIpos();
-  const matchedKfin = kfinIpos.find((item) => isNameMatch(companyOrIpoName, item.name));
+  const normPan = pan.trim().toUpperCase();
+  const resolved = await resolveRegistrar(companyOrIpoName, knownRegistrar);
 
-  if (matchedKfin) {
-    return checkKfintechAllotment(matchedKfin.clientId, pan, matchedKfin.name);
-  }
-
-  // 2. Check MUFG Intime next (Direct automated API scrape)
-  const mufgIpos = await getMufgIpos();
-  const matchedMufg = mufgIpos.find((item) => isNameMatch(companyOrIpoName, item.name));
-
-  if (matchedMufg) {
-    return checkMufgAllotment(matchedMufg.clientId, pan, matchedMufg.name);
-  }
-
-  // 3. Check Bigshare dropdown release detection
-  const bigshareIpos = await getBigshareIpos();
-  const matchedBigshare = bigshareIpos.find((item) => isNameMatch(companyOrIpoName, item.name));
-
-  if (matchedBigshare) {
+  if (!resolved) {
     return {
-      found: true,
+      found: false,
       status: 'PENDING',
-      registrar: 'Bigshare Services',
-      companyName: matchedBigshare.name,
-      pan: pan.trim().toUpperCase(),
-      message: `Allotment for ${matchedBigshare.name} is NOW DECLARED & RELEASED on Bigshare Services! Please use 1-click Query to enter the captcha on Bigshare portal.`,
+      registrar: 'Registrar TBA',
+      companyName: companyOrIpoName,
+      pan: normPan,
+      message: `Registrar for ${companyOrIpoName} could not be identified yet. Automated polling will detect the single registrar platform as soon as it is announced.`,
     };
   }
 
-  const detectedRegistrar = await identifyRegistrar(companyOrIpoName, knownRegistrar);
+  if (!resolved.kind) {
+    return {
+      found: false,
+      status: 'PENDING',
+      registrar: resolved.label,
+      companyName: companyOrIpoName,
+      pan: normPan,
+      message: `Allotment for ${companyOrIpoName} is handled by ${resolved.label}, which is not supported for automated checks in GMPX.`,
+    };
+  }
 
-  // Fallback if not yet listed in registrar dropdown
-  return {
-    found: false,
-    status: 'PENDING',
-    registrar: detectedRegistrar,
-    companyName: companyOrIpoName,
-    pan: pan.trim().toUpperCase(),
-    message: `Allotment for ${companyOrIpoName} has not yet been declared on ${detectedRegistrar}. Automated polling will check continuously.`,
-  };
+  if (!resolved.clientId) {
+    return {
+      found: false,
+      status: 'PENDING',
+      registrar: resolved.label,
+      companyName: companyOrIpoName,
+      pan: normPan,
+      message: `Allotment for ${companyOrIpoName} has not yet been declared on ${resolved.label}. Automated polling will check continuously.`,
+    };
+  }
+
+  const displayName = resolved.matchedName || companyOrIpoName;
+  if (resolved.kind === 'kfin') {
+    return checkKfintechAllotment(resolved.clientId, normPan, displayName);
+  }
+  if (resolved.kind === 'mufg') {
+    return checkMufgAllotment(resolved.clientId, normPan, displayName);
+  }
+  return checkBigshareAllotment(resolved.clientId, normPan, displayName);
 }

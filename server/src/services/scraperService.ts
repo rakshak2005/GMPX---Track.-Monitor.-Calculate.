@@ -1,6 +1,7 @@
 import { listIpos, createIpo, updateIpo, findIpoByName, appendGmpHistory } from './ipoStore.js';
 import { didGmpCrossThreshold, notifyGmpThreshold } from './notificationService.js';
 import { determineMarketStatus, parseBiddingDates } from '../utils/calculations.js';
+import { canonicalRegistrarName, extractRegistrarFromNotes } from './registrarService.js';
 
 export interface ScrapedIpo {
   name: string;
@@ -84,8 +85,9 @@ async function fetchIpoGuruDetail(url: string | null): Promise<{
   issueSizeCr: number | null;
   retailReservedShares: number | null;
   retailQuotaPct: number | null;
+  registrar: string | null;
 }> {
-  if (!url) return { lotSize: null, listingDate: null, allotmentDate: null, subscription: null, issueSizeCr: null, retailReservedShares: null, retailQuotaPct: null };
+  if (!url) return { lotSize: null, listingDate: null, allotmentDate: null, subscription: null, issueSizeCr: null, retailReservedShares: null, retailQuotaPct: null, registrar: null };
   try {
     const res = await fetch(url, {
       headers: {
@@ -93,7 +95,7 @@ async function fetchIpoGuruDetail(url: string | null): Promise<{
       },
       signal: AbortSignal.timeout(6000),
     });
-    if (!res.ok) return { lotSize: null, listingDate: null, allotmentDate: null, subscription: null, issueSizeCr: null, retailReservedShares: null, retailQuotaPct: null };
+    if (!res.ok) return { lotSize: null, listingDate: null, allotmentDate: null, subscription: null, issueSizeCr: null, retailReservedShares: null, retailQuotaPct: null, registrar: null };
     const html = await res.text();
 
     // 1. Lot size from table or text
@@ -157,9 +159,24 @@ async function fetchIpoGuruDetail(url: string | null): Promise<{
       }
     }
 
-    return { lotSize, listingDate, allotmentDate, subscription, issueSizeCr, retailReservedShares, retailQuotaPct };
+    // 7. Registrar handling the issue (single authoritative platform)
+    let registrar: string | null = null;
+    const regRow = html.match(/<th[^>]*>\s*Registrar\s*<\/th>\s*<td[^>]*>([\s\S]*?)<\/td>/i);
+    const regAnchor = html.match(/<div[^>]*id=["']registrar["'][^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i);
+    const rawRegistrar = regRow?.[1] || regAnchor?.[1] || '';
+    if (rawRegistrar) {
+      const cleaned = rawRegistrar
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (cleaned) registrar = cleaned;
+    }
+
+    return { lotSize, listingDate, allotmentDate, subscription, issueSizeCr, retailReservedShares, retailQuotaPct, registrar };
   } catch {
-    return { lotSize: null, listingDate: null, allotmentDate: null, subscription: null, issueSizeCr: null, retailReservedShares: null, retailQuotaPct: null };
+    return { lotSize: null, listingDate: null, allotmentDate: null, subscription: null, issueSizeCr: null, retailReservedShares: null, retailQuotaPct: null, registrar: null };
   }
 }
 
@@ -280,6 +297,7 @@ export async function syncLiveIpos(): Promise<{ totalScraped: number; created: n
       let detailIssueSizeCr: number | null = null;
       let detailRetailReservedShares: number | null = null;
       let detailRetailQuotaPct: number | null = null;
+      let detailRegistrar: string | null = null;
 
       if (item.url) {
         const details = await fetchIpoGuruDetail(item.url);
@@ -290,6 +308,7 @@ export async function syncLiveIpos(): Promise<{ totalScraped: number; created: n
         detailIssueSizeCr = details.issueSizeCr;
         detailRetailReservedShares = details.retailReservedShares;
         detailRetailQuotaPct = details.retailQuotaPct;
+        detailRegistrar = details.registrar ? canonicalRegistrarName(details.registrar) || details.registrar : null;
       }
       if (!detailLot && item.issuePrice > 0) {
         detailLot = Math.max(1, Math.round(14500 / item.issuePrice));
@@ -310,6 +329,7 @@ export async function syncLiveIpos(): Promise<{ totalScraped: number; created: n
       if (detailIssueSizeCr) noteParts.push(`Issue Size: ₹${detailIssueSizeCr} Cr`);
       if (detailRetailQuotaPct) noteParts.push(`Retail Quota: ${detailRetailQuotaPct}%`);
       if (retailSharesToNote) noteParts.push(`Retail: ${retailSharesToNote} shares`);
+      if (detailRegistrar) noteParts.push(`Registrar: ${detailRegistrar}`);
       const constructedNotes = noteParts.join(' | ');
 
       try {
@@ -327,6 +347,15 @@ export async function syncLiveIpos(): Promise<{ totalScraped: number; created: n
             trend = existing.gmpTrend;
           }
 
+          // Keep a previously detected registrar if this detail fetch failed.
+          let nextNotes = constructedNotes;
+          if (!detailRegistrar) {
+            const priorRegistrar = extractRegistrarFromNotes(existing.notes);
+            if (priorRegistrar) {
+              nextNotes = nextNotes ? `${nextNotes} | Registrar: ${priorRegistrar}` : `Registrar: ${priorRegistrar}`;
+            }
+          }
+
           // Update live data while preserving user applied state & lots
           const patch: Record<string, unknown> = {
             currentGmp: item.gmp,
@@ -336,7 +365,7 @@ export async function syncLiveIpos(): Promise<{ totalScraped: number; created: n
             gmpStale: false,
             category: 'Mainboard',
             marketStatus: item.marketStatus,
-            notes: constructedNotes || existing.notes,
+            notes: nextNotes || existing.notes,
             lotSize: targetLotSize,
           };
           if (parsedCloseDate) patch.closeDate = parsedCloseDate;
