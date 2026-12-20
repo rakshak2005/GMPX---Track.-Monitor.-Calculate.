@@ -318,12 +318,17 @@ export interface WelcomeBulkResult {
   results: { email: string; status: 'sent' | 'skipped' | 'failed'; message: string }[];
 }
 
+export interface WelcomeBulkOptions extends WelcomeSendOptions {
+  /** Called after each address is processed so callers can report progress. */
+  onProgress?: (snapshot: WelcomeBulkResult) => void;
+}
+
 /**
  * Send the welcome email to every account in the users table.
  * Pass `{ force: true }` to re-send to users who already received one.
  */
 export async function sendWelcomeToAllRegistered(
-  options: WelcomeSendOptions = {},
+  options: WelcomeBulkOptions = {},
 ): Promise<WelcomeBulkResult> {
   if (!isNeonConnected()) {
     throw new Error('Database is not connected; cannot load registered users.');
@@ -341,22 +346,28 @@ export async function sendWelcomeToAllRegistered(
     results: [],
   };
 
-  const concurrency = 3;
-  for (let i = 0; i < res.rows.length; i += concurrency) {
-    const batch = res.rows.slice(i, i + concurrency);
-    const results = await Promise.all(
-      batch.map(async (row) => {
-        const result = await sendWelcomeEmail({ email: row.email, name: row.name }, options);
-        const status: 'sent' | 'skipped' | 'failed' =
-          result.sentTo.length > 0 ? 'sent' : result.success ? 'skipped' : 'failed';
-        return { email: row.email, status, message: result.message };
-      }),
-    );
-    for (const item of results) {
-      summary.results.push(item);
-      summary[item.status] += 1;
+  const snapshot = (): WelcomeBulkResult => ({ ...summary, results: [...summary.results] });
+
+  // Worker pool instead of fixed batches: already-welcomed addresses skip
+  // instantly, so pending ones run concurrently rather than waiting for a
+  // slow batch to drain first.
+  const concurrency = Math.min(3, res.rows.length);
+  let cursor = 0;
+  const worker = async (): Promise<void> => {
+    while (cursor < res.rows.length) {
+      const row = res.rows[cursor++];
+      const result = await sendWelcomeEmail({ email: row.email, name: row.name }, { force: options.force });
+      const status: 'sent' | 'skipped' | 'failed' =
+        result.sentTo.length > 0 ? 'sent' : result.success ? 'skipped' : 'failed';
+      summary.results.push({ email: row.email, status, message: result.message });
+      summary[status] += 1;
+      if (status === 'failed') {
+        console.error(`[welcome] Failed to send to ${row.email}: ${result.message}`);
+      }
+      options.onProgress?.(snapshot());
     }
-  }
+  };
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
   return summary;
 }

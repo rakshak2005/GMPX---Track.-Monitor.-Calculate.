@@ -24,6 +24,7 @@ import {
   type AdminLoginEvent,
   type AdminStats,
   type AdminUser,
+  type AdminWelcomeJob,
 } from '../services/api.js';
 
 function formatDate(value: string | null | undefined): string {
@@ -173,12 +174,42 @@ export function AdminPage() {
     );
     if (!ok) return;
     setBulkBusy(true);
-    setBulkMessage('');
+    setBulkMessage('Starting welcome email run…');
+    const applyJob = (job: AdminWelcomeJob) => {
+      if (job.running) {
+        setBulkMessage(
+          `Sending welcome emails… ${job.processed}/${job.total || '?'} processed · sent ${job.sent} · skipped ${job.skipped} · failed ${job.failed}`,
+        );
+        return;
+      }
+      const base = `Total ${job.total} · sent ${job.sent} · skipped ${job.skipped} · failed ${job.failed}`;
+      const failures = job.results.filter((item) => item.status === 'failed');
+      const details = failures
+        .slice(0, 3)
+        .map((item) => `${item.email}: ${item.message}`)
+        .join(' · ');
+      setBulkMessage(job.error ? `${base} · ${job.error}` : details ? `${base} · ${details}` : base);
+    };
     try {
-      const result = await api.adminWelcomeAll(forceWelcome);
-      setBulkMessage(
-        `Total ${result.total} · sent ${result.sent} · skipped ${result.skipped} · failed ${result.failed}`,
-      );
+      let state = await api.adminWelcomeAll(forceWelcome);
+      if (!state.job) {
+        setBulkMessage('The welcome run did not start. Try again.');
+        return;
+      }
+      applyJob(state.job);
+      const startedAt = state.job.startedAt;
+      const deadline = Date.now() + 10 * 60_000;
+      while (state.job.running && Date.now() < deadline) {
+        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+        state = await api.adminWelcomeAllStatus();
+        if (!state.job || state.job.startedAt !== startedAt) break;
+        applyJob(state.job);
+      }
+      if (state.job?.running) {
+        setBulkMessage('Still running on the server. Refresh this page in a minute to see the result.');
+      } else {
+        await loadData();
+      }
     } catch (error) {
       setBulkMessage(error instanceof Error ? error.message : 'Bulk welcome send failed.');
     } finally {

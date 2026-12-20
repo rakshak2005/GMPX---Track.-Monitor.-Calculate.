@@ -33,6 +33,31 @@ export interface AdminStats {
   adminEmail: string;
 }
 
+export interface AdminWelcomeResult {
+  email: string;
+  status: 'sent' | 'skipped' | 'failed';
+  message: string;
+}
+
+export interface AdminWelcomeJob {
+  running: boolean;
+  force: boolean;
+  startedAt: string;
+  finishedAt: string | null;
+  total: number;
+  processed: number;
+  sent: number;
+  skipped: number;
+  failed: number;
+  results: AdminWelcomeResult[];
+  error: string | null;
+}
+
+export interface AdminWelcomeState {
+  job: AdminWelcomeJob | null;
+  emailConfigured: boolean;
+}
+
 export interface AdminUser {
   id: string;
   email: string;
@@ -207,10 +232,12 @@ export const api = {
   adminSendEmail: (payload: { to: string; subject: string; text: string }) =>
     req<AdminEmailResult>('/api/admin/send-email', { method: 'POST', body: JSON.stringify(payload) }, getAdminToken()),
   adminWelcomeAll: (force = false) =>
-    req<{ total: number; sent: number; skipped: number; failed: number; results: { email: string; status: string; message: string }[] }>(
+    req<AdminWelcomeState>(
       '/api/admin/welcome-all',
       { method: 'POST', body: JSON.stringify({ force }) },
       getAdminToken(),
     ),
+  adminWelcomeAllStatus: () =>
+    req<AdminWelcomeState>('/api/admin/welcome-all/status', undefined, getAdminToken()),
 };
 

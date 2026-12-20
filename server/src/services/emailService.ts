@@ -26,9 +26,12 @@ const SMTP_OPTIONS = {
   pool: true,
   maxConnections: 3,
   maxMessages: 50,
-  connectionTimeout: 20_000,
-  greetingTimeout: 20_000,
-  socketTimeout: 30_000,
+  // Kept short: on cloud hosts that block outbound SMTP each attempt fails
+  // with a connection timeout, and two transports (465 then 587) must still
+  // finish well inside the admin request window.
+  connectionTimeout: 10_000,
+  greetingTimeout: 10_000,
+  socketTimeout: 25_000,
 } as const;
 
 export function isBrevoConfigured(): boolean {
@@ -175,25 +178,40 @@ function notificationHeaders(): Record<string, string> {
  * Send over Brevo's HTTPS API. This works on hosts (like Render's free tier)
  * that block outbound SMTP ports 25/465/587.
  */
+const BREVO_TIMEOUT_MS = 15_000;
+
 async function sendViaBrevo(to: string, payload: EmailPayload): Promise<string> {
   const senderEmail = env.BREVO_SENDER_EMAIL || env.GMAIL_FROM || env.GMAIL_USER;
-  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': env.BREVO_API_KEY,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      sender: { email: senderEmail, name: env.BREVO_SENDER_NAME || 'GMPX' },
-      to: [{ email: to }],
-      replyTo: { email: env.GMAIL_FROM || env.GMAIL_USER || senderEmail },
-      subject: payload.subject,
-      htmlContent: payload.html || `<p>${payload.text.replace(/\n/g, '<br>')}</p>`,
-      textContent: payload.text,
-      headers: notificationHeaders(),
-    }),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BREVO_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { email: senderEmail, name: env.BREVO_SENDER_NAME || 'GMPX' },
+        to: [{ email: to }],
+        replyTo: { email: env.GMAIL_FROM || env.GMAIL_USER || senderEmail },
+        subject: payload.subject,
+        htmlContent: payload.html || `<p>${payload.text.replace(/\n/g, '<br>')}</p>`,
+        textContent: payload.text,
+        headers: notificationHeaders(),
+      }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if ((error as Error)?.name === 'AbortError') {
+      throw new Error(`Brevo email API timed out after ${BREVO_TIMEOUT_MS / 1000}s`);
+    }
+    throw new Error(`Brevo email API request failed: ${(error as Error).message}`);
+  } finally {
+    clearTimeout(timer);
+  }
 
   const body = (await res.json().catch(() => ({}))) as { messageId?: string; message?: string };
   if (!res.ok) {
@@ -284,6 +302,7 @@ export async function sendGmailNotification(payload: EmailPayload): Promise<Emai
           sentTo.push(email);
         } catch (error) {
           failed.push({ email, error: (error as Error).message });
+          console.error(`[email] Failed to send to ${email}: ${(error as Error).message}`);
         }
       }),
     );
@@ -306,7 +325,7 @@ export async function sendGmailNotification(payload: EmailPayload): Promise<Emai
     message:
       sentTo.length > 0
         ? `Email sent to ${sentTo.length} recipient(s); ${failed.length} failed.`
-        : `Failed to send Gmail: ${failed[0]?.error ?? 'unknown error'}`,
+        : `Failed to send email: ${failed[0]?.error ?? 'unknown error'}`,
     sentTo,
     failed,
   };

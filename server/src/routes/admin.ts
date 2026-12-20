@@ -11,6 +11,7 @@ import {
 import {
   getRegisteredRecipients,
   sendWelcomeToAllRegistered,
+  type WelcomeBulkResult,
 } from '../services/notificationService.js';
 
 export const adminRouter = Router();
@@ -19,6 +20,28 @@ const wrap =
   (fn: (req: AdminRequest, res: Response, next: NextFunction) => Promise<unknown>) =>
   (req: Request, res: Response, next: NextFunction) =>
     Promise.resolve(fn(req as AdminRequest, res, next)).catch(next);
+
+/* ---------------------------- welcome mail job ---------------------------- */
+
+interface WelcomeJob {
+  running: boolean;
+  force: boolean;
+  startedAt: string;
+  finishedAt: string | null;
+  total: number;
+  processed: number;
+  sent: number;
+  skipped: number;
+  failed: number;
+  results: WelcomeBulkResult['results'];
+  error: string | null;
+}
+
+let welcomeJob: WelcomeJob | null = null;
+
+function welcomeJobSnapshot(): WelcomeJob | null {
+  return welcomeJob ? { ...welcomeJob, results: [...welcomeJob.results] } : null;
+}
 
 /* ----------------------------- login throttling ----------------------------- */
 
@@ -278,7 +301,71 @@ adminRouter.post(
   requireAdmin,
   wrap(async (req, res) => {
     const force = Boolean(req.body?.force);
-    const result = await sendWelcomeToAllRegistered({ force });
-    res.json({ data: result });
+    if (!isNeonConnected()) {
+      res.status(503).json({ error: 'Database is not connected; cannot load registered users.' });
+      return;
+    }
+
+    // Deliveries can take a while when the mail provider is slow or blocked,
+    // so run the campaign in the background and let the admin UI poll status
+    // instead of holding a single HTTP request open until the client aborts.
+    if (!welcomeJob?.running) {
+      welcomeJob = {
+        running: true,
+        force,
+        startedAt: new Date().toISOString(),
+        finishedAt: null,
+        total: 0,
+        processed: 0,
+        sent: 0,
+        skipped: 0,
+        failed: 0,
+        results: [],
+        error: null,
+      };
+      const applySummary = (summary: WelcomeBulkResult): void => {
+        if (!welcomeJob) return;
+        welcomeJob.total = summary.total;
+        welcomeJob.processed = summary.results.length;
+        welcomeJob.sent = summary.sent;
+        welcomeJob.skipped = summary.skipped;
+        welcomeJob.failed = summary.failed;
+        welcomeJob.results = [...summary.results];
+      };
+      void sendWelcomeToAllRegistered({
+        force,
+        onProgress: applySummary,
+      })
+        .then((summary) => {
+          applySummary(summary);
+          console.log(
+            `[admin] Welcome run finished: total=${summary.total} sent=${summary.sent} skipped=${summary.skipped} failed=${summary.failed}`,
+          );
+        })
+        .catch((error) => {
+          if (welcomeJob) welcomeJob.error = error instanceof Error ? error.message : String(error);
+          console.error('[admin] Welcome run failed:', error instanceof Error ? error.message : error);
+        })
+        .finally(() => {
+          if (welcomeJob) {
+            welcomeJob.running = false;
+            welcomeJob.finishedAt = new Date().toISOString();
+          }
+        });
+    }
+
+    res.status(202).json({
+      data: { job: welcomeJobSnapshot(), emailConfigured: isEmailConfigured() },
+    });
+  }),
+);
+
+adminRouter.get(
+  '/welcome-all/status',
+  requireAdmin,
+  wrap(async (_req, res) => {
+    res.json({
+      data: { job: welcomeJobSnapshot(), emailConfigured: isEmailConfigured() },
+    });
   }),
 );
