@@ -12,22 +12,22 @@ const FEATURES = [
   {
     icon: Waypoints,
     title: 'Signal detection',
-    copy: 'GMPX monitors GMP, subscription, retail demand and allotment odds to surface changes that deserve attention.',
+    copy: 'IPOX monitors estimated growth, subscription, retail demand and allotment odds to surface changes that deserve attention.',
   },
   {
     icon: Layers3,
     title: 'Narrative context',
-    copy: 'A GMP number without context is noise. Every signal is framed against the issue and its subscription stage.',
+    copy: 'A growth percentage without context is noise. Every signal is framed against the issue and its subscription stage.',
   },
   {
     icon: ShieldCheck,
     title: 'Risk framing',
-    copy: 'Confidence is always paired with uncertainty. GMPX tells you what could invalidate the view, not just what supports it.',
+    copy: 'Confidence is always paired with uncertainty. IPOX tells you what could invalidate the view, not just what supports it.',
   },
 ];
 
 const STEPS = [
-  { n: '01', title: 'Ingest', copy: 'Live issue, GMP, subscription and allotment data are normalized into one coherent IPO state.' },
+  { n: '01', title: 'Ingest', copy: 'Live issue, estimated growth, subscription and allotment data are normalized into one coherent IPO state.' },
   { n: '02', title: 'Interpret', copy: 'The signal engine compares the current state with recent issues and identifies meaningful deviations.' },
   { n: '03', title: 'Illuminate', copy: 'The result is a readable signal: a thesis, the supporting factors, and a confidence level.' },
 ];
@@ -49,7 +49,7 @@ export function IntelligencePage() {
             beneath the noise.
           </>
         }
-        description="GMPX intelligence reads the IPO market as a system — GMP, subscription, demand and narrative — then explains what changed in language built for decisions."
+        description="IPOX intelligence reads the IPO market as a system — estimated growth, subscription, demand and narrative — then explains what changed in language built for decisions."
         actions={
           <>
             <Button href="#signals" variant="ink" arrow>
@@ -64,7 +64,7 @@ export function IntelligencePage() {
           <div className="dark-card p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="eyebrow" style={{ color: 'rgba(244,248,245,.45)', fontSize: 8 }}>
-                GMPX IPO signal · sample
+                IPOX IPO signal · sample
               </span>
               <span className="live-pill">
                 <i aria-hidden="true" />
@@ -76,18 +76,18 @@ export function IntelligencePage() {
                 className="inline-flex items-center rounded-[3px] px-2 py-1 font-mono text-[7.5px] uppercase tracking-[.14em]"
                 style={{ background: 'rgba(199,244,100,.12)', color: '#D3FA8C', border: '1px solid rgba(199,244,100,.2)' }}
               >
-                GMP
+                GROWTH %
               </span>
               <h3 style={{ color: '#F4F8F5', fontSize: 23, lineHeight: 1.05, letterSpacing: '-.04em', marginTop: 12 }}>
-                GMP is holding above its weekly average.
+                Estimated growth is holding above its weekly average.
               </h3>
               <p style={{ color: 'rgba(244,248,245,.52)', fontSize: 11.5, lineHeight: 1.6, marginTop: 10 }}>
-                Grey-market premium across active issues is holding above last week’s average while subscription
+                Estimated growth across active issues is holding above last week’s average while subscription
                 builds. The move looks broad, not concentrated.
               </p>
             </div>
             <div className="mt-5 space-y-2">
-              {['Avg GMP +18.4%', 'Issues tracked 24', 'Retail demand strong'].map((factor) => (
+              {['Avg Growth +18.4%', 'Issues tracked 24', 'Retail demand strong'].map((factor) => (
                 <div
                   key={factor}
                   className="flex items-center justify-between rounded-[4px] border px-3 py-2"
@@ -122,7 +122,7 @@ export function IntelligencePage() {
                   <div className="flex items-center gap-2">
                     <span className="chip-dot" aria-hidden="true" />
                     <span className="num-mono" style={{ fontSize: 8, color: 'rgba(244,248,245,.45)', letterSpacing: '.12em' }}>
-                      GMPX IPO SIGNAL ENGINE · SAMPLE
+                      IPOX IPO SIGNAL ENGINE · SAMPLE
                     </span>
                   </div>
                   <button
@@ -310,7 +310,7 @@ export function IntelligencePage() {
       <FinalCTA
         eyebrow="Understanding is the edge"
         title="See what the IPO market is telling you."
-        description="Bring GMPX intelligence into your daily IPO process. Less noise, more context, better questions."
+        description="Bring IPOX intelligence into your daily IPO process. Less noise, more context, better questions."
         primaryLabel="Get Started"
         primaryTo="/dashboard"
         secondaryLabel="Explore the Modules"

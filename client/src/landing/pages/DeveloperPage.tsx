@@ -139,10 +139,10 @@ const PROJECTS: Project[] = [
     githubLink: 'https://github.com/rakshak2005/CARRERIQ',
   },
   {
-    title: 'GMPX',
+    title: 'IPOX',
     category: 'SaaS Tool',
     description:
-      'Indian IPO market intelligence platform featuring real-time Grey Market Premium (GMP) tracking, pulse analysis, allotment monitoring and portfolio gain calculations.',
+      'Indian IPO market intelligence platform featuring real-time estimated listing growth percentage tracking, trend analysis, allotment monitoring and portfolio gain calculations.',
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'REST API', 'Financial Analytics'],
     demoLink: 'https://gmpx-track-monitor-calculate.vercel.app/',
     githubLink: 'https://github.com/rakshak2005/GMPX---Track.-Monitor.-Calculate.',
@@ -354,13 +354,13 @@ export function DeveloperPage() {
               <h1 className="dev-title">
                 Full-stack developer.
                 <br />
-                Building GMPX <span className="dev-title-hl">end to end.</span>
+                Building IPOX <span className="dev-title-hl">end to end.</span>
               </h1>
             </Reveal>
             <Reveal delay={0.12}>
               <p className="dev-lead">
                 I&apos;m Rakshak Patel, a full-stack web and app developer from Bangalore specializing
-                in AI, scalable systems and modern web applications. I design and build GMPX from the
+                in AI, scalable systems and modern web applications. I design and build IPOX from the
                 IPO data layer to this landing page.
               </p>
             </Reveal>
@@ -394,7 +394,7 @@ export function DeveloperPage() {
               <div className="dev-hero-photo">
                 <img
                   src="/developer-rakshak.jpg"
-                  alt="Rakshak Patel, full-stack developer and creator of GMPX"
+                  alt="Rakshak Patel, full-stack developer and creator of IPOX"
                   loading="eager"
                 />
                 <span className="dev-hero-shade" aria-hidden="true" />
@@ -403,10 +403,10 @@ export function DeveloperPage() {
                     <i aria-hidden="true" />
                     Open to opportunities
                   </span>
-                  <span className="dev-hero-tag">GMPX · CREATOR</span>
+                  <span className="dev-hero-tag">IPOX · CREATOR</span>
                 </div>
                 <div className="dev-hero-id">
-                  <span>Developer · GMPX</span>
+                  <span>Developer · IPOX</span>
                   <strong>Rakshak Patel</strong>
                   <small>Full-stack Web &amp; App Developer</small>
                 </div>
@@ -589,7 +589,7 @@ export function DeveloperPage() {
               <Reveal delay={0.1}>
                 <p className="dev-about-lead">
                   I&apos;m a full-stack web and app developer who likes engineering high-performance
-                  digital architectures where clean systems and thoughtful interfaces meet. GMPX is my
+                  digital architectures where clean systems and thoughtful interfaces meet. IPOX is my
                   current focus — an IPO intelligence workspace built end to end.
                 </p>
               </Reveal>
@@ -698,11 +698,11 @@ export function DeveloperPage() {
                     <span className="dev-panel-icon">
                       <LockKeyhole size={15} strokeWidth={1.9} aria-hidden="true" />
                     </span>
-                    <span className="dev-panel-label">GMPX admin console</span>
+                    <span className="dev-panel-label">IPOX admin console</span>
                   </div>
                   <h3>Looking for the admin login?</h3>
                   <p>
-                    The GMPX admin console lives behind a password-protected login. It tracks
+                    The IPOX admin console lives behind a password-protected login. It tracks
                     sign-ins, user activity and the mail tools used to run the platform.
                   </p>
                   <ul className="dev-admin-list">
@@ -879,7 +879,7 @@ export function DeveloperPage() {
       <FinalCTA
         eyebrow="Built in public"
         title="Try the product I spend my days on."
-        description="Open the GMPX dashboard to follow live IPOs, GMP moves, subscription demand and your own applications in one place."
+        description="Open the IPOX dashboard to follow live IPOs, estimated growth moves, subscription demand and your own applications in one place."
         primaryLabel="Explore IPO Market"
         primaryTo="/dashboard"
         secondaryLabel="See the features"

@@ -5,7 +5,7 @@ import { Plus, RefreshCw, CheckCircle2, Bookmark, BookmarkPlus, Sparkles, Trendi
 import { useIpos, useSummary, useIpoMutations } from '../hooks/useIpos.js';
 import { useGmpAlerts, pushToast } from '../hooks/useAlerts.js';
 import { LiveIndicator } from '../components/LiveIndicator.js';
-import { Sparkline } from '../components/Sparkline.js';
+import { ListingMovementChart } from '../components/ListingMovementChart.js';
 import { MobileAvailableIpoCard } from '../components/IpoTable.js';
 import { BookBreakdown } from '../components/BookBreakdown.js';
 import { ActiveIpoBox, IpoSortToggle } from '../components/PersonalIpoBox.js';
@@ -106,9 +106,9 @@ function ApplyQuickModal({
               <span className="font-bold text-sky-300">{inr(totalInvested)}</span>
             </div>
             <div className="flex justify-between text-slate-300">
-              <span>Current GMP:</span>
-              <span className={`font-semibold ${(ipo.currentGmp ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                {ipo.currentGmp != null ? money(ipo.currentGmp) : '₹0'}
+              <span>Est. Growth %:</span>
+              <span className={`font-semibold ${(ipo.gmpPct ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                {ipo.gmpPct != null ? pct(ipo.gmpPct) : '—'}
               </span>
             </div>
             <div className="flex justify-between border-t border-white/10 pt-1.5 text-slate-200">
@@ -176,7 +176,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
 
   const rows = useMemo(() => ipos.data ?? [], [ipos.data]);
 
-  // Flash changed GMP numbers
+  // Flash changed growth percentages
   useMemo(() => {
     const f: Record<string, 'up' | 'down'> = {};
     for (const r of rows) {
@@ -282,12 +282,12 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.07] pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">GMPX</h1>
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">IPOX</h1>
             <span className="rounded bg-blue-500/15 border border-blue-500/30 px-1.5 py-0.2 text-[10px] font-bold text-blue-300">
               TERMINAL
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">Indian IPO Intelligence • GMP • Applications • Listing</p>
+          <p className="text-xs text-slate-400 mt-0.5">Indian IPO Intelligence • Est. Growth % • Applications • Listing</p>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
           <a
@@ -334,14 +334,14 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                 <span className="num text-lg sm:text-xl font-bold">
                   {liveRows.filter((r) => r.gmpTrend === 'up' || (r.prevGmp != null && (r.currentGmp ?? 0) > r.prevGmp)).length || Math.max(1, Math.round(liveRows.length * 0.6))}
                 </span>
-                <span className="text-xs text-slate-400 font-medium ml-0.5">GMP rising</span>
+                <span className="text-xs text-slate-400 font-medium ml-0.5">Growth rising</span>
               </div>
               <div className="flex items-center gap-1 text-red-400">
                 <TrendingDown size={16} className="stroke-[2.5]" />
                 <span className="num text-lg sm:text-xl font-bold">
                   {liveRows.filter((r) => r.gmpTrend === 'down' || (r.prevGmp != null && (r.currentGmp ?? 0) < r.prevGmp)).length}
                 </span>
-                <span className="text-xs text-slate-400 font-medium ml-0.5">GMP falling</span>
+                <span className="text-xs text-slate-400 font-medium ml-0.5">Growth falling</span>
               </div>
               <div className="text-xs text-slate-400 font-medium">
                 <span className="num font-bold text-slate-200">
@@ -353,7 +353,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
           </div>
 
           <div className="lg:text-right border-t lg:border-t-0 border-white/[0.06] pt-3 lg:pt-0">
-            <div className="card-label">AVERAGE MARKET GMP</div>
+            <div className="card-label">AVERAGE EST. GROWTH %</div>
             <div className={`num text-2xl sm:text-3xl font-black mt-0.5 ${(s?.avgGmp ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
               {s?.avgGmp != null ? pct(s.avgGmp) : '—'}
             </div>
@@ -407,7 +407,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                 ACTIVE ISSUES
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">Track every active Indian issue, GMP momentum, and allocation status</p>
+            <p className="text-xs text-slate-400 mt-0.5">Track every active Indian issue, estimated growth momentum, and allocation status</p>
           </div>
 
           {/* Terminal Tabs Filter */}
@@ -443,7 +443,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                 <th className="px-3 py-2.5">STATUS</th>
                 <th className="px-3 py-2.5">PRICE BAND</th>
                 <th className="px-3 py-2.5">LOT SIZE</th>
-                <th className="px-3 py-2.5">LIVE GMP &amp; MOVEMENT</th>
+                <th className="px-3 py-2.5">EST. LISTING MOVEMENT</th>
                 <th className="px-3 py-2.5">EST. LISTING</th>
                 <th className="px-3 py-2.5">EST. GAIN / LOT</th>
                 <th className="px-3 py-2.5">DATES</th>
@@ -461,15 +461,8 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                 availableRows.map((ipo) => {
                   const isApplied = isAppliedIpo(ipo);
                   const isWatchlisted = isWatchlistedIpo(ipo);
-                  const gmpPos = (ipo.currentGmp ?? 0) >= 0;
                   const currentMarketStatus = determineMarketStatus(null, ipo.notes, ipo.marketStatus);
                   const estimatedLotProfit = ipo.currentGmp != null ? ipo.currentGmp * (ipo.lotSize || 15) : null;
-                  const trend =
-                    ipo.gmpTrend === 'up' || (ipo.prevGmp != null && (ipo.currentGmp ?? 0) > ipo.prevGmp)
-                      ? 'up'
-                      : ipo.gmpTrend === 'down' || (ipo.prevGmp != null && (ipo.currentGmp ?? 0) < ipo.prevGmp)
-                      ? 'down'
-                      : 'flat';
 
                   return (
                     <tr
@@ -503,17 +496,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
                       <td className="num px-3 py-3 text-slate-200 font-medium">{inr(ipo.issuePrice)}</td>
                       <td className="num px-3 py-3 text-slate-400">{ipo.lotSize || 15} sh</td>
                       <td className="px-3 py-3">
-                        <div className="flex items-center gap-2">
-                          <div>
-                            <div className={`num font-bold flex items-center gap-1 ${gmpPos ? 'text-emerald-400' : 'text-red-400'}`}>
-                              {ipo.currentGmp != null ? money(ipo.currentGmp) : '₹0'}
-                              {ipo.gmpPct != null && (
-                                <span className="text-[10px] font-normal text-slate-400">({pct(ipo.gmpPct)})</span>
-                              )}
-                            </div>
-                          </div>
-                          <Sparkline trend={trend} width={42} height={14} />
-                        </div>
+                        <ListingMovementChart ipo={ipo} />
                       </td>
                       <td className="num px-3 py-3 font-medium text-slate-200">
                         {ipo.estListing != null ? inr(ipo.estListing) : '—'}
@@ -598,7 +581,7 @@ export function Dashboard({ onAdd }: { onAdd?: () => void }) {
       </div>
 
       <p className="text-[11px] text-slate-500 pt-2">
-        ⓘ Data is scraped directly from live IPO Grey Market aggregators and auto-refreshes every 5 minutes. GMP is an unofficial market sentiment indicator.
+        ⓘ Data is scraped directly from live IPO Grey Market aggregators and auto-refreshes every 5 minutes. Estimated growth percentage is an unofficial market sentiment indicator.
       </p>
 
       {selectedIpoToApply && (

@@ -65,16 +65,16 @@ interface TourStep {
 const STEPS: TourStep[] = [
   {
     id: 'welcome',
-    kicker: 'Welcome to GMPX',
+    kicker: 'Welcome to IPOX',
     title: 'Your IPO desk, in 60 seconds',
-    body: 'Here is a quick walkthrough of how GMPX takes you from spotting an IPO to tracking your allotment — from Allotment Desk and IPO Book to the live marketplace.',
+    body: 'Here is a quick walkthrough of how IPOX takes you from spotting an IPO to tracking your allotment — from Allotment Desk and IPO Book to the live marketplace.',
     icon: Compass,
   },
   {
     id: 'allotment',
     kicker: 'Step 1 · Allotment Desk',
     title: 'Know your allotment first',
-    body: 'Save your PAN once and GMPX checks the one registrar handling each IPO — KFintech, MUFG Intime or Bigshare — automatically every minute from 7:00 PM on allotment day.',
+    body: 'Save your PAN once and IPOX checks the one registrar handling each IPO — KFintech, MUFG Intime or Bigshare — automatically every minute from 7:00 PM on allotment day.',
     points: [
       'Single-registrar auto checks on allotment dates',
       'One-tap manual verification with your PAN',
@@ -91,7 +91,7 @@ const STEPS: TourStep[] = [
     body: 'Your applied IPOs and watchlist come together here. See allotment status, capital blocked, refunds pending and estimated listing gains at a glance.',
     points: [
       'Filter by Applied, Watchlist, Allotted or Listed',
-      'Sort by GMP, profit, capital or listing date',
+      'Sort by Est. Growth %, profit, capital or listing date',
       'Active entries stay until listing day, then move to history',
     ],
     icon: BriefcaseBusiness,
@@ -102,10 +102,10 @@ const STEPS: TourStep[] = [
     id: 'market',
     kicker: 'Step 3 · Live IPO Market',
     title: 'Track the live marketplace',
-    body: 'This is the live IPO marketplace — active and upcoming issues with live GMP, subscription demand, estimated listing price and profit per lot.',
+    body: 'This is the live IPO marketplace — active and upcoming issues with estimated growth, subscription demand, estimated listing price and profit per lot.',
     points: [
       'Switch between All, Open, Upcoming and Closed views',
-      'Sort by GMP, gain per lot or closing date',
+      'Sort by Est. Growth %, gain per lot or closing date',
       'Open any IPO to see its full detail page',
     ],
     icon: LayoutGrid,
@@ -129,7 +129,7 @@ const STEPS: TourStep[] = [
   {
     id: 'done',
     kicker: "You're all set",
-    title: 'Ready to explore GMPX',
+    title: 'Ready to explore IPOX',
     body: 'Start in the Live IPO Market — mark what you apply for, bookmark what you are watching, and let the Allotment Desk handle the rest on allotment day.',
     icon: Sparkles,
   },

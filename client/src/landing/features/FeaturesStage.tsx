@@ -6,14 +6,14 @@ import { WorkspaceExplorer } from './WorkspaceExplorer';
 import './features-stage.css';
 
 /* ------------------------------------------------------------------ */
-/* Stage 2 — What's new in GMPX                                       */
+/* Stage 2 — What's new in IPOX                                       */
 /* ------------------------------------------------------------------ */
 
 const HEADLINE_WORDS = ['Your', 'IPO', 'desk,'];
 
 export function FeaturesStage() {
   return (
-    <section id="features" className="stage stage-features grain fs-stage" aria-label="What is new in GMPX">
+    <section id="features" className="stage stage-features grain fs-stage" aria-label="What is new in IPOX">
       <div className="stage-bg fs-stage-bg" aria-hidden="true" />
       <div className="fs-stage-grid fin-grid" aria-hidden="true" />
       <div className="fs-stage-glow fs-stage-glow-a" aria-hidden="true" />
@@ -24,7 +24,7 @@ export function FeaturesStage() {
         <div className="fs-intro features-reveal">
           <div className="fs-kicker">
             <span className="fs-kicker-dot" aria-hidden="true" />
-            What&apos;s new in GMPX
+            What&apos;s new in IPOX
           </div>
 
           <h2 className="fs-headline" aria-label="Your IPO desk, on autopilot.">

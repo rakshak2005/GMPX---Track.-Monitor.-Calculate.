@@ -160,7 +160,7 @@ export interface FirebaseLoginProfile {
 }
 
 /**
- * Sign in (or transparently create) the GMPX account linked to a verified
+ * Sign in (or transparently create) the IPOX account linked to a verified
  * Google / Firebase identity. Google is the only public sign-in method.
  */
 export async function loginWithFirebase(

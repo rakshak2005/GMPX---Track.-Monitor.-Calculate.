@@ -27,7 +27,7 @@ const PILLARS = [
   {
     icon: LayoutDashboard,
     title: 'Live IPOs',
-    copy: 'Open, upcoming and recently closed issues with price band, lot size, GMP and estimated listing price.',
+    copy: 'Open, upcoming and recently closed issues with price band, lot size, estimated growth % and estimated listing price.',
     to: '/dashboard',
     label: 'Open live IPOs',
   },
@@ -60,17 +60,17 @@ const TABS = [
     label: 'Live IPOs',
     kicker: '01 · Issue workspace',
     title: 'The whole IPO board, without the noise.',
-    copy: 'A connected view of open, upcoming and closed issues. Compare price bands, GMP and subscription in a single motion.',
-    bullets: ['Live IPO monitor', 'Mainboard and SME filters', 'GMP and subscription context'],
+    copy: 'A connected view of open, upcoming and closed issues. Compare price bands, estimated growth and subscription in a single motion.',
+    bullets: ['Live IPO monitor', 'Mainboard and SME filters', 'Est. growth % and subscription context'],
     visual: 'markets',
   },
   {
     id: 'analytics',
-    label: 'GMP Pulse',
+    label: 'Est. Growth %',
     kicker: '02 · Grey-market layer',
     title: 'Charts that reward attention.',
-    copy: 'GMP movement, estimated listing price and subscription progress across timeframes. Everything is designed to make the next decision clearer.',
-    bullets: ['GMP trend chart', 'Subscription progress', 'Price band comparison'],
+    copy: 'Estimated growth movement, estimated listing price and subscription progress across timeframes. Everything is designed to make the next decision clearer.',
+    bullets: ['Est. growth trend chart', 'Subscription progress', 'Price band comparison'],
     visual: 'analytics',
   },
   {
@@ -87,14 +87,14 @@ const TABS = [
     label: 'AI Insights',
     kicker: '04 · Signal engine',
     title: 'A narrative behind the number.',
-    copy: 'GMPX turns IPO movement into a readable signal: what changed, the factors behind it, and the confidence level attached to the view.',
+    copy: 'IPOX turns IPO movement into a readable signal: what changed, the factors behind it, and the confidence level attached to the view.',
     bullets: ['AI-assisted signals', 'Allotment odds', 'Risk-aware narratives'],
     visual: 'intelligence',
   },
 ];
 
 const CAPABILITIES = [
-  { icon: Gauge, title: 'Live IPO data layer', copy: 'A fast, normalized feed of issues, GMP and subscription designed for dense dashboards.' },
+  { icon: Gauge, title: 'Live IPO data layer', copy: 'A fast, normalized feed of issues, estimated growth and subscription designed for dense dashboards.' },
   { icon: Layers3, title: 'Unified IPO model', copy: 'Mainboard and SME issues in one consistent schema, from price band to listing.' },
   { icon: Wifi, title: 'Always-on monitoring', copy: 'Continuous issue tracking with clear status and stale-data handling.' },
   { icon: LockKeyhole, title: 'Security by default', copy: 'Hashed passwords, encrypted transport and account data you can delete.' },
@@ -102,8 +102,8 @@ const CAPABILITIES = [
   { icon: Code2, title: 'Open by design', copy: 'Clean APIs and exports that fit into your existing workflow.' },
 ];
 
-const CODE = `// Illustrative GMPX IPO API preview
-const gmp = new GMPX({ apiKey: process.env.GMPX_KEY });
+const CODE = `// Illustrative IPOX IPO API preview
+const gmp = new IPOX({ apiKey: process.env.IPOX_KEY });
 
 const snapshot = await gmp.ipos.snapshot({
   category: "Mainboard",
@@ -159,7 +159,7 @@ function PreviewVisual({ visual }: { visual: string }) {
     <div className="p-5">
       <div className="flex items-center justify-between gap-3">
         <span className="eyebrow" style={{ color: 'rgba(244,248,245,.4)', fontSize: 7.5 }}>
-          GMPX IPO signal · sample
+          IPOX IPO signal · sample
         </span>
         <span className="live-pill">
           <i aria-hidden="true" />
@@ -171,18 +171,18 @@ function PreviewVisual({ visual }: { visual: string }) {
           className="inline-flex items-center rounded-[3px] px-2 py-1 font-mono text-[7.5px] uppercase tracking-[.14em]"
           style={{ background: 'rgba(199,244,100,.12)', color: '#D3FA8C', border: '1px solid rgba(199,244,100,.2)' }}
         >
-          GMP
+          GROWTH %
         </span>
         <h3 style={{ color: '#F4F8F5', fontSize: 24, lineHeight: 1.05, letterSpacing: '-.04em', marginTop: 14, maxWidth: 340 }}>
-          GMP is holding above its weekly average.
+          Estimated growth is holding above its weekly average.
         </h3>
         <p style={{ color: 'rgba(244,248,245,.55)', fontSize: 12, lineHeight: 1.6, marginTop: 12, maxWidth: 360 }}>
-          Grey-market premium across active issues is holding above last week’s average while subscription builds.
+          Estimated growth across active issues is holding above last week’s average while subscription builds.
           The move is broad rather than concentrated in one issue.
         </p>
       </div>
       <div className="mt-6 space-y-2">
-        {['Avg GMP +18.4%', 'Issues tracked 24', 'Retail demand strong'].map((factor) => (
+        {['Avg Growth +18.4%', 'Issues tracked 24', 'Retail demand strong'].map((factor) => (
           <div
             key={factor}
             className="flex items-center justify-between rounded-[4px] border px-3 py-2"
@@ -210,7 +210,7 @@ export function ProductsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Products · The GMPX IPO Platform"
+        eyebrow="Products · The IPOX IPO Platform"
         title={
           <>
             Built for the way
@@ -389,7 +389,7 @@ export function ProductsPage() {
           <SectionHeading
             kicker="Platform foundation"
             title="The details you only notice when they are missing."
-            sub="Reliability, coverage and clarity are product features. GMPX treats them that way."
+            sub="Reliability, coverage and clarity are product features. IPOX treats them that way."
           />
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {CAPABILITIES.map((capability, index) => (
@@ -412,10 +412,10 @@ export function ProductsPage() {
               <SectionHeading
                 kicker="Data & API"
                 title="Your workflow. Our IPO layer."
-                sub="A clean, normalized IPO API for teams that want to build on top of GMPX. The snippet is an illustrative preview, not a live endpoint."
+                sub="A clean, normalized IPO API for teams that want to build on top of IPOX. The snippet is an illustrative preview, not a live endpoint."
               />
               <div className="mt-6 flex flex-wrap gap-2">
-                {['IPOs', 'GMP', 'Allotment', 'Webhooks'].map((tag) => (
+                {['IPOs', 'Growth %', 'Allotment', 'Webhooks'].map((tag) => (
                   <span key={tag} className="chip" style={{ fontSize: 8 }}>
                     {tag}
                   </span>

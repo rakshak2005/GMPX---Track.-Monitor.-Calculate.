@@ -5,6 +5,7 @@ import { inr, money, pct, timeAgo } from '../utils/format.js';
 import { StatusBadge } from './StatusBadge.js';
 import { Tooltip } from './Tooltip.js';
 import { Countdown } from './Countdown.js';
+import { ListingMovementChart } from './ListingMovementChart.js';
 import { Sparkline } from './Sparkline.js';
 
 function initials(name: string): string {
@@ -56,16 +57,16 @@ export function IpoRow({ ipo, flash }: { ipo: Ipo; flash?: 'up' | 'down' | null 
       <td className="num px-3 py-3 font-semibold text-slate-200">{ipo.lotsApplied}</td>
       <td className="num px-3 py-3 font-semibold text-slate-200">{inr(ipo.investment ?? null)}</td>
 
-      {/* Live GMP + Movement + Sparkline */}
+      {/* Est. Growth % + Movement + Sparkline */}
       <td className="px-3 py-3">
-        {g === null || g === undefined ? (
+        {g === null || g === undefined || ipo.gmpPct == null ? (
           <span className="text-xs text-slate-500">Unavailable</span>
         ) : (
-          <Tooltip label="Grey Market Premium with recent trend direction">
+          <Tooltip label="Estimated listing growth percentage with recent trend direction">
             <div className="flex items-center gap-2">
               <div>
                 <div className={`num font-bold flex items-center gap-1 ${pos ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {money(g)}
+                  {pct(ipo.gmpPct)}
                   {trend === 'up' ? (
                     <ArrowUpRight size={13} className="stroke-[2.5]" />
                   ) : trend === 'down' ? (
@@ -74,7 +75,6 @@ export function IpoRow({ ipo, flash }: { ipo: Ipo; flash?: 'up' | 'down' | null 
                     <Minus size={11} className="text-slate-500" />
                   )}
                 </div>
-                <div className="num text-[11px] text-slate-400">{pct(ipo.gmpPct)}</div>
               </div>
               <Sparkline trend={trend} width={44} height={16} />
             </div>
@@ -89,7 +89,7 @@ export function IpoRow({ ipo, flash }: { ipo: Ipo; flash?: 'up' | 'down' | null 
 
       {/* Potential Listing Gain */}
       <td className={`num px-3 py-3 font-bold ${(ipo.estProfit ?? 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-        <Tooltip label="Potential listing gain based on current GMP and applied quantity.">
+        <Tooltip label="Potential listing gain based on estimated growth percentage and applied quantity.">
           <span>{ipo.estProfit != null ? money(ipo.estProfit) : '—'}</span>
         </Tooltip>
       </td>
@@ -120,7 +120,7 @@ export function IpoTable({ ipos, flashes }: { ipos: Ipo[]; flashes: Record<strin
             <th className="px-3 py-2.5">LOT SIZE</th>
             <th className="px-3 py-2.5">LOTS</th>
             <th className="px-3 py-2.5">CAPITAL BLOCKED</th>
-            <th className="px-3 py-2.5">GMP MOVEMENT</th>
+            <th className="px-3 py-2.5">EST. GROWTH %</th>
             <th className="px-3 py-2.5">EST. LISTING</th>
             <th className="px-3 py-2.5">POTENTIAL GAIN</th>
             <th className="px-3 py-2.5">SUBSCRIPTION</th>
@@ -175,16 +175,13 @@ export function MobileIpoCard({ ipo }: { ipo: Ipo }) {
 
       <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-[#090D17] border border-white/[0.06] p-2.5 sm:p-3 text-xs">
         <div className="min-w-0">
-          <div className="card-label">GMP MOVEMENT</div>
+          <div className="card-label">EST. GROWTH %</div>
           <div className="flex items-center gap-1.5 mt-1">
             <span className={`num font-extrabold text-sm sm:text-base ${pos ? 'text-emerald-400' : 'text-red-400'}`}>
-              {g != null ? money(g) : '—'}
+              {g != null && ipo.gmpPct != null ? pct(ipo.gmpPct) : '—'}
             </span>
             <Sparkline trend={trend} width={38} height={14} className="shrink-0" />
           </div>
-          {ipo.gmpPct != null && (
-            <div className="text-[10px] text-slate-400 num mt-0.5">{pct(ipo.gmpPct)}</div>
-          )}
         </div>
         <div className="min-w-0">
           <div className="card-label">POTENTIAL GAIN</div>
@@ -218,15 +215,8 @@ export function MobileAvailableIpoCard({
 }) {
   const isApplied = ipo.isApplied || (ipo.status !== 'Available' && (ipo.lotsApplied ?? 0) > 0);
   const isWatchlisted = ipo.isWatchlisted === true;
-  const gmpPos = (ipo.currentGmp ?? 0) >= 0;
   const currentMarketStatus = ipo.marketStatus || 'Upcoming';
   const estimatedLotProfit = ipo.currentGmp != null ? ipo.currentGmp * (ipo.lotSize || 15) : null;
-  const trend =
-    ipo.gmpTrend === 'up' || (ipo.prevGmp != null && (ipo.currentGmp ?? 0) > ipo.prevGmp)
-      ? 'up'
-      : ipo.gmpTrend === 'down' || (ipo.prevGmp != null && (ipo.currentGmp ?? 0) < ipo.prevGmp)
-      ? 'down'
-      : 'flat';
 
   return (
     <div className="terminal-panel p-3.5 sm:p-4 space-y-3">
@@ -264,16 +254,10 @@ export function MobileAvailableIpoCard({
       {/* Key Metrics Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 rounded-lg bg-[#090D17] border border-white/[0.06] p-2.5 text-xs">
         <div className="min-w-0">
-          <div className="card-label">GMP</div>
-          <div className="flex items-center gap-1 mt-1">
-            <span className={`num font-extrabold text-xs sm:text-sm ${gmpPos ? 'text-emerald-400' : 'text-red-400'}`}>
-              {ipo.currentGmp != null ? money(ipo.currentGmp) : '₹0'}
-            </span>
-            <Sparkline trend={trend} width={28} height={12} className="shrink-0" />
+          <div className="card-label">EST. LISTING MOVEMENT</div>
+          <div className="mt-1.5">
+            <ListingMovementChart ipo={ipo} />
           </div>
-          {ipo.gmpPct != null && (
-            <div className="text-[10px] text-slate-400 num mt-0.5">{pct(ipo.gmpPct)}</div>
-          )}
         </div>
 
         <div className="min-w-0">

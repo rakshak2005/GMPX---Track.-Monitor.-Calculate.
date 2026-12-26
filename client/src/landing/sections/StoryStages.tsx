@@ -44,12 +44,12 @@ export function HeroStage() {
         };
 
   return (
-    <section className="stage stage-hero grain" aria-label="GMPX — See beyond the IPO">
+    <section className="stage stage-hero grain" aria-label="IPOX — See beyond the IPO">
       <div className="stage-bg" aria-hidden="true" />
       <div className="hero-grid fin-grid" aria-hidden="true" />
       <div className="hero-floor" aria-hidden="true" />
       <div className="hero-watermark" aria-hidden="true">
-        GMPX
+        IPOX
       </div>
 
       <Globe showPins={false} />
@@ -77,7 +77,7 @@ export function HeroStage() {
         </motion.h1>
 
         <motion.p className="hero-sub" {...enter(0.26)}>
-          Every open IPO, GMP move and allotment date. One platform to understand what matters.
+          Every open IPO, estimated growth move and allotment date. One platform to understand what matters.
         </motion.p>
 
         <motion.div className="hero-ctas" {...enter(0.34)}>
@@ -95,7 +95,7 @@ export function HeroStage() {
             </Button>
           )}
           <Button to="/products" variant="ghost">
-            Discover GMPX
+            Discover IPOX
           </Button>
         </motion.div>
       </div>
@@ -121,7 +121,7 @@ export function HeroStage() {
       </div>
 
       <div className="hero-coords" aria-hidden="true">
-        40.7128° N · 74.0060° W · MAINBOARD · SME · GMP · ALLOTMENT
+        40.7128° N · 74.0060° W · MAINBOARD · SME · GROWTH % · ALLOTMENT
       </div>
     </section>
   );
@@ -167,8 +167,8 @@ const IPO_BASICS = [
   },
   {
     icon: TrendingUp,
-    title: 'GMP (grey-market premium)',
-    copy: 'GMP is an unofficial per-share indicator of demand collected from market participants. It is not an official price and it can change or disappear quickly.',
+    title: 'Est. Growth %',
+    copy: 'Estimated growth percentage is an unofficial indicator derived from grey-market demand. It is not an official price and it can change or disappear quickly.',
   },
   {
     icon: Rocket,
@@ -203,7 +203,7 @@ export function VisionStage() {
               ))}
             </h2>
             <p className="vision-sub ipo-basics-sub">
-              A plain-language guide to the terms you will see across GMPX. No jargon, no noise.
+              A plain-language guide to the terms you will see across IPOX. No jargon, no noise.
             </p>
           </div>
 
@@ -224,13 +224,13 @@ export function VisionStage() {
               <div className="ipo-formula-label">Quick formulas</div>
               <div className="ipo-formula-row">
                 <span>
-                  <b>Estimated listing price</b> = issue price + GMP
+                  <b>Estimated listing price</b> = issue price + estimated growth
                 </span>
                 <span>
-                  <b>Estimated profit</b> = GMP × shares applied
+                  <b>Estimated profit</b> = issue price × estimated growth % × shares applied
                 </span>
               </div>
-              <p>These are estimates only. GMP is unofficial and the actual listing price may be very different.</p>
+              <p>These are estimates only. Estimated growth is unofficial and the actual listing price may be very different.</p>
             </div>
             <a
               className="ipo-explore"
@@ -253,10 +253,10 @@ export function VisionStage() {
 /* ------------------------------------------------------------------ */
 
 const INTEL_PARAGRAPH =
-  'IPOs move fast. GMPX brings live issues, grey-market premium, subscription numbers and allotment updates together so you can understand every bid in one place.';
+  'IPOs move fast. IPOX brings live issues, grey-market premium, subscription numbers and allotment updates together so you can understand every bid in one place.';
 
 const HOTSPOTS = [
-  { id: 'momentum', label: 'GMP momentum', value: '+18.4%', position: 'pos-momentum', negative: false },
+  { id: 'momentum', label: 'Growth momentum', value: '+18.4%', position: 'pos-momentum', negative: false },
   { id: 'volume', label: 'Retail subscription', value: '4.8x', position: 'pos-volume', negative: false },
   { id: 'sentiment', label: 'Retail demand', value: 'HIGH', position: 'pos-sentiment', negative: false },
   { id: 'volatility', label: 'Allotment odds', value: '11.1%', position: 'pos-volatility', negative: false },
@@ -316,7 +316,7 @@ export function IntelStage() {
             <div className="intel-card-head">
               <div>
                 <div className="intel-card-title">IPO Market Pulse</div>
-                <div className="intel-card-sub">GMP + subscription · 1M</div>
+                <div className="intel-card-sub">Est. growth + subscription · 1M</div>
               </div>
               <div className="intel-card-val">
                 18.4%
@@ -450,7 +450,7 @@ export function IntelStage() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Stage 4 — GMPX Intelligence dashboard                               */
+/* Stage 4 — IPOX Intelligence dashboard                               */
 /* ------------------------------------------------------------------ */
 
 export function DashboardStage({ standalone = false }: { standalone?: boolean }) {
@@ -465,7 +465,7 @@ export function DashboardStage({ standalone = false }: { standalone?: boolean })
     <section
       id="dashboard-preview"
       className={standalone ? 'dash-mobile-section grain' : 'stage stage-dashboard grain'}
-      aria-label="GMPX IPO dashboard"
+      aria-label="IPOX IPO dashboard"
     >
       <div className="stage-bg" aria-hidden="true" />
       <div className="dash-grid-bg fin-grid-dark" aria-hidden="true" />
@@ -473,11 +473,11 @@ export function DashboardStage({ standalone = false }: { standalone?: boolean })
       <div className="dash-wrap">
         <div className="dash-head">
           <div>
-            <Chip dark>✕ GMPX IPO Intelligence</Chip>
+            <Chip dark>✕ IPOX IPO Intelligence</Chip>
             <h2 className="dash-title">Everything You Need to Follow an IPO.</h2>
           </div>
           <div className="dash-head-side">
-            <p className="dash-sub">Price band, GMP, subscription and allotment — simplified into one connected experience.</p>
+            <p className="dash-sub">Price band, estimated growth, subscription and allotment — simplified into one connected experience.</p>
             <Link to="/dashboard" className="dash-open-link">
               Open dashboard
               <ArrowUpRight size={13} aria-hidden="true" />

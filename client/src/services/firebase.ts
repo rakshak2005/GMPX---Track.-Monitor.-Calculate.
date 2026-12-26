@@ -10,7 +10,7 @@ import {
 } from 'firebase/auth';
 
 /**
- * Firebase web app configuration for GMPX.
+ * Firebase web app configuration for IPOX.
  * Values can be overridden with VITE_FIREBASE_* env vars, but the project is
  * public by design (Firebase web config is not a secret).
  */

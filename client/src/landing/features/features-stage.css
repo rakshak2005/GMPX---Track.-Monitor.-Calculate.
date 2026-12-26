@@ -1,5 +1,5 @@
 /* =====================================================================
-   GMPX — "What's new in GMPX" feature stage
+   IPOX — "What's new in IPOX" feature stage
    Scoped to `.fs-stage` and the `.fsp-*` workspace previews.
    ===================================================================== */
 
@@ -1598,7 +1598,7 @@
   color: #c7f464;
 }
 
-/* 02 — GMP Pulse */
+/* 02 — Est. Growth % */
 .fsp-gmp {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { Ipo } from '../types/ipo.js';
+import { pct } from '../utils/format.js';
 
-// In-app + browser notifications for GMP / subscription / date alerts.
+// In-app + browser notifications for growth % / subscription / date alerts.
 // Structured so email/Telegram/WhatsApp senders can be plugged in later
 // (see server jobs — add a notifier interface mirroring this logic).
 export interface AlertRule {
@@ -40,18 +41,18 @@ export function useGmpAlerts(ipos: Ipo[] | undefined): void {
     }
     const { rules } = getSettings();
     for (const ipo of ipos) {
-      const g = ipo.currentGmp;
+      const g = ipo.gmpPct;
       if (g === null || g === undefined) continue;
       const last = prev.current.get(ipo.id);
       if (last !== undefined && last !== g) {
-        const diff = g - last;
-        pushToast('GMP Updated', `${ipo.name}\n₹${last} → ₹${g} (${diff >= 0 ? '+' : ''}₹${diff})`);
+        const diff = Math.round((g - last) * 100) / 100;
+        pushToast('Growth Updated', `${ipo.name}\n${pct(last)} → ${pct(g)} (${diff >= 0 ? '+' : ''}${diff}%)`);
         if (rules.gmpMove && Math.abs(diff) >= rules.gmpMove) {
-          pushToast('GMP Alert', `${ipo.name} moved ₹${diff} to ₹${g}`);
+          pushToast('Growth Alert', `${ipo.name} moved ${diff >= 0 ? '+' : ''}${diff}% to ${pct(g)}`);
         }
       }
       if (rules.gmpAbove && g >= rules.gmpAbove && (last === undefined || last < rules.gmpAbove)) {
-        pushToast('GMP Alert', `${ipo.name} crossed ₹${rules.gmpAbove} (now ₹${g})`);
+        pushToast('Growth Alert', `${ipo.name} crossed ${rules.gmpAbove}% (now ${pct(g)})`);
       }
       const total = ipo.subscription?.total;
       if (rules.subAbove && total != null && total >= rules.subAbove) {

@@ -3,7 +3,7 @@ import { FLOW_STEPS, REGISTRAR_NODES, WIRE_PATHS } from './data';
 
 /**
  * Signature visual of the redesigned features stage.
- * A GMPX intelligence core sits at the centre of the registrar network and
+ * A IPOX intelligence core sits at the centre of the registrar network and
  * the five-step automation flow runs along the base of the canvas.
  * Every state shown here is an illustrative flow preview.
  */
@@ -26,8 +26,8 @@ export function AutomationEngine() {
         <div className="fs-engine-heading">
           <h3>All registrars. Auto-fetched.</h3>
           <p>
-            GMPX polls the registrar for your PAN, updates your IPO Book and emails you when allotment
-            is declared or GMP crosses the threshold you care about.
+            IPOX polls the registrar for your PAN, updates your IPO Book and emails you when allotment
+            is declared or estimated growth crosses the threshold you care about.
           </p>
         </div>
       </header>
@@ -86,7 +86,7 @@ export function AutomationEngine() {
                 />
               </svg>
             </span>
-            <span className="fs-core-tag">GMPX Core</span>
+            <span className="fs-core-tag">IPOX Core</span>
           </span>
         </div>
 

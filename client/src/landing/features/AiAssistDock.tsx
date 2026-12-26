@@ -36,7 +36,7 @@ export function AiAssistDock() {
               <span className="fs-ai-pulse" aria-hidden="true">
                 <Sparkles size={10} strokeWidth={2} />
               </span>
-              GMPX AI
+              IPOX AI
             </span>
             <em>Illustrative interface</em>
           </div>

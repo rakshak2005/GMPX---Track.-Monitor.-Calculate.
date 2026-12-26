@@ -33,8 +33,8 @@ function sendWelcomeEmailInBackground(email: string, name?: string | null): void
 /**
  * Primary public sign-in: Google via Firebase Authentication.
  * The client sends a Firebase ID token, the server verifies it against
- * Google's published signing certificates, upserts the GMPX account and
- * returns the regular GMPX session token.
+ * Google's published signing certificates, upserts the IPOX account and
+ * returns the regular IPOX session token.
  */
 authRouter.post('/google', async (req, res, next) => {
   try {

@@ -5,7 +5,7 @@ import { Logo } from '../landing/components/Brand';
 import { GoogleSignInButton } from '../landing/components/GoogleSignInButton';
 
 /**
- * GMPX's one and only sign-in surface: the split "Members only" popup.
+ * IPOX's one and only sign-in surface: the split "Members only" popup.
  * Opened by Sign In / Get Started / Explore IPO Market and whenever a guest
  * reaches a protected route. Google via Firebase is the only way in.
  */
@@ -77,14 +77,14 @@ export function SignInModal({
                   <span className="gmpx-gate-highlight">one tap away.</span>
                 </h2>
                 <p>
-                  GMPX is a private workspace for your IPO applications, GMP pulse and allotment
+                  IPOX is a private workspace for your IPO applications, estimated growth and allotment
                   checks. Sign in with Google to unlock it.
                 </p>
               </div>
 
               <div className="gmpx-gate-mini" aria-hidden="true">
                 <div>
-                  <span>GMP pulse</span>
+                  <span>Est. growth %</span>
                   <strong>+18.4%</strong>
                 </div>
                 <div className="gmpx-gate-mini-chart">
@@ -107,12 +107,12 @@ export function SignInModal({
             </div>
 
             <div className="gmpx-gate-panel">
-              <span className="gmpx-gate-eyebrow">GMPX access · 01</span>
+              <span className="gmpx-gate-eyebrow">IPOX access · 01</span>
               <h3 id="gmpx-gate-title">
                 Sign in to keep <span>exploring.</span>
               </h3>
               <p className="gmpx-gate-lead">
-                Access the full GMPX website and IPO terminal with your Google account. No forms, no
+                Access the full IPOX website and IPO terminal with your Google account. No forms, no
                 passwords — just one secure tap.
               </p>
 

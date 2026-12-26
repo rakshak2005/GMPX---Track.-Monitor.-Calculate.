@@ -18,17 +18,17 @@ const FEATURES = [
     icon: ChartLine,
     eyebrow: 'Track live',
     title: 'Live IPO dashboard',
-    copy: 'See open, upcoming and closed IPOs in one place. Check price band, lot size, dates, GMP and expected listing price without jumping between tabs.',
+    copy: 'See open, upcoming and closed IPOs in one place. Check price band, lot size, dates, estimated growth % and expected listing price without jumping between tabs.',
     to: '/dashboard',
     cta: 'Open dashboard',
   },
   {
     icon: TrendingUp,
-    eyebrow: 'GMP',
-    title: 'GMP Pulse',
+    eyebrow: 'GROWTH',
+    title: 'Est. Growth %',
     copy: 'Follow grey market premium movement and the estimated listing price. It helps you understand demand, but it is never a guarantee.',
     to: '/gmp',
-    cta: 'See GMP pulse',
+    cta: 'See Est. Growth %',
   },
   {
     icon: SearchCheck,
@@ -50,7 +50,7 @@ const FEATURES = [
     icon: Sparkles,
     eyebrow: 'AI assist',
     title: 'AI checks, when you sign in',
-    copy: 'Sign in to use AI-assisted allotment checks and smart reminders. GMPX can help you follow the right issue at the right time.',
+    copy: 'Sign in to use AI-assisted allotment checks and smart reminders. IPOX can help you follow the right issue at the right time.',
     to: '/dashboard',
     cta: 'Try with sign in',
   },
@@ -58,7 +58,7 @@ const FEATURES = [
     icon: Calculator,
     eyebrow: 'Before you apply',
     title: 'Retail chances & profit estimate',
-    copy: 'Get an estimate of retail allotment odds and potential listing gain based on lots, issue price and GMP.',
+    copy: 'Get an estimate of retail allotment odds and potential listing gain based on lots, issue price and estimated growth.',
     to: '/retail-allotment',
     cta: 'Estimate chances',
   },
@@ -89,7 +89,7 @@ const STEPS = [
   {
     n: '02',
     title: 'Track the signals',
-    copy: 'Watch GMP, subscription and important dates as the issue moves.',
+    copy: 'Watch estimated growth, subscription and important dates as the issue moves.',
   },
   {
     n: '03',
@@ -100,11 +100,11 @@ const STEPS = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="features-section" aria-label="GMPX features">
+    <section id="features" className="features-section" aria-label="IPOX features">
       <div className="gmp-container">
         <div className="features-head">
           <Reveal y={14}>
-            <div className="section-kicker">What you can do with GMPX</div>
+            <div className="section-kicker">What you can do with IPOX</div>
           </Reveal>
           <Reveal y={14} delay={0.04}>
             <h2 className="features-title">
@@ -115,7 +115,7 @@ export function FeaturesSection() {
           </Reveal>
           <Reveal y={14} delay={0.08}>
             <p className="features-sub">
-              GMPX is built for people who actually apply to IPOs. Simple tools, clear numbers, and AI help when you
+              IPOX is built for people who actually apply to IPOs. Simple tools, clear numbers, and AI help when you
               need it.
             </p>
           </Reveal>
@@ -141,12 +141,12 @@ export function FeaturesSection() {
         </div>
 
         <Reveal y={10} delay={0.05}>
-          <div className="features-steps" aria-label="How GMPX works">
+          <div className="features-steps" aria-label="How IPOX works">
             <div className="features-steps-head">
               <span className="features-steps-label">How it works</span>
               <p className="features-steps-note">
                 <BellRing size={13} aria-hidden="true" />
-                <span>GMP and listing estimates are unofficial indicators. Always verify on registrar/broker sources.</span>
+                <span>Estimated growth and listing estimates are unofficial indicators. Always verify on registrar/broker sources.</span>
               </p>
             </div>
             <div className="features-steps-grid">

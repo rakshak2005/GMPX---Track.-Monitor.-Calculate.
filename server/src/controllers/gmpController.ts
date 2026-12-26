@@ -50,7 +50,7 @@ export const refreshGmpHandler = wrap(async (req, res) => {
     const status = (err as { status?: number }).status ?? 502;
     const ipo = await getIpo(req.params.id).catch(() => null);
     res.status(status).json({
-      error: 'Unable to update GMP. The data provider is currently unavailable.',
+      error: 'Unable to update estimated growth. The data provider is currently unavailable.',
       lastKnownGmp: ipo?.currentGmp ?? null,
       lastUpdated: ipo?.lastGmpAt ?? null,
     });

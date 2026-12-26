@@ -45,7 +45,7 @@ const PRIVACY_SECTIONS = [
     body: [
       'Account and IPO book records are stored in our application database. Access is limited to the systems that need it.',
       'Passwords are hashed, and sign-in sessions use signed tokens that expire.',
-      'No payment information is collected because GMPX does not process payments.',
+      'No payment information is collected because IPOX does not process payments.',
       'No online service can promise perfect security, but we take reasonable technical and organisational steps to protect your data.',
     ],
   },
@@ -76,16 +76,16 @@ const PRIVACY_SECTIONS = [
 
 const TERMS_SECTIONS = [
   {
-    title: 'Using GMPX',
-    body: 'GMPX is an information and tracking tool for Indian IPOs. You are responsible for the accuracy of the information you enter and for keeping your login details secure. Do not use the service for unlawful activity or to interfere with other users.',
+    title: 'Using IPOX',
+    body: 'IPOX is an information and tracking tool for Indian IPOs. You are responsible for the accuracy of the information you enter and for keeping your login details secure. Do not use the service for unlawful activity or to interfere with other users.',
   },
   {
     title: 'No investment advice',
-    body: 'Nothing on GMPX is investment advice, a recommendation or an offer to buy or sell securities. GMP, estimated listing prices, subscription figures and allotment probabilities are indicators only. Always read the official offer documents and consult a qualified adviser before investing.',
+    body: 'Nothing on IPOX is investment advice, a recommendation or an offer to buy or sell securities. Estimated growth percentage, estimated listing prices, subscription figures and allotment probabilities are indicators only. Always read the official offer documents and consult a qualified adviser before investing.',
   },
   {
     title: 'Data accuracy',
-    body: 'IPO details are collected from public sources and may be delayed, incomplete or incorrect. GMP is an unofficial grey-market indicator. Verify every detail with the exchange, registrar or official offer document before acting on it.',
+    body: 'IPO details are collected from public sources and may be delayed, incomplete or incorrect. Estimated growth percentage is an unofficial grey-market indicator. Verify every detail with the exchange, registrar or official offer document before acting on it.',
   },
   {
     title: 'Availability',
@@ -93,17 +93,17 @@ const TERMS_SECTIONS = [
   },
   {
     title: 'Accounts and termination',
-    body: 'You may stop using GMPX at any time. We may suspend accounts that abuse the service or breach these terms.',
+    body: 'You may stop using IPOX at any time. We may suspend accounts that abuse the service or breach these terms.',
   },
 ];
 
 const RISK_POINTS = [
   {
     title: 'IPOs can lose money',
-    body: 'A listing price can be below the issue price. Estimated gains based on GMP are not realised gains.',
+    body: 'A listing price can be below the issue price. Estimated gains based on estimated growth are not realised gains.',
   },
   {
-    title: 'GMP is unofficial',
+    title: 'Estimated growth is unofficial',
     body: 'Grey-market premium is an informal indicator collected from market participants. It can be inaccurate, manipulated or unavailable, and it can change quickly.',
   },
   {
@@ -173,7 +173,7 @@ export function PrivacyPage() {
             clearly explained.
           </>
         }
-        description="GMPX is built to track IPOs, not to collect unnecessary personal information. This page explains what we store, why we store it, and the terms that apply when you use the dashboard."
+        description="IPOX is built to track IPOs, not to collect unnecessary personal information. This page explains what we store, why we store it, and the terms that apply when you use the dashboard."
         aside={
           <div className="light-card p-5">
             <div className="flex items-center gap-2">

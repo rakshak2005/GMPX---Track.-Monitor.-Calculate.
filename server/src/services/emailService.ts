@@ -156,7 +156,7 @@ function normalizeRecipients(to?: string | string[]): string[] {
 
 function fromAddress(): string {
   const from = env.GMAIL_FROM || env.GMAIL_USER;
-  return `"GMPX Allotment Desk" <${from}>`;
+  return `"IPOX Allotment Desk" <${from}>`;
 }
 
 /**
@@ -166,7 +166,7 @@ function fromAddress(): string {
 function notificationHeaders(): Record<string, string> {
   const sender = env.GMAIL_FROM || env.GMAIL_USER || env.BREVO_SENDER_EMAIL;
   const headers: Record<string, string> = {
-    'X-Mailer': 'GMPX Notifications',
+    'X-Mailer': 'IPOX Notifications',
     'X-Auto-Response-Suppress': 'All',
     'Auto-Submitted': 'auto-generated',
   };
@@ -194,7 +194,7 @@ async function sendViaBrevo(to: string, payload: EmailPayload): Promise<string> 
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        sender: { email: senderEmail, name: env.BREVO_SENDER_NAME || 'GMPX' },
+        sender: { email: senderEmail, name: env.BREVO_SENDER_NAME || 'IPOX' },
         to: [{ email: to }],
         replyTo: { email: env.GMAIL_FROM || env.GMAIL_USER || senderEmail },
         subject: payload.subject,
@@ -413,7 +413,7 @@ function renderEmailShell(opts: EmailShellOptions): string {
                   <table width="100%" border="0" cellspacing="0" cellpadding="0">
                     <tr>
                       <td>
-                        <span style="font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #38bdf8;">GMPX</span>
+                        <span style="font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #38bdf8;">IPOX</span>
                         <span style="font-size: 12px; font-weight: 600; color: #94a3b8; margin-left: 6px; letter-spacing: 0.5px;">IPO INTELLIGENCE</span>
                       </td>
                       <td align="right">
@@ -455,7 +455,7 @@ function renderEmailShell(opts: EmailShellOptions): string {
                   </a>
                   <p style="margin: 18px 0 0 0; font-size: 11px; color: #475569; line-height: 1.5;">
                     ${esc(opts.footer)}<br>
-                    To modify your registered PAN or notification email, visit your GMPX Terminal Settings.
+                    To modify your registered PAN or notification email, visit your IPOX Terminal Settings.
                   </p>
                 </td>
               </tr>
@@ -498,9 +498,9 @@ Your allotment status from the registrar website for ${ipoName} is: ALLOTTED (al
 Shares allotted: ${allottedShares ?? 'Standard lot'}
 ${registrarLine}
 The allotted shares will be credited to your demat account before the listing date.
-You can track the live grey market premium and listing details on GMPX.
+You can track the live grey market premium and listing details on IPOX.
 
-- GMPX`
+- IPOX`
     : `Hi,
 
 Your allotment status from the registrar website for ${ipoName} is: NOT ALLOTTED (allotment not received).
@@ -508,9 +508,9 @@ Your allotment status from the registrar website for ${ipoName} is: NOT ALLOTTED
 Shares allotted: 0
 ${registrarLine}
 No shares were allotted in this issue. Any UPI mandate / bank lien will be released automatically within 24-48 hours.
-You can track upcoming IPOs and live grey market premium on GMPX.
+You can track upcoming IPOs and live grey market premium on IPOX.
 
-- GMPX`;
+- IPOX`;
 
   const paragraphs = text.split('\n\n');
   const html = paragraphs
@@ -543,9 +543,9 @@ Registrar: ${registrar || 'Official Registrar'}
 Allotment date: ${dateLine}
 
 Result: ALLOTTED (allotment received) or NOT ALLOTTED (allotment not received).
-Open the GMPX Allotment Desk with your PAN to see your result.
+Open the IPOX Allotment Desk with your PAN to see your result.
 ${portalUrl ? `\nOfficial registrar portal: ${portalUrl}\n` : ''}
-- GMPX`;
+- IPOX`;
 
   const html = text
     .split('\n\n')
@@ -565,8 +565,8 @@ export interface GmpAlertInfo {
 }
 
 /**
- * Notify users when an IPO's grey market premium (GMP per share) crosses the
- * configured threshold (default ₹2,500).
+ * Notify users when an IPO's estimated growth crosses the configured alert
+ * threshold.
  */
 export function formatEmailGmpAlert(info: GmpAlertInfo): { subject: string; text: string; html: string } {
   const gmp = Number(info.gmp);
@@ -574,38 +574,40 @@ export function formatEmailGmpAlert(info: GmpAlertInfo): { subject: string; text
   const lotSize = Number(info.lotSize ?? 0);
   const perLotGain = lotSize > 0 ? gmp * lotSize : null;
   const gmpPct = issuePrice > 0 ? Math.round((gmp / issuePrice) * 10000) / 100 : null;
+  const previousGmpPct = issuePrice > 0 && info.previousGmp != null
+    ? Math.round((Number(info.previousGmp) / issuePrice) * 10000) / 100
+    : null;
   const estListing = issuePrice > 0 ? issuePrice + gmp : null;
 
-  const subject = `🚀 [GMP ₹${gmp.toLocaleString('en-IN')}] ${info.ipoName} - Premium Crossed ₹${env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN')}`;
+  const subject = `🚀 [Est. Growth ${gmpPct != null ? `${gmpPct}%` : 'Alert'}] ${info.ipoName} - Alert Triggered`;
 
-  const text = `GMP Alert: ${info.ipoName}\n\nGrey market premium has crossed ₹${env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN')}.\n\nIPO: ${info.ipoName}\nCurrent GMP: ₹${gmp.toLocaleString('en-IN')} per share\nPrevious GMP: ${info.previousGmp != null ? `₹${Number(info.previousGmp).toLocaleString('en-IN')}` : 'N/A'}\nIssue Price: ${issuePrice > 0 ? `₹${issuePrice.toLocaleString('en-IN')}` : 'N/A'}\nEstimated Listing: ${estListing ? `₹${estListing.toLocaleString('en-IN')}` : 'N/A'}\nGMP %: ${gmpPct != null ? `${gmpPct}%` : 'N/A'}\nPotential Gain per Lot: ${perLotGain ? `₹${perLotGain.toLocaleString('en-IN')}` : 'N/A'}\nSource: ${info.source || 'Live GMP feed'}\n\nOpen GMPX Terminal for live tracking.`;
+  const text = `Est. Growth Alert: ${info.ipoName}\n\nEstimated growth has crossed the alert threshold.\n\nIPO: ${info.ipoName}\nEst. Growth %: ${gmpPct != null ? `${gmpPct}%` : 'N/A'}\nPrevious Est. Growth %: ${previousGmpPct != null ? `${previousGmpPct}%` : 'N/A'}\nIssue Price: ${issuePrice > 0 ? `₹${issuePrice.toLocaleString('en-IN')}` : 'N/A'}\nEstimated Listing: ${estListing ? `₹${estListing.toLocaleString('en-IN')}` : 'N/A'}\nPotential Gain per Lot: ${perLotGain ? `₹${perLotGain.toLocaleString('en-IN')}` : 'N/A'}\nSource: ${info.source || 'Live market feed'}\n\nOpen IPOX Terminal for live tracking.`;
 
   const html = renderEmailShell({
     subject,
-    badge: '🚀 GMP THRESHOLD CROSSED',
+    badge: '🚀 EST. GROWTH ALERT',
     badgeColor: 'amber',
     title: info.ipoName,
-    subtitle: `Grey market premium crossed ₹${env.GMP_ALERT_THRESHOLD.toLocaleString('en-IN')} per share.`,
+    subtitle: 'Estimated growth crossed the alert threshold.',
     rows: [
-      { label: 'Current GMP', value: `₹${gmp.toLocaleString('en-IN')} / share`, color: '#fbbf24' },
+      { label: 'Est. Growth %', value: gmpPct != null ? `${gmpPct}%` : 'N/A', color: '#34d399' },
       {
-        label: 'Previous GMP',
-        value: info.previousGmp != null ? `₹${Number(info.previousGmp).toLocaleString('en-IN')} / share` : 'N/A',
+        label: 'Previous Est. Growth %',
+        value: previousGmpPct != null ? `${previousGmpPct}%` : 'N/A',
         color: '#cbd5e1',
       },
       { label: 'Issue Price', value: issuePrice > 0 ? `₹${issuePrice.toLocaleString('en-IN')}` : 'N/A', color: '#38bdf8' },
       { label: 'Estimated Listing', value: estListing ? `₹${estListing.toLocaleString('en-IN')}` : 'N/A' },
-      { label: 'GMP %', value: gmpPct != null ? `${gmpPct}%` : 'N/A', color: '#34d399' },
       {
         label: 'Potential Gain / Lot',
         value: perLotGain ? `₹${perLotGain.toLocaleString('en-IN')}` : 'N/A',
         color: '#34d399',
       },
-      { label: 'Source', value: info.source || 'Live GMP feed', color: '#94a3b8' },
+      { label: 'Source', value: info.source || 'Live market feed', color: '#94a3b8' },
     ],
-    ctaLabel: 'Track Live GMP on GMPX',
+    ctaLabel: 'Track Live Estimated Growth on IPOX',
     ctaPath: '/dashboard',
-    footer: 'This automated GMP threshold alert was dispatched by the GMPX live market engine.',
+    footer: 'This automated growth alert was dispatched by the IPOX live market engine.',
   });
 
   return { subject, text, html };
@@ -620,11 +622,11 @@ export function formatEmailWelcome(name?: string): { subject: string; text: stri
   // Keep the welcome transactional and plain. Marketing-style HTML and emoji
   // subjects from a new sender are frequently filtered into Promotions/Spam,
   // while a simple text email reaches the inbox reliably.
-  const subject = `Welcome to GMPX, ${displayName}`;
+  const subject = `Welcome to IPOX, ${displayName}`;
 
   const text = `Hi ${displayName},
 
-Your GMPX account has been created successfully.
+Your IPOX account has been created successfully.
 
 You can now track IPOs, live grey market premium, subscription updates and allotment results in one place.
 
@@ -632,14 +634,14 @@ To receive automatic allotment checks, open Settings and save your 10-character 
 
 If you did not create this account, please ignore this email.
 
-- GMPX`;
+- IPOX`;
 
   const html = `<p>Hi ${esc(displayName)},</p>
-<p>Your GMPX account has been created successfully.</p>
+<p>Your IPOX account has been created successfully.</p>
 <p>You can now track IPOs, live grey market premium, subscription updates and allotment results in one place.</p>
 <p>To receive automatic allotment checks, open Settings and save your 10-character PAN.</p>
 <p>If you did not create this account, please ignore this email.</p>
-<p>- GMPX</p>`;
+<p>- IPOX</p>`;
 
   return { subject, text, html };
 }

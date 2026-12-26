@@ -9,7 +9,7 @@ const COLUMNS = [
     links: [
       { label: 'Features', to: '/#features' },
       { label: 'Live IPOs', to: '/dashboard' },
-      { label: 'GMP Pulse', to: '/gmp' },
+      { label: 'Est. Growth %', to: '/gmp' },
       { label: 'Allotment Desk', to: '/allotment' },
       { label: 'IPO Book', to: '/ipos' },
     ],
@@ -17,7 +17,7 @@ const COLUMNS = [
   {
     title: 'Company',
     links: [
-      { label: 'About GMPX', to: '/about' },
+      { label: 'About IPOX', to: '/about' },
       { label: 'New to IPOs', to: '/#ipo-guide' },
       { label: 'Developer', to: '/developer' },
       { label: 'Our Technology', to: '/about#technology' },
@@ -56,12 +56,12 @@ export function Footer() {
     <footer className="gmp-footer">
       <div className="footer-top">
         <div className="footer-brand">
-          <Link to="/" aria-label="GMPX home">
+          <Link to="/" aria-label="IPOX home">
             <Logo />
           </Link>
           <p className="footer-desc">A simple IPO tracking workspace, from price band to listing.</p>
 
-          <form className="footer-brief" onSubmit={onSubmit} aria-label="Subscribe to the GMPX IPO brief">
+          <form className="footer-brief" onSubmit={onSubmit} aria-label="Subscribe to the IPOX IPO brief">
             <label htmlFor="footer-email" className="sr-only" style={{ position: 'absolute', left: -9999 }}>
               Email address
             </label>
@@ -108,7 +108,7 @@ export function Footer() {
 
       <div className="footer-mid">
         <div className="footer-legal">
-          <span>© 2026 GMPX. All rights reserved.</span>
+          <span>© 2026 IPOX. All rights reserved.</span>
           <Link to="/privacy">Privacy Policy</Link>
           <Link to="/privacy#terms">Terms of Service</Link>
           <Link to="/privacy#risk">Risk Disclosure</Link>
@@ -120,13 +120,13 @@ export function Footer() {
       </div>
 
       <p className="footer-disclaimer">
-        GMP and estimated listing prices are unofficial indicators and are not guaranteed. Actual listing prices may
-        differ. GMPX is an information and tracking tool, not an investment adviser. Investing involves risk, including
+        Estimated growth percentage and estimated listing prices are unofficial indicators and are not guaranteed. Actual listing prices may
+        differ. IPOX is an information and tracking tool, not an investment adviser. Investing involves risk, including
         possible loss of principal.
       </p>
 
       <div className="footer-wordmark" aria-hidden="true">
-        GMPX
+        IPOX
       </div>
     </footer>
   );

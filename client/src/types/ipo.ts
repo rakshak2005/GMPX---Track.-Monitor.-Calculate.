@@ -43,6 +43,7 @@ export interface Ipo {
   investment?: number;
   gmpPct?: number | null;
   estListing?: number | null;
+  estListingHistory?: number[];
   estProfit?: number | null;
   lotProfit?: number | null;
 }

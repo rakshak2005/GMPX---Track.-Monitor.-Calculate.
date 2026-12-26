@@ -11,8 +11,7 @@ import type { Ipo } from '../types/ipo.js';
 const STATUSES = ['All', 'Applied', 'Watchlist', 'Allotment Pending', 'Allotted', 'Not Allotted', 'Refund Pending', 'Listed', 'Sold'];
 const SORTS = [
   { v: '', l: 'Default' },
-  { v: 'gmp', l: 'GMP' },
-  { v: 'gmpPct', l: 'GMP %' },
+  { v: 'gmpPct', l: 'Est. Growth %' },
   { v: 'profit', l: 'Est. Profit' },
   { v: 'subscription', l: 'Subscription' },
   { v: 'listingDate', l: 'Listing Date' },

@@ -9,7 +9,7 @@ import { useMediaQuery } from '../hooks/useEnvironment';
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 
 /**
- * "Explore the GMPX workspace" — a tabbed product explorer. The navigation
+ * "Explore the IPOX workspace" — a tabbed product explorer. The navigation
  * rail sits on the left on desktop and becomes a swipe-friendly horizontal
  * strip on smaller screens. Every panel is a distinct miniature interface.
  */
@@ -59,7 +59,7 @@ export function WorkspaceExplorer() {
     <section className="fs-workspace features-reveal" aria-labelledby="fs-workspace-title">
       <div className="fs-ws-rail">
         <div className="fs-ws-rail-head">
-          <h3 id="fs-workspace-title">Explore the GMPX workspace</h3>
+          <h3 id="fs-workspace-title">Explore the IPOX workspace</h3>
           <p>
             <span>All features · 08 modules</span>
             <span>One connected IPO workspace</span>
@@ -69,7 +69,7 @@ export function WorkspaceExplorer() {
         <div
           className="fs-ws-tabs"
           role="tablist"
-          aria-label="GMPX workspace modules"
+          aria-label="IPOX workspace modules"
           aria-orientation={compact ? 'horizontal' : 'vertical'}
           ref={railRef}
           onKeyDown={onKeyDown}

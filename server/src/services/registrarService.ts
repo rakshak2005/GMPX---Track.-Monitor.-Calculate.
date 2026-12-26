@@ -1025,7 +1025,7 @@ export async function checkIpoAllotment(companyOrIpoName: string, pan: string, k
       registrar: resolved.label,
       companyName: companyOrIpoName,
       pan: normPan,
-      message: `Allotment for ${companyOrIpoName} is handled by ${resolved.label}, which is not supported for automated checks in GMPX.`,
+      message: `Allotment for ${companyOrIpoName} is handled by ${resolved.label}, which is not supported for automated checks in IPOX.`,
     };
   }
 

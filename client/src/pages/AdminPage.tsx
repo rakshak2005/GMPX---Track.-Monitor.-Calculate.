@@ -73,8 +73,8 @@ export function AdminPage() {
   const [healthBusy, setHealthBusy] = useState(false);
 
   const [mailTo, setMailTo] = useState('rakshakadmin@gmpx.com');
-  const [mailSubject, setMailSubject] = useState('GMPX admin test email');
-  const [mailText, setMailText] = useState('This is a test email sent from the GMPX admin mail console.');
+  const [mailSubject, setMailSubject] = useState('IPOX admin test email');
+  const [mailText, setMailText] = useState('This is a test email sent from the IPOX admin mail console.');
   const [mailBusy, setMailBusy] = useState(false);
   const [mailResult, setMailResult] = useState<AdminEmailResult | null>(null);
   const [mailError, setMailError] = useState('');
@@ -244,7 +244,7 @@ export function AdminPage() {
         />
         <div className="relative w-full max-w-md">
           <div className="mb-6 flex items-center justify-between">
-            <Link to="/" aria-label="GMPX home">
+            <Link to="/" aria-label="IPOX home">
               <Logo wordClassName="!text-white" />
             </Link>
             <Link to="/dashboard" className="text-xs text-slate-400 transition hover:text-slate-200">
@@ -334,7 +334,7 @@ export function AdminPage() {
       <header className="relative z-10 border-b border-white/10 bg-[#080d19]/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link to="/" aria-label="GMPX home">
+            <Link to="/" aria-label="IPOX home">
               <Logo wordClassName="!text-white" />
             </Link>
             <span className="rounded-full border border-[#c7f464]/30 bg-[#c7f464]/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#c7f464]">
@@ -366,7 +366,7 @@ export function AdminPage() {
               Mail &amp; login console
             </div>
             <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              GMPX admin
+              IPOX admin
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
               See how many accounts and logins exist, check every registered email, and send mail.
@@ -523,7 +523,7 @@ export function AdminPage() {
                 <div>
                   <h3 className="text-sm font-semibold text-white">Welcome email to all accounts</h3>
                   <p className="mt-0.5 text-[11px] text-slate-500">
-                    Sends the plain-text GMPX welcome email to every registered address.
+                    Sends the plain-text IPOX welcome email to every registered address.
                     {stats ? ` ${stats.welcomeSent} welcome ${stats.welcomeSent === 1 ? 'mail' : 'mails'} sent so far.` : ''}
                   </p>
                 </div>

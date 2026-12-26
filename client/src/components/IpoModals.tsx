@@ -121,7 +121,7 @@ export function DeleteConfirmation({ name, onClose, onConfirm, deleting }: { nam
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div className="glass w-full max-w-md !bg-[#0b1020] p-6" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-bold">Delete {name}?</h2>
-        <p className="mt-2 text-sm text-slate-400">This will remove the IPO from your personal tracker and delete its GMP history.</p>
+        <p className="mt-2 text-sm text-slate-400">This will remove the IPO from your personal tracker and delete its estimated growth history.</p>
         <div className="mt-5 flex justify-end gap-2">
           <button onClick={onClose} className="rounded-lg border border-white/10 px-4 py-2 text-sm">Cancel</button>
           <button onClick={onConfirm} disabled={deleting} className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">

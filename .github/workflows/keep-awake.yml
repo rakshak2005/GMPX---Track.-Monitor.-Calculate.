@@ -1,4 +1,4 @@
-name: Keep GMPX API awake
+name: Keep IPOX API awake
 
 # Render's free tier sleeps after ~15 minutes without HTTP traffic.
 # Ping the health endpoint every 5 minutes so the GMP scheduler keeps running.

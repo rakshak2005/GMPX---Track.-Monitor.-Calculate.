@@ -18,25 +18,25 @@ const STATUSES = ['Applied', 'Allotment Pending', 'Allotted', 'Not Allotted', 'R
 
 function GmpHero({ ipo }: { ipo: Ipo }) {
   const g = ipo.currentGmp;
+  const growthPct = ipo.gmpPct ?? (g != null && ipo.issuePrice > 0 ? Math.round((g / ipo.issuePrice) * 10000) / 100 : null);
   return (
     <div className="terminal-panel grid gap-4 p-4 sm:p-5 grid-cols-1 sm:grid-cols-3">
       <div className="rounded-lg bg-[#090D17] border border-white/[0.06] p-3.5 sm:bg-transparent sm:p-0 sm:border-0">
-        <div className="card-label"><Tooltip label="Grey Market Premium. An unofficial indicator of potential listing sentiment.">CURRENT GMP</Tooltip></div>
-        {g == null ? (
-          <div className="mt-1 text-sm text-slate-400">GMP unavailable<div className="text-[11px] text-slate-500">Unable to fetch latest GMP data.</div></div>
+        <div className="card-label"><Tooltip label="Estimated listing growth percentage versus issue price. An unofficial indicator of market sentiment.">EST. GROWTH %</Tooltip></div>
+        {growthPct == null ? (
+          <div className="mt-1 text-sm text-slate-400">Growth unavailable<div className="text-[11px] text-slate-500">Unable to fetch latest estimated growth.</div></div>
         ) : (
-          <div className={`num mt-1 text-2xl sm:text-3xl font-black ${g >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{money(g)}</div>
+          <div className={`num mt-1 text-2xl sm:text-3xl font-black ${growthPct >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{pct(growthPct)}</div>
         )}
-        <div className={`num text-sm mt-0.5 ${g != null && g >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{pct(ipo.gmpPct)}</div>
         <div className="mt-2 text-[11px] text-slate-500">Source: {ipo.gmpSource ?? 'Brokers'} • Pulse: {fmtTime(ipo.lastGmpAt)} ({timeAgo(ipo.lastGmpAt)})</div>
       </div>
       <div className="rounded-lg bg-[#090D17] border border-white/[0.06] p-3.5 sm:bg-transparent sm:p-0 sm:border-0">
-        <div className="card-label"><Tooltip label="Issue Price + Current GMP. This is an estimate and is not guaranteed.">ESTIMATED LISTING PRICE</Tooltip></div>
+        <div className="card-label"><Tooltip label="Issue Price + estimated growth. This is an estimate and is not guaranteed.">ESTIMATED LISTING PRICE</Tooltip></div>
         <div className="num mt-1 text-2xl sm:text-3xl font-black text-slate-100">{ipo.estListing != null ? inr(ipo.estListing) : '—'}</div>
         <div className="mt-2 text-[11px] text-slate-500">Issue price {inr(ipo.issuePrice)} • {ipo.lotSize} sh/lot</div>
       </div>
       <div className="rounded-lg bg-[#090D17] border border-white/[0.06] p-3.5 sm:bg-transparent sm:p-0 sm:border-0">
-        <div className="card-label"><Tooltip label="Estimated gross profit based on current GMP and applied quantity (or 1 lot if not yet marked applied).">POTENTIAL LISTING GAIN</Tooltip></div>
+        <div className="card-label"><Tooltip label="Estimated gross profit based on estimated growth percentage and applied quantity (or 1 lot if not yet marked applied).">POTENTIAL LISTING GAIN</Tooltip></div>
         {(() => {
           const appliedLots = (ipo.allottedLots ?? ipo.lotsApplied) || 0;
           const displayLots = appliedLots > 0 ? appliedLots : 1;
@@ -147,7 +147,7 @@ export function IpoDetail() {
 
       {ipo.gmpStale && (
         <div className="glass border !border-amber-400/30 p-4 text-sm text-amber-200">
-          Data temporarily unavailable — last successful update {fmtTime(ipo.lastGmpAt)}. Last known GMP: {ipo.currentGmp != null ? `₹${ipo.currentGmp}` : '—'}.
+          Data temporarily unavailable — last successful update {fmtTime(ipo.lastGmpAt)}. Last known estimated growth: {pct(ipo.gmpPct)}.
           <button onClick={() => api.gmpHistory(ipo.id).then(() => refetch())} className="ml-3 underline">Retry</button>
         </div>
       )}
@@ -215,7 +215,7 @@ export function IpoDetail() {
         </div>
       </div>
 
-      <GmpChart data={history.data?.data ?? []} stats={history.data?.stats ?? null} range={range} onRange={setRange} loading={history.isLoading} />
+      <GmpChart data={history.data?.data ?? []} stats={history.data?.stats ?? null} issuePrice={ipo.issuePrice} range={range} onRange={setRange} loading={history.isLoading} />
 
       <div className="grid gap-5 md:grid-cols-2">
         <SubscriptionCard ipo={ipo} />

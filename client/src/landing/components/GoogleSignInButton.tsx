@@ -27,7 +27,7 @@ export function GoogleGlyph({ size = 18 }: { size?: number }) {
 }
 
 /**
- * Single sign-in action used across the whole GMPX website: Google via
+ * Single sign-in action used across the whole IPOX website: Google via
  * Firebase Authentication. No email/password fields anywhere.
  */
 export function GoogleSignInButton({

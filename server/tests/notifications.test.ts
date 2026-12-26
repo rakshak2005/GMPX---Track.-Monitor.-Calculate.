@@ -13,9 +13,9 @@ test('GMP alert fires only when crossing ₹2,500', () => {
   assert.equal(didGmpCrossThreshold(2400, 2500), true);
 });
 
-test('GMP alert email includes premium and potential gain', () => {
+test('growth alert email includes estimated growth and potential gain', () => {
   const mail = formatEmailGmpAlert({
-    ipoName: 'Test High GMP Ltd',
+    ipoName: 'Test High Growth Ltd',
     gmp: 2650,
     previousGmp: 2410,
     issuePrice: 500,
@@ -23,10 +23,10 @@ test('GMP alert email includes premium and potential gain', () => {
     source: 'IPOGuru Live',
   });
 
-  assert.match(mail.subject, /GMP ₹2,650/);
-  assert.match(mail.subject, /₹2,500/);
+  assert.match(mail.subject, /Est\. Growth 530%/);
+  assert.match(mail.text, /Est\. Growth %: 530%/);
   assert.match(mail.text, /Potential Gain per Lot: ₹79,500/);
-  assert.match(mail.html, /2,500/);
+  assert.match(mail.html, /530%/);
 });
 
 test('allotment release email is addressed to all users', () => {
@@ -66,7 +66,7 @@ test('allotment not received email is plain text and states NOT ALLOTTED', () =>
 test('welcome email contains onboarding details', () => {
   const mail = formatEmailWelcome('Raksh');
 
-  assert.match(mail.subject, /Welcome to GMPX, Raksh/);
+  assert.match(mail.subject, /Welcome to IPOX, Raksh/);
   assert.match(mail.text, /PAN/);
   assert.match(mail.text, /allotment/i);
   assert.match(mail.html, /Hi Raksh/);

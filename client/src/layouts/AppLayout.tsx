@@ -32,7 +32,7 @@ const NAV_SECTIONS: NavSection[] = [
   {
     title: 'MARKET INTELLIGENCE',
     items: [
-      { to: '/gmp', label: 'GMP Pulse', icon: TrendingUp },
+      { to: '/gmp', label: 'Est. Growth %', icon: TrendingUp },
       { to: '/subscription', label: 'Subscription', icon: BarChart3 },
       { to: '/retail-allotment', label: 'Retail Chances', icon: Users, badge: 'NEW' },
       {
@@ -49,7 +49,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { to: '/settings', label: 'Settings', icon: Settings2 },
       { to: '/admin', label: 'Admin Console', icon: ShieldCheck },
-      { to: '/', label: 'GMPX Website', icon: Globe2 },
+      { to: '/', label: 'IPOX Website', icon: Globe2 },
     ],
   },
 ];
@@ -88,7 +88,7 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
     <div className="terminal-app min-h-screen w-full max-w-full overflow-x-clip">
       {/* Mobile top header bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-cyan-500/15 bg-[#090F1E]/95 px-3.5 py-2.5 backdrop-blur-md md:hidden w-full shadow-lg">
-        <Link to="/" className="flex items-center gap-2" aria-label="GMPX home">
+        <Link to="/" className="flex items-center gap-2" aria-label="IPOX home">
           <Logo />
           <span className="text-[9px] uppercase tracking-wider font-semibold text-slate-500">
             IPO Intelligence
@@ -126,7 +126,7 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
       {/* Desktop financial terminal sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-cyan-500/10 bg-gradient-to-b from-[#0B1124] via-[#090D1C] to-[#070A16] p-4 md:flex shadow-2xl z-20">
         {/* Brand identity */}
-        <Link to="/" className="flex items-center gap-2.5 pb-4 border-b border-white/[0.08]" aria-label="GMPX home">
+        <Link to="/" className="flex items-center gap-2.5 pb-4 border-b border-white/[0.08]" aria-label="IPOX home">
           <Logo />
           <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-400">
             IPO Terminal
@@ -285,7 +285,7 @@ export function AppLayout({ onAdd: _onAdd }: { onAdd?: () => void }) {
           <Outlet />
         </main>
         <footer className="mx-auto max-w-6xl w-full px-3.5 pb-28 text-[11px] leading-relaxed text-slate-500 sm:px-5 md:px-8 md:pb-8">
-          GMP and estimated listing prices are unofficial indicators and are not guaranteed. Actual listing prices may
+          Estimated growth percentage and estimated listing prices are unofficial indicators and are not guaranteed. Actual listing prices may
           differ significantly. This dashboard is for personal tracking and informational purposes only.
         </footer>
       </div>

@@ -56,8 +56,8 @@ metaRouter.post('/notify/email-test', async (req, res) => {
 
   const result = await sendGmailNotification({
     to: email,
-    subject: `🚀 GMPX Terminal - Gmail Allotment Alerts Active!`,
-    text: `Your email is now connected to the GMPX Automated Allotment Poller Engine.\n\nYou will receive instant notifications whenever an IPO allotment result is declared, released, or when a GMP crosses ₹2,500.`,
+    subject: `🚀 IPOX Terminal - Gmail Allotment Alerts Active!`,
+    text: `Your email is now connected to the IPOX Automated Allotment Poller Engine.\n\nYou will receive instant notifications whenever an IPO allotment result is declared, released, or when estimated growth crosses the alert threshold.`,
   });
   res.json({ data: result });
 });

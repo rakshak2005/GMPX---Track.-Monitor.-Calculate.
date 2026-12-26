@@ -41,7 +41,7 @@ export function MailPreview() {
           <span className="fs-demo-tag is-dark">Illustrative preview</span>
         </div>
         <h3>Results in your inbox</h3>
-        <p>Allotment declared, GMP threshold crossed, or welcome notes.</p>
+        <p>Allotment declared, growth threshold crossed, or welcome notes.</p>
       </div>
 
       <div className="fs-mail-panel">

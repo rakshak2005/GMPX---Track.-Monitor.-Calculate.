@@ -78,7 +78,7 @@ export function SettingsPage() {
           </span>
         </div>
         <p className="text-xs text-slate-300">
-          Save your 10-character Income Tax Permanent Account Number (PAN). On IPO allotment dates, GMPX automatically checks the single registrar handling each IPO (KFintech, MUFG Intime or Bigshare) starting from 7:00 PM every 1 minute.
+          Save your 10-character Income Tax Permanent Account Number (PAN). On IPO allotment dates, IPOX automatically checks the single registrar handling each IPO (KFintech, MUFG Intime or Bigshare) starting from 7:00 PM every 1 minute.
         </p>
         <div className="max-w-xs">
           <label className="block text-xs text-slate-400 font-semibold mb-1">
@@ -117,7 +117,7 @@ export function SettingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <label className="block text-slate-300 font-semibold mb-1">
-              GMP Polling Interval (minutes)
+              Est. Growth Polling Interval (minutes)
             </label>
             <input
               type="number"
@@ -145,7 +145,7 @@ export function SettingsPage() {
 
         <div className="pt-2 border-t border-white/[0.05] flex items-center justify-between text-xs">
           <div className="text-slate-400">
-            Feed Provider: <strong className="text-slate-200">{health.data?.provider ?? 'GMP Aggregator'}</strong>{' '}
+            Feed Provider: <strong className="text-slate-200">{health.data?.provider ?? 'Market Data Aggregator'}</strong>{' '}
             {health.data?.demoMode ? '(DEMO MODE)' : ''}
           </div>
           <label className="flex items-center gap-2 text-slate-300 cursor-pointer text-xs">
@@ -162,26 +162,26 @@ export function SettingsPage() {
 
       {/* ALERT RULES */}
       <div className="terminal-panel p-4 sm:p-5 space-y-3">
-        <div className="card-label">GMP MOVEMENT ALERT THRESHOLDS</div>
+        <div className="card-label">EST. GROWTH % ALERT THRESHOLDS</div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="block text-xs text-slate-400">
-            GMP crosses (₹)
+            Est. growth crosses (%)
             <input
               value={s.gmpAbove}
               onChange={(e) => set('gmpAbove', e.target.value)}
               type="number"
               className="mt-1 text-xs bg-[#090D17] border border-white/[0.08]"
-              placeholder="100"
+              placeholder="10"
             />
           </label>
           <label className="block text-xs text-slate-400">
-            GMP swings by (₹)
+            Est. growth swings by (%)
             <input
               value={s.gmpMove}
               onChange={(e) => set('gmpMove', e.target.value)}
               type="number"
               className="mt-1 text-xs bg-[#090D17] border border-white/[0.08]"
-              placeholder="20"
+              placeholder="2"
             />
           </label>
           <label className="block text-xs text-slate-400">
@@ -197,7 +197,7 @@ export function SettingsPage() {
           </label>
         </div>
         <p className="text-[10px] text-slate-500">
-          Threshold alerts fire notifications whenever scraped grey market feeds exceed limits.
+          Threshold alerts fire notifications whenever estimated growth exceeds limits.
         </p>
       </div>
 

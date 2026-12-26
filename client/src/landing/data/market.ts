@@ -292,7 +292,7 @@ export const tickerItems = [
   { id: 'HARBOR', value: '₹337', pct: '+14.2%', up: true },
   { id: 'ORCHID', value: '₹135', pct: '+7.1%', up: true },
   { id: 'SME INDEX', value: '4,218', pct: '+0.90%', up: true },
-  { id: 'GMP AVG', value: '18.4%', pct: '+4.2 pts', up: true },
+  { id: 'EST. GROWTH AVG', value: '18.4%', pct: '+4.2 pts', up: true },
   { id: 'RETAIL SUB', value: '4.8x', pct: '+1.2x', up: true },
   { id: 'ALLOTMENT', value: '16 Dec', pct: '2 issues', up: true },
   { id: 'CLOSED ISSUE', value: '₹280', pct: '-2.40%', up: false },
@@ -301,8 +301,8 @@ export const tickerItems = [
 /* ----------------------------- features / insights ----------------------------- */
 
 export const platformFeatures = [
-  { n: '01', title: 'Live IPO tracking', detail: 'Open, upcoming and recently closed issues with price band, lot size, GMP and estimated listing price.' },
-  { n: '02', title: 'GMP Pulse', detail: 'Grey-market premium, trend and estimated listing price for every active issue.' },
+  { n: '01', title: 'Live IPO tracking', detail: 'Open, upcoming and recently closed issues with price band, lot size, estimated growth % and estimated listing price.' },
+  { n: '02', title: 'Est. Growth %', detail: 'Estimated listing growth, trend and estimated listing price for every active issue.' },
   { n: '03', title: 'Subscription tracking', detail: 'Retail, HNI and QIB subscription progress updated through the bidding window.' },
   { n: '04', title: 'Allotment Desk', detail: 'AI-assisted registrar status checks for your PAN, with optional alerts.' },
   { n: '05', title: 'Retail Chances', detail: 'Estimated retail allotment odds based on lots applied and category subscription.' },
@@ -313,11 +313,11 @@ export const platformFeatures = [
 
 export const insights = [
   {
-    tag: 'GMP',
-    title: 'GMP is holding above its weekly average.',
+    tag: 'GROWTH',
+    title: 'Estimated growth is holding above its weekly average.',
     confidence: 87,
     body: 'Grey-market premium across active issues is holding above last week’s average while subscription builds. The move is broad rather than concentrated in one issue.',
-    factors: ['Avg GMP +18.4%', 'Issues tracked 24', 'Retail demand strong'],
+    factors: ['Avg Growth +18.4%', 'Issues tracked 24', 'Retail demand strong'],
   },
   {
     tag: 'SUBSCRIPTION',

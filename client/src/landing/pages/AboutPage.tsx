@@ -32,8 +32,8 @@ const VALUES = [
 
 const TIMELINE = [
   { year: '2024', title: 'The question', copy: 'Why does tracking an IPO still mean five broker apps, three registrar portals and a dozen open tabs?' },
-  { year: '2025', title: 'The workspace', copy: 'The first GMPX IPO workspace connects live issues, GMP and your own applications in one place.' },
-  { year: '2026', title: 'The intelligence layer', copy: 'Allotment checks, retail odds and GMP context — designed as one continuous experience.' },
+  { year: '2025', title: 'The workspace', copy: 'The first IPOX IPO workspace connects live issues, estimated growth and your own applications in one place.' },
+  { year: '2026', title: 'The intelligence layer', copy: 'Allotment checks, retail odds and estimated growth context — designed as one continuous experience.' },
 ];
 
 const ROLES = [
@@ -46,7 +46,7 @@ const ROLES = [
 const OFFICES = [
   { city: 'Mumbai', line: 'IPO data & engineering' },
   { city: 'Bengaluru', line: 'Product & research' },
-  { city: 'Ahmedabad', line: 'GMP desk' },
+  { city: 'Ahmedabad', line: 'Growth desk' },
   { city: 'Pune', line: 'Support' },
 ];
 
@@ -54,7 +54,7 @@ export function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About · GMPX"
+        eyebrow="About · IPOX"
         title={
           <>
             We build for the space
@@ -62,11 +62,11 @@ export function AboutPage() {
             between a bid and a decision.
           </>
         }
-        description="GMPX is an IPO tracking platform for retail investors. We believe the advantage is not more information — it is a clearer way to follow every bid."
+        description="IPOX is an IPO tracking platform for retail investors. We believe the advantage is not more information — it is a clearer way to follow every bid."
         actions={
           <>
             <Button href="#contact" variant="ink" arrow>
-              Contact GMPX
+              Contact IPOX
             </Button>
             <Button to="/products" variant="ghost">
               See the Platform
@@ -98,16 +98,16 @@ export function AboutPage() {
             </div>
             <div className="space-y-4 text-[13px] leading-[1.75]" style={{ color: '#4A5750' }}>
               <p>
-                GMPX was built from a simple frustration: tracking an IPO means juggling broker apps, registrar portals,
-                GMP chats and a spreadsheet. The information exists, but the experience is fragmented and noisy.
+                IPOX was built from a simple frustration: tracking an IPO means juggling broker apps, registrar portals,
+                growth chats and a spreadsheet. The information exists, but the experience is fragmented and noisy.
               </p>
               <p>
                 We are building a different kind of IPO platform — one that treats clarity as a product feature. A place
-                where an issue, its GMP, subscription, allotment odds and your own application share the same language
+                where an issue, its estimated growth, subscription, allotment odds and your own application share the same language
                 and the same source of truth.
               </p>
               <p className="stats-note" style={{ marginTop: 10 }}>
-                GMPX is an information and tracking tool. It does not provide investment advice. Company details and
+                IPOX is an information and tracking tool. It does not provide investment advice. Company details and
                 roles shown here are illustrative.
               </p>
             </div>
@@ -197,7 +197,7 @@ export function AboutPage() {
                 {[
                   { x: 16, label: 'INGEST', sub: 'IPO · registrar feeds' },
                   { x: 208, label: 'NORMALIZE', sub: 'one schema' },
-                  { x: 400, label: 'INTERPRET', sub: 'GMP · odds engine' },
+                  { x: 400, label: 'INTERPRET', sub: 'Growth % · odds engine' },
                   { x: 592, label: 'ILLUMINATE', sub: 'dashboard' },
                 ].map((node, index) => (
                   <g key={node.label}>
@@ -265,7 +265,7 @@ export function AboutPage() {
                 title="Build the IPO layer with us."
                 sub="We are a small team of designers, engineers and IPO obsessives. These roles are illustrative examples of the kinds of people we hire."
               />
-              <Button href="mailto:careers@gmpx.example?subject=GMPX%20careers" variant="ink" className="mt-6" arrow>
+              <Button href="mailto:careers@ipox.example?subject=IPOX%20careers" variant="ink" className="mt-6" arrow>
                 Introduce yourself
               </Button>
             </div>
@@ -274,7 +274,7 @@ export function AboutPage() {
                 {ROLES.map((role) => (
                   <a
                     key={role.title}
-                    href={`mailto:careers@gmpx.example?subject=${encodeURIComponent(`Application: ${role.title}`)}`}
+                    href={`mailto:careers@ipox.example?subject=${encodeURIComponent(`Application: ${role.title}`)}`}
                     className="group flex items-center justify-between gap-4 border-b py-5 transition hover:text-[#3F6B13]"
                     style={{ borderColor: 'rgba(11,21,18,.1)' }}
                   >
@@ -293,7 +293,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="page-section page-section-alt" id="contact" aria-label="Contact GMPX">
+      <section className="page-section page-section-alt" id="contact" aria-label="Contact IPOX">
         <div className="gmp-container">
           <SectionHeading
             kicker="Contact"
@@ -304,10 +304,10 @@ export function AboutPage() {
             <Reveal className="light-card p-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
-                  { label: 'General', email: 'hello@gmpx.example' },
-                  { label: 'Allotment Desk', email: 'allotment@gmpx.example' },
-                  { label: 'Press', email: 'press@gmpx.example' },
-                  { label: 'Careers', email: 'careers@gmpx.example' },
+                  { label: 'General', email: 'hello@ipox.example' },
+                  { label: 'Allotment Desk', email: 'allotment@ipox.example' },
+                  { label: 'Press', email: 'press@ipox.example' },
+                  { label: 'Careers', email: 'careers@ipox.example' },
                 ].map((item) => (
                   <a
                     key={item.label}
@@ -375,12 +375,12 @@ export function AboutPage() {
               {
                 id: 'terms',
                 title: 'Terms of Service',
-                copy: 'GMPX is an information and tracking tool, not an investment adviser. You are responsible for the accuracy of the details you enter.',
+                copy: 'IPOX is an information and tracking tool, not an investment adviser. You are responsible for the accuracy of the details you enter.',
               },
               {
                 id: 'risk',
                 title: 'Risk Disclosure',
-                copy: 'IPO investing involves risk, including loss of principal. GMP and estimated listing prices are unofficial indicators, not guarantees.',
+                copy: 'IPO investing involves risk, including loss of principal. Estimated growth percentage and estimated listing prices are unofficial indicators, not guarantees.',
               },
             ].map((item) => (
               <Reveal key={item.id} className="light-card p-5" delay={0.04}>
@@ -407,7 +407,7 @@ export function AboutPage() {
       <FinalCTA
         eyebrow="Track. Monitor. Calculate."
         title="A clearer way to follow every IPO."
-        description="Open the dashboard to see live issues, GMP movement, allotment updates and your own applications."
+        description="Open the dashboard to see live issues, estimated growth movement, allotment updates and your own applications."
         primaryLabel="Get Started"
         primaryTo="/dashboard"
         secondaryLabel="See all features"

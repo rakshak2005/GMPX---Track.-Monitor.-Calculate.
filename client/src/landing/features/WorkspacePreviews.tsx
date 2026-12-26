@@ -67,7 +67,7 @@ export function LiveDashboardPreview() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 02 — GMP Pulse                                                      */
+/* 02 — Est. Growth %                                                      */
 /* ------------------------------------------------------------------ */
 
 const GMP_LINE =
@@ -81,8 +81,8 @@ export function GmpPulsePreview() {
     <div className="fsp fsp-gmp">
       <div className="fsp-mini-head">
         <div>
-          <span className="fsp-label">GMP trend</span>
-          <strong>Premium movement</strong>
+          <span className="fsp-label">Est. growth trend</span>
+          <strong>Growth movement</strong>
         </div>
         <span className="fsp-metric">
           <TrendingUp size={12} strokeWidth={1.9} aria-hidden="true" />
@@ -145,7 +145,7 @@ export function GmpPulsePreview() {
         </svg>
         <div className="fsp-gmp-axis">
           <span>Issue price</span>
-          <span>Issue price + GMP</span>
+          <span>Issue price + est. growth</span>
         </div>
       </div>
     </div>
@@ -394,7 +394,7 @@ export function ProfitTrackerPreview() {
         <div className="fsp-profit-foot">
           <span>Lots applied</span>
           <span>Issue price</span>
-          <span>GMP estimate</span>
+          <span>Est. growth %</span>
         </div>
       </div>
     </div>

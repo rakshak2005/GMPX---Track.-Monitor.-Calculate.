@@ -221,7 +221,7 @@ export function Story() {
       id="story"
       ref={rootRef}
       className={`story ${reduce ? 'is-static' : ''}`}
-      aria-label="GMPX IPO experience"
+      aria-label="IPOX IPO experience"
     >
       <div className="story-stage">
         <HeroStage />

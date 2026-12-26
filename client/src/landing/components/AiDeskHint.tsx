@@ -41,7 +41,7 @@ export function AiDeskHint() {
           <div className="ai-desk-copy">
             <strong>Your AI desk is ready</strong>
             <p>
-              Click <b>Explore IPO Market</b> and I&apos;ll open your dashboard with live GMP,
+              Click <b>Explore IPO Market</b> and I&apos;ll open your dashboard with live estimated growth,
               allotments and your IPO book.
             </p>
             <Link to="/dashboard" className="ai-desk-link" onClick={dismiss}>

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { TrendingUp, TrendingDown, Minus, ArrowUpRight, ArrowDownRight, Sparkles, Clock, ArrowUpDown } from 'lucide-react';
 
 import { useIpos } from '../hooks/useIpos.js';
-import { inr, money, pct, timeAgo } from '../utils/format.js';
+import { inr, pct, timeAgo } from '../utils/format.js';
 import { isClosedExpired } from '../utils/calculations.js';
 import { Sparkline } from '../components/Sparkline.js';
 
@@ -12,19 +12,19 @@ export function GmpTracker() {
     <div className="space-y-5">
       <div className="border-b border-white/[0.07] pb-3">
         <div className="flex items-center gap-2">
-          <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">GMP PULSE</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">EST. GROWTH %</h1>
           <span className="rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
             MARKET SENTIMENT
           </span>
         </div>
-        <p className="text-xs text-slate-400 mt-1">Where the Indian grey market is moving • Track acceleration, stable, or declining trends</p>
+        <p className="text-xs text-slate-400 mt-1">Where estimated listing growth is moving • Track acceleration, stable, or declining trends</p>
       </div>
 
       {isLoading ? (
         <div className="terminal-panel p-6"><div className="skeleton h-48 w-full" /></div>
       ) : !data || data.length === 0 ? (
         <div className="terminal-panel p-8 text-center text-xs text-slate-400">
-          No live GMP data available right now. Values update continuously during market hours.
+          No live estimated growth data available right now. Values update continuously during market hours.
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,7 +61,7 @@ export function GmpTracker() {
                         pos ? 'text-emerald-400' : 'text-red-400'
                       }`}
                     >
-                      {g != null ? money(g) : '—'}
+                      {i.gmpPct != null ? pct(i.gmpPct) : '—'}
                       {trend === 'up' ? (
                         <ArrowUpRight size={14} />
                       ) : trend === 'down' ? (
@@ -70,7 +70,6 @@ export function GmpTracker() {
                         <Minus size={12} className="text-slate-500" />
                       )}
                     </span>
-                    <span className="num text-[11px] text-slate-400">{pct(i.gmpPct)}</span>
                   </div>
                 </div>
 
@@ -88,7 +87,7 @@ export function GmpTracker() {
         </div>
       )}
       <div className="text-[11px] text-slate-500">
-        ⓘ GMP is an unofficial indicator calculated by active brokers in Indian financial hubs (Rajkot/Ahmedabad/Mumbai).
+        ⓘ Estimated growth percentage is an unofficial indicator calculated by active brokers in Indian financial hubs (Rajkot/Ahmedabad/Mumbai).
       </div>
     </div>
   );

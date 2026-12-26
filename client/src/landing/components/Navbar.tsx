@@ -61,7 +61,7 @@ export function Navbar() {
     <>
       <header className={`gmp-nav ${scrolled || !onHome ? 'is-scrolled' : ''}`}>
         <div className="gmp-container gmp-nav-inner">
-          <Link to="/" aria-label="GMPX home" className="gmp-logo">
+          <Link to="/" aria-label="IPOX home" className="gmp-logo">
             <Logo />
           </Link>
 
@@ -135,7 +135,7 @@ export function Navbar() {
             transition={{ duration: 0.32, ease: [0.2, 0.7, 0.2, 1] }}
           >
             <div className="mobile-menu-head">
-              <Link to="/" aria-label="GMPX home" onClick={() => setOpen(false)}>
+              <Link to="/" aria-label="IPOX home" onClick={() => setOpen(false)}>
                 <Logo />
               </Link>
               <button

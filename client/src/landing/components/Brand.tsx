@@ -26,7 +26,7 @@ export function Logo({ className = '', wordClassName = '' }: { className?: strin
           strokeLinejoin="round"
         />
       </svg>
-      <span className={`gmp-logo-word ${wordClassName}`}>GMPX</span>
+      <span className={`gmp-logo-word ${wordClassName}`}>IPOX</span>
     </span>
   );
 }

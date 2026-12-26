@@ -52,7 +52,7 @@ export const env = {
   // HTTPS email API (works on hosts that block outbound SMTP, e.g. Render free)
   BREVO_API_KEY: (process.env.BREVO_API_KEY ?? '').trim(),
   BREVO_SENDER_EMAIL: (process.env.BREVO_SENDER_EMAIL ?? '').trim(),
-  BREVO_SENDER_NAME: (process.env.BREVO_SENDER_NAME ?? 'GMPX').trim(),
+  BREVO_SENDER_NAME: (process.env.BREVO_SENDER_NAME ?? 'IPOX').trim(),
   // Automated notification switches
   ALLOTMENT_NOTIFICATIONS: bool('ALLOTMENT_NOTIFICATIONS', true),
   GMP_ALERT_NOTIFICATIONS: bool('GMP_ALERT_NOTIFICATIONS', true),

@@ -33,6 +33,7 @@ export interface IpoLean {
   subscription?: { retail?: number | null; nii?: number | null; qib?: number | null; employee?: number | null; total?: number | null };
   actualListingPrice?: number | null;
   notes?: string;
+  estListingHistory?: number[];
   createdAt?: string;
   updatedAt?: string;
 }
@@ -229,10 +230,37 @@ export async function listIpos(userId?: string): Promise<IpoLean[]> {
         subscription: r.subscription || null,
         actualListingPrice: r.actualListingPrice ? Number(r.actualListingPrice) : null,
         notes: r.notes || '',
+        estListingHistory: [] as number[],
         createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : undefined,
         updatedAt: r.updatedAt ? new Date(r.updatedAt).toISOString() : undefined,
       };
     });
+
+    const ids = result.map((r) => r.id);
+    if (ids.length > 0) {
+      const historyRes = await query(
+        `SELECT "ipoId", gmp FROM (
+           SELECT ipo_id AS "ipoId", gmp,
+                  ROW_NUMBER() OVER (PARTITION BY ipo_id ORDER BY created_at DESC) AS rn
+           FROM gmp_history
+           WHERE ipo_id = ANY($1::uuid[])
+         ) ranked
+         WHERE rn <= 20
+         ORDER BY "ipoId", rn DESC`,
+        [ids]
+      );
+      const historyByIpo = new Map<string, number[]>();
+      for (const row of historyRes.rows) {
+        const values = historyByIpo.get(row.ipoId) ?? [];
+        values.push(Number(row.gmp));
+        historyByIpo.set(row.ipoId, values);
+      }
+      for (const row of result) {
+        row.estListingHistory = (historyByIpo.get(row.id) ?? []).map(
+          (g) => Math.round((row.issuePrice + g) * 100) / 100
+        );
+      }
+    }
 
     ipoListCache.set(cacheKey, { timestamp: now, data: result });
     return result;
@@ -245,6 +273,9 @@ export async function listIpos(userId?: string): Promise<IpoLean[]> {
     const userBid = userMap?.get(i.id);
     list.push({
       ...i,
+      estListingHistory: (mem.gmp.get(i.id) ?? []).map(
+        (p) => Math.round((i.issuePrice + p.gmp) * 100) / 100
+      ),
       marketStatus: determineMarketStatus(null, i.notes, i.marketStatus || 'Upcoming'),
       lotsApplied: userBid ? userBid.lotsApplied : 0,
       status: userBid ? userBid.status : 'Available',

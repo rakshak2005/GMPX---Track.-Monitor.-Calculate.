@@ -5,7 +5,7 @@ import { Reveal, SplitWords } from '../components/Reveal';
 export function FinalCTA({
   eyebrow = 'Your next move starts here',
   title = 'From bid to listing, stay in control.',
-  description = 'Track live IPOs, check GMP, estimate allotment chances, and keep every application in one simple dashboard.',
+  description = 'Track live IPOs, check estimated growth %, estimate allotment chances, and keep every application in one simple dashboard.',
   primaryLabel = 'Get Started',
   primaryTo = '/dashboard',
   secondaryLabel = 'See all features',
@@ -20,7 +20,7 @@ export function FinalCTA({
   secondaryTo?: string;
 }) {
   return (
-    <section className="final-cta grain" aria-label="Get started with GMPX">
+    <section className="final-cta grain" aria-label="Get started with IPOX">
       <div className="final-cta-grid fin-grid" aria-hidden="true" />
       <svg
         className="final-cta-lines"
