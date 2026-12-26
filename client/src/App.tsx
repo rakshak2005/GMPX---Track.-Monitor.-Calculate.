@@ -33,6 +33,7 @@ import { AddIpoModal } from './components/IpoModals.js';
 import { useIpoMutations, useRealtimeSync } from './hooks/useIpos.js';
 import { pushToast } from './hooks/useAlerts.js';
 import { getAuthToken } from './services/api.js';
+import { SeoPage } from './pages/SeoPage.js';
 
 const qc = new QueryClient({
   defaultOptions: {
@@ -98,6 +99,16 @@ function Shell() {
   return (
     <>
       <Routes>
+        <Route path="ipo" element={<SeoPage title="IPO Tracker India" description="Track upcoming, live, closed and listed Indian IPOs, including GMP, issue prices, allotment dates and listing performance." />} />
+        <Route path="ipo/upcoming" element={<SeoPage title="Upcoming IPOs in India" description="Browse upcoming Indian mainboard and SME IPOs with issue dates, price bands and expected listing information." />} />
+        <Route path="ipo/live" element={<SeoPage title="Live IPO GMP Today" description="Track live Indian IPO grey market premiums, expected listing prices and estimated listing gains." />} />
+        <Route path="ipo/calendar" element={<SeoPage title="IPO Calendar India" description="See Indian IPO opening, closing, allotment and listing dates in one useful calendar." />} />
+        <Route path="methodology" element={<SeoPage title="IPOX Methodology" description="Learn how IPOX presents grey market premium data and calculates indicative listing prices. GMP is unofficial and not a guaranteed return." />} />
+        <Route path="disclaimer" element={<SeoPage title="Financial Disclaimer" description="IPOX provides independent market information, not investment advice. Grey market premium is unofficial and indicative." />} />
+        <Route path="terms" element={<SeoPage title="Terms of Use" description="Terms governing use of the IPOX IPO intelligence platform." />} />
+        <Route path="privacy-policy" element={<SeoPage title="Privacy Policy" description="Read how IPOX handles information and optional analytics." />} />
+        <Route path="glossary" element={<SeoPage title="IPO Glossary" description="Understand IPO GMP, issue price, listing gain, allotment date and other IPO terms." />} />
+        <Route path="ipo/:id" element={<IpoDetail />} />
         {/* Marketing site */}
         <Route element={<MarketingLayout />}>
           <Route index element={<HomeRoute />} />

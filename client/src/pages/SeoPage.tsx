@@ -1,0 +1,2 @@
+import { Link } from 'react-router-dom'; import { Seo } from '../seo.js';
+export function SeoPage({ title, description }: { title: string; description: string }) { return <main className="mx-auto max-w-5xl px-6 py-16 text-slate-100"><Seo title={`${title} | IPOX`} description={description} path={location.pathname} /><h1 className="text-4xl font-black">{title}</h1><p className="mt-5 max-w-3xl text-slate-300">{description}</p><Link className="mt-8 inline-block rounded-lg bg-blue-600 px-4 py-2" to="/">Explore IPOX</Link></main>; }
