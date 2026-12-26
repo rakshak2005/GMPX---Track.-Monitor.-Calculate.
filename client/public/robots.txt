@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /settings
 Disallow: /api/
-Sitemap: https://your-production-domain.example/sitemap.xml
+Sitemap: https://ipox-track-monitor-calculate.vercel.app/sitemap.xml
